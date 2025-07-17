@@ -156,6 +156,13 @@ export default function LoyaltyProgram() {
       },
       {
         id: 3,
+        action: '3-Ride Streak Bonus',
+        points: 50,
+        date: '2024-01-13',
+        description: 'Silver tier streak bonus achieved'
+      },
+      {
+        id: 4,
         action: 'Weekend Bonus',
         points: 25,
         date: '2024-01-13',
