@@ -523,6 +523,54 @@ export class MemStorage implements IStorage {
       this.users.set(userId, user);
     }
   }
+
+  // Driver monetization methods
+  async getDriverEarnings(driverId: number): Promise<any[]> {
+    return Array.from(this.driverEarnings.values())
+      .filter(earning => earning.driverId === driverId)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  async createDriverEarning(earning: any): Promise<any> {
+    const id = this.driverEarnings.size + 1;
+    const newEarning = {
+      id,
+      ...earning,
+      createdAt: new Date()
+    };
+    this.driverEarnings.set(id, newEarning);
+    return newEarning;
+  }
+
+  async createDriverReferral(referral: any): Promise<any> {
+    const id = this.driverReferrals.size + 1;
+    const newReferral = {
+      id,
+      ...referral,
+      createdAt: new Date()
+    };
+    this.driverReferrals.set(id, newReferral);
+    return newReferral;
+  }
+
+  async getDriverReferrals(driverId: number): Promise<any[]> {
+    return Array.from(this.driverReferrals.values())
+      .filter(referral => referral.referrerDriverId === driverId);
+  }
+
+  async getUserByPhone(phone: string): Promise<any | undefined> {
+    return Array.from(this.users.values()).find(user => user.phone === phone);
+  }
+
+  async getActiveSOSIncidents(userId: number): Promise<any[]> {
+    return Array.from(this.sosIncidents.values())
+      .filter(incident => incident.userId === userId && incident.status === 'active')
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  // Additional data stores for monetization
+  private driverEarnings = new Map<number, any>();
+  private driverReferrals = new Map<number, any>();
 }
 
 export const storage = new MemStorage();

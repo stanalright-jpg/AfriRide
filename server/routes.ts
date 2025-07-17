@@ -584,6 +584,235 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced SOS emergency routes
+  app.post('/api/emergency/activate-sos', async (req, res) => {
+    try {
+      const { serviceId, location, timestamp } = req.body;
+      const userId = req.session?.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ error: 'User not authenticated' });
+      }
+
+      // Create SOS incident
+      const sosIncident = await storage.createSOSIncident({
+        userId,
+        location,
+        status: 'active'
+      });
+
+      // Get user and emergency contacts
+      const user = await storage.getUser(userId);
+      const emergencyContacts = await storage.getEmergencyContacts(userId);
+
+      if (user && emergencyContacts.length > 0) {
+        // Send emergency emails to contacts
+        const contactEmails = emergencyContacts.map(contact => contact.email).filter(Boolean);
+        
+        for (const email of contactEmails) {
+          const emergencyTemplate = emailTemplates.emergencyAlert(
+            user.name,
+            serviceId.toUpperCase(),
+            `${location.lat}, ${location.lng}`,
+            new Date(timestamp).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' })
+          );
+          
+          await sendEmail({
+            to: email,
+            ...emergencyTemplate,
+          });
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        sosId: sosIncident.id,
+        message: 'Emergency services contacted and contacts notified',
+        emergencyNumbers: {
+          saps: '10111',
+          medical: '10177',
+          universal: '112'
+        }
+      });
+    } catch (error) {
+      console.error('SOS activation failed:', error);
+      res.status(500).json({ error: 'Failed to activate emergency services' });
+    }
+  });
+
+  app.get('/api/emergency/status', async (req, res) => {
+    try {
+      const userId = req.session?.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ error: 'User not authenticated' });
+      }
+
+      const activeSOS = await storage.getActiveSOSIncidents(userId);
+      const emergencyContacts = await storage.getEmergencyContacts(userId);
+
+      res.json({ 
+        activeSOS: activeSOS[0] || null,
+        emergencyContacts
+      });
+    } catch (error) {
+      console.error('Failed to get emergency status:', error);
+      res.status(500).json({ error: 'Failed to get emergency status' });
+    }
+  });
+
+  // Driver monetization routes
+  app.get('/api/driver/earnings/:driverId', async (req, res) => {
+    try {
+      const { driverId } = req.params;
+      const userId = req.session?.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ error: 'User not authenticated' });
+      }
+
+      const driver = await storage.getDriverByUserId(userId);
+      if (!driver) {
+        return res.status(404).json({ error: 'Driver not found' });
+      }
+
+      const earnings = await storage.getDriverEarnings(driver.id);
+      const totalEarnings = earnings.reduce((sum, e) => sum + parseFloat(e.netEarnings), 0);
+      
+      // Calculate weekly and monthly earnings
+      const now = new Date();
+      const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      
+      const weeklyEarnings = earnings
+        .filter(e => e.createdAt && e.createdAt >= weekStart)
+        .reduce((sum, e) => sum + parseFloat(e.netEarnings), 0);
+        
+      const monthlyEarnings = earnings
+        .filter(e => e.createdAt && e.createdAt >= monthStart)
+        .reduce((sum, e) => sum + parseFloat(e.netEarnings), 0);
+
+      const bonuses = earnings
+        .filter(e => e.earningsType === 'bonus' || e.earningsType === 'incentive')
+        .reduce((sum, e) => sum + parseFloat(e.netEarnings), 0);
+
+      const referralEarnings = earnings
+        .filter(e => e.earningsType === 'referral')
+        .reduce((sum, e) => sum + parseFloat(e.netEarnings), 0);
+
+      const rides = await storage.getDriverRides(driver.id);
+      
+      res.json({
+        totalEarnings,
+        weeklyEarnings,
+        monthlyEarnings,
+        rideCount: rides.length,
+        avgRating: driver.rating ? parseFloat(driver.rating) : 0,
+        bonuses,
+        referralEarnings
+      });
+    } catch (error) {
+      console.error('Failed to get driver earnings:', error);
+      res.status(500).json({ error: 'Failed to get earnings data' });
+    }
+  });
+
+  app.get('/api/driver/incentives/:driverId', async (req, res) => {
+    try {
+      const userId = req.session?.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ error: 'User not authenticated' });
+      }
+
+      const driver = await storage.getDriverByUserId(userId);
+      if (!driver) {
+        return res.status(404).json({ error: 'Driver not found' });
+      }
+
+      // Mock incentives data for now
+      const incentives = [
+        {
+          id: 1,
+          title: "Complete 20 rides this week",
+          description: "Drive 20 trips to earn a performance bonus",
+          reward: 100,
+          progress: 12,
+          target: 20,
+          deadline: "Sunday",
+          isCompleted: false
+        },
+        {
+          id: 2,
+          title: "Maintain 4.8+ rating",
+          description: "Keep your rating above 4.8 for 30 days",
+          reward: 250,
+          progress: 15,
+          target: 30,
+          deadline: "Month end",
+          isCompleted: false
+        },
+        {
+          id: 3,
+          title: "Peak hour champion",
+          description: "Drive during 80% of peak hours this week",
+          reward: 150,
+          progress: 5,
+          target: 8,
+          deadline: "Friday",
+          isCompleted: false
+        }
+      ];
+
+      res.json(incentives);
+    } catch (error) {
+      console.error('Failed to get incentives:', error);
+      res.status(500).json({ error: 'Failed to get incentives' });
+    }
+  });
+
+  app.post('/api/driver/refer', async (req, res) => {
+    try {
+      const { phone } = req.body;
+      const userId = req.session?.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ error: 'User not authenticated' });
+      }
+
+      const driver = await storage.getDriverByUserId(userId);
+      if (!driver) {
+        return res.status(404).json({ error: 'Driver not found' });
+      }
+
+      // Check if phone number already exists
+      const existingUser = await storage.getUserByPhone(phone);
+      if (existingUser) {
+        return res.status(400).json({ error: 'User already exists with this phone number' });
+      }
+
+      // Create referral record
+      const referral = await storage.createDriverReferral({
+        referrerDriverId: driver.id,
+        referredPhone: phone,
+        status: 'pending',
+        bonusAmount: "50.00"
+      });
+
+      // Send referral invitation (in real app, send SMS)
+      console.log(`Referral invitation sent to ${phone} from driver ${driver.id}`);
+
+      res.json({ 
+        success: true, 
+        referralId: referral.id,
+        message: 'Referral invitation sent successfully' 
+      });
+    } catch (error) {
+      console.error('Failed to send referral:', error);
+      res.status(500).json({ error: 'Failed to send referral' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

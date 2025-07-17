@@ -65,8 +65,23 @@ export const emailTemplates = {
     text: `Congratulations ${driverName}!\n\nYou've earned a new badge: ${badgeType}\n\n${description}\n\nKeep up the excellent service!\n\nThe AfriRide Team`,
   }),
 
+  emergencyAlert: (userName: string, serviceType: string, location: string, timestamp: string) => ({
+    subject: `🚨 EMERGENCY ALERT - ${userName} has activated emergency services`,
+    text: `EMERGENCY ALERT\n\n${userName} has activated emergency services and needs immediate assistance.\n\nEmergency Details:\n• Service Type: ${serviceType}\n• Location: ${location}\n• Time: ${timestamp}\n\nEmergency Numbers (South Africa):\n• Police (SAPS): 10111\n• Medical Emergency: 10177\n• Universal Emergency: 112\n\nStay safe,\nAfriRide Emergency System`,
+  }),
+
   tripSharing: (riderName: string, driverName: string, vehicleInfo: string, trackingUrl: string) => ({
     subject: 'Trip Shared with You - AfriRide',
     text: `${riderName} has shared their current trip with you.\n\nDriver: ${driverName}\nVehicle: ${vehicleInfo}\nTrack the trip: ${trackingUrl}\n\nStay connected for peace of mind.\n\nAfriRide`,
+  }),
+
+  driverEarnings: (driverName: string, earnings: string, period: string, bonuses: string) => ({
+    subject: `Weekly Earnings Report - AfriRide`,
+    text: `Hi ${driverName},\n\nYour earnings for ${period}:\n\nBase Earnings: R${earnings}\nBonuses: R${bonuses}\nTotal: R${(parseFloat(earnings) + parseFloat(bonuses)).toFixed(2)}\n\nKeep up the great work!\n\nThe AfriRide Team`,
+  }),
+
+  referralBonus: (driverName: string, referredDriver: string, bonusAmount: string) => ({
+    subject: `Referral Bonus Earned - AfriRide`,
+    text: `Congratulations ${driverName}!\n\nYou've earned a referral bonus of R${bonusAmount} for referring ${referredDriver} to AfriRide.\n\nThe bonus has been added to your wallet.\n\nThank you for growing the AfriRide community!\n\nThe AfriRide Team`,
   }),
 };

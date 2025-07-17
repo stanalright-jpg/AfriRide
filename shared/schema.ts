@@ -286,3 +286,58 @@ export type DriverBadge = typeof driverBadges.$inferSelect;
 export type InsertDriverBadge = z.infer<typeof insertDriverBadgeSchema>;
 export type SosIncident = typeof sosIncidents.$inferSelect;
 export type InsertSosIncident = z.infer<typeof insertSosIncidentSchema>;
+
+// Driver monetization tables
+export const driverEarnings = pgTable("driver_earnings", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").notNull().references(() => drivers.id),
+  rideId: integer("ride_id").references(() => rides.id),
+  baseEarnings: decimal("base_earnings", { precision: 10, scale: 2 }).notNull(),
+  bonus: decimal("bonus", { precision: 10, scale: 2 }).default("0.00"),
+  commission: decimal("commission", { precision: 10, scale: 2 }).notNull(),
+  netEarnings: decimal("net_earnings", { precision: 10, scale: 2 }).notNull(),
+  earningsType: text("earnings_type").notNull(), // 'ride', 'bonus', 'referral', 'incentive'
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const driverReferrals = pgTable("driver_referrals", {
+  id: serial("id").primaryKey(),
+  referrerDriverId: integer("referrer_driver_id").notNull().references(() => drivers.id),
+  referredDriverId: integer("referred_driver_id").references(() => drivers.id),
+  referredPhone: text("referred_phone"),
+  status: text("status").notNull().default("pending"),
+  bonusAmount: decimal("bonus_amount", { precision: 10, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const driverIncentives = pgTable("driver_incentives", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  incentiveType: text("incentive_type").notNull(),
+  requirement: text("requirement").notNull(),
+  reward: decimal("reward", { precision: 10, scale: 2 }).notNull(),
+  isActive: boolean("is_active").default(true),
+  validFrom: timestamp("valid_from").defaultNow(),
+  validUntil: timestamp("valid_until"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Monetization insert schemas
+export const insertDriverEarningsSchema = createInsertSchema(driverEarnings).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDriverReferralSchema = createInsertSchema(driverReferrals).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Monetization types
+export type DriverEarnings = typeof driverEarnings.$inferSelect;
+export type InsertDriverEarnings = z.infer<typeof insertDriverEarningsSchema>;
+export type DriverReferral = typeof driverReferrals.$inferSelect;
+export type InsertDriverReferral = z.infer<typeof insertDriverReferralSchema>;

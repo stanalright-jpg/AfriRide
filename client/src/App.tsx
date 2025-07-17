@@ -9,6 +9,7 @@ import Welcome from "@/pages/welcome";
 import Auth from "@/pages/auth";
 import QuickLogin from "@/components/quick-login";
 import DriverVerification from "@/pages/driver-verification";
+import DriverEarnings from "@/pages/driver-earnings";
 import PassengerDashboard from "@/pages/passenger-dashboard";
 import DriverDashboard from "@/pages/driver-dashboard";
 import RideRequest from "@/pages/ride-request";
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/auth" component={Auth} />
       <Route path="/quick-login" component={QuickLogin} />
       <Route path="/driver-verification" component={DriverVerification} />
+      <Route path="/driver-earnings" component={DriverEarnings} />
       <Route path="/passenger" component={PassengerDashboard} />
       <Route path="/driver" component={DriverDashboard} />
       <Route path="/ride-request" component={RideRequest} />
