@@ -1,74 +1,74 @@
 {
-  "name": "AfriRide - South African Ride Sharing",
+  "name": "AfriRide - African Ride Sharing",
   "short_name": "AfriRide",
-  "description": "Your trusted ride companion across South Africa",
+  "description": "Premier ride-sharing application for Africa, connecting passengers with drivers across South Africa",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f59e0b",
-  "theme_color": "#f59e0b",
+  "background_color": "#ffffff",
+  "theme_color": "#f97316",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
-  "categories": ["travel", "transportation"],
+  "categories": ["transportation", "travel", "business"],
   "icons": [
     {
-      "src": "/pwa-192x192.png",
+      "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     },
     {
-      "src": "/pwa-512x512.png", 
+      "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512", 
-      "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ],
   "screenshots": [
     {
-      "src": "/screenshot-mobile.png",
-      "sizes": "390x844",
+      "src": "/assets/ChatGPT Image Jul 17, 2025, 08_01_10 PM_1752775288229.png",
+      "sizes": "1280x720",
       "type": "image/png",
-      "form_factor": "narrow"
+      "form_factor": "wide"
     }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "com.afriride.app"
+    }
+  ],
+  "features": [
+    "Cross Platform",
+    "Background Sync",
+    "Geolocation",
+    "Push Notifications"
   ],
   "shortcuts": [
     {
-      "name": "Book a Ride",
-      "short_name": "Book Ride",
-      "description": "Quickly book a new ride",
+      "name": "Request Ride",
+      "short_name": "New Ride",
+      "description": "Quick access to request a new ride",
       "url": "/ride-request",
       "icons": [
         {
-          "src": "/pwa-192x192.png",
-          "sizes": "192x192"
+          "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
+          "sizes": "96x96"
         }
       ]
     },
     {
-      "name": "Emergency SOS",
-      "short_name": "SOS",
-      "description": "Emergency assistance",
-      "url": "/emergency",
+      "name": "Driver Mode",
+      "short_name": "Drive",
+      "description": "Switch to driver mode",
+      "url": "/driver",
       "icons": [
         {
-          "src": "/pwa-192x192.png",
-          "sizes": "192x192"
+          "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
+          "sizes": "96x96"
         }
       ]
     }
-  ],
-  "prefer_related_applications": false
+  ]
 }

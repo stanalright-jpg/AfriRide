@@ -813,6 +813,134 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Superadmin API routes
+  app.get("/api/superadmin/users", async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching all users:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/superadmin/drivers", async (req, res) => {
+    try {
+      const drivers = await storage.getAllDrivers();
+      res.json(drivers);
+    } catch (error) {
+      console.error("Error fetching all drivers:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/superadmin/rides", async (req, res) => {
+    try {
+      const rides = await storage.getAllRides();
+      res.json(rides);
+    } catch (error) {
+      console.error("Error fetching all rides:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/superadmin/ride-rates", async (req, res) => {
+    try {
+      const rates = await storage.getRideRates();
+      res.json(rates);
+    } catch (error) {
+      console.error("Error fetching ride rates:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/superadmin/ride-rates/:rateId", async (req, res) => {
+    try {
+      const rateId = parseInt(req.params.rateId);
+      const updates = req.body;
+      const updatedRate = await storage.updateRideRates(rateId, updates);
+      
+      if (updatedRate) {
+        res.json(updatedRate);
+      } else {
+        res.status(404).json({ error: "Rate not found" });
+      }
+    } catch (error) {
+      console.error("Error updating ride rate:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/superadmin/commission-settings", async (req, res) => {
+    try {
+      const settings = await storage.getCommissionSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching commission settings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/superadmin/commission-settings/:settingId", async (req, res) => {
+    try {
+      const settingId = parseInt(req.params.settingId);
+      const updates = req.body;
+      const updatedSetting = await storage.updateCommissionSettings(settingId, updates);
+      
+      if (updatedSetting) {
+        res.json(updatedSetting);
+      } else {
+        res.status(404).json({ error: "Setting not found" });
+      }
+    } catch (error) {
+      console.error("Error updating commission setting:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/superadmin/app-settings", async (req, res) => {
+    try {
+      const settings = await storage.getAppSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching app settings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/superadmin/app-settings/:settingId", async (req, res) => {
+    try {
+      const settingId = parseInt(req.params.settingId);
+      const { value, updatedBy } = req.body;
+      const updatedSetting = await storage.updateAppSetting(settingId, value, updatedBy);
+      
+      if (updatedSetting) {
+        res.json(updatedSetting);
+      } else {
+        res.status(404).json({ error: "Setting not found" });
+      }
+    } catch (error) {
+      console.error("Error updating app setting:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/superadmin/users/:userId/suspend", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const success = await storage.suspendUser(userId);
+      
+      if (success) {
+        res.json({ success: true, message: "User suspended successfully" });
+      } else {
+        res.status(404).json({ error: "User not found" });
+      }
+    } catch (error) {
+      console.error("Error suspending user:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

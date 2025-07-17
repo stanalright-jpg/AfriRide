@@ -102,9 +102,25 @@ export class MemStorage implements IStorage {
   }
 
   private seedData() {
+    // Create superadmin user "stanalride"
+    const superAdminUser: User = {
+      id: 1,
+      name: "Stanley Admin (stanalride)",
+      email: "stanalride@afriride.com",
+      phone: "+27000000000",
+      password: "stanalride2025", // In real app, this would be hashed
+      userType: "superadmin",
+      isOnline: true,
+      rating: "5.00",
+      totalRatings: 0,
+      isSuperAdmin: true,
+      createdAt: new Date(),
+    };
+    this.users.set(1, superAdminUser);
+
     // Create test passenger
     const passenger: User = {
-      id: 1,
+      id: 2,
       name: "Nomsa Mthembu",
       email: "nomsa@example.com",
       phone: "+27831234567",
@@ -113,13 +129,14 @@ export class MemStorage implements IStorage {
       isOnline: false,
       rating: "4.9",
       totalRatings: 50,
+      isSuperAdmin: false,
       createdAt: new Date(),
     };
-    this.users.set(1, passenger);
+    this.users.set(2, passenger);
 
     // Create test driver
     const driverUser: User = {
-      id: 2,
+      id: 3,
       name: "Thabo Mokoena",
       email: "thabo@example.com",
       phone: "+27827654321",
@@ -128,25 +145,26 @@ export class MemStorage implements IStorage {
       isOnline: true,
       rating: "4.8",
       totalRatings: 200,
+      isSuperAdmin: false,
       createdAt: new Date(),
     };
-    this.users.set(2, driverUser);
+    this.users.set(3, driverUser);
 
     const driverProfile: Driver = {
       id: 1,
-      userId: 2,
+      userId: 3,
       vehicleRegistration: "GP 123 ABC",
       vehicleModel: "Toyota Corolla",
       vehicleColor: "Silver",
       licenseNumber: "DL123456",
       isVerified: true,
-      currentLocation: { lat: -26.2041, lng: 28.0473 }, // Johannesburg
+      currentLocation: { lat: -25.7479, lng: 28.2293 }, // Pretoria
       totalEarnings: "12500.00",
       totalTrips: 85,
     };
     this.drivers.set(1, driverProfile);
 
-    this.currentUserId = 3;
+    this.currentUserId = 4;
     this.currentDriverId = 2;
   }
 
@@ -169,6 +187,7 @@ export class MemStorage implements IStorage {
       isOnline: false,
       rating: "0.00",
       totalRatings: 0,
+      isSuperAdmin: false,
       createdAt: new Date(),
     };
     this.users.set(user.id, user);
@@ -558,9 +577,7 @@ export class MemStorage implements IStorage {
       .filter(referral => referral.referrerDriverId === driverId);
   }
 
-  async getUserByPhone(phone: string): Promise<any | undefined> {
-    return Array.from(this.users.values()).find(user => user.phone === phone);
-  }
+
 
   async getActiveSOSIncidents(userId: number): Promise<any[]> {
     return Array.from(this.sosIncidents.values())
@@ -568,9 +585,225 @@ export class MemStorage implements IStorage {
       .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
   }
 
-  // Additional data stores for monetization
+  // Additional data stores for monetization and superadmin features
   private driverEarnings = new Map<number, any>();
   private driverReferrals = new Map<number, any>();
+  private appSettings = new Map<number, any>();
+  private rideRates = new Map<number, any>();
+  private commissionSettings = new Map<number, any>();
+  private promotionCodes = new Map<number, any>();
+
+  // Superadmin methods
+  async getAllUsers(): Promise<User[]> {
+    return Array.from(this.users.values());
+  }
+
+  async getAllDrivers(): Promise<any[]> {
+    return Array.from(this.drivers.values()).map(driver => {
+      const user = this.users.get(driver.userId);
+      return { ...driver, user };
+    });
+  }
+
+  async getAllRides(): Promise<any[]> {
+    return Array.from(this.rides.values());
+  }
+
+  async suspendUser(userId: number): Promise<boolean> {
+    const user = this.users.get(userId);
+    if (user) {
+      user.isOnline = false;
+      this.users.set(userId, user);
+      return true;
+    }
+    return false;
+  }
+
+  async updateUserType(userId: number, userType: string): Promise<boolean> {
+    const user = this.users.get(userId);
+    if (user) {
+      user.userType = userType;
+      this.users.set(userId, user);
+      return true;
+    }
+    return false;
+  }
+
+  // Rates management methods
+  async getRideRates(): Promise<any[]> {
+    if (this.rideRates.size === 0) {
+      this.seedRideRates();
+    }
+    return Array.from(this.rideRates.values());
+  }
+
+  async updateRideRates(rateId: number, updates: any): Promise<any> {
+    const rate = this.rideRates.get(rateId);
+    if (rate) {
+      const updatedRate = { ...rate, ...updates, updatedAt: new Date() };
+      this.rideRates.set(rateId, updatedRate);
+      return updatedRate;
+    }
+    return null;
+  }
+
+  async getCommissionSettings(): Promise<any[]> {
+    if (this.commissionSettings.size === 0) {
+      this.seedCommissionSettings();
+    }
+    return Array.from(this.commissionSettings.values());
+  }
+
+  async updateCommissionSettings(settingId: number, updates: any): Promise<any> {
+    const setting = this.commissionSettings.get(settingId);
+    if (setting) {
+      const updatedSetting = { ...setting, ...updates, updatedAt: new Date() };
+      this.commissionSettings.set(settingId, updatedSetting);
+      return updatedSetting;
+    }
+    return null;
+  }
+
+  async getAppSettings(): Promise<any[]> {
+    if (this.appSettings.size === 0) {
+      this.seedAppSettings();
+    }
+    return Array.from(this.appSettings.values());
+  }
+
+  async updateAppSetting(settingId: number, value: string, updatedBy: number): Promise<any> {
+    const setting = this.appSettings.get(settingId);
+    if (setting) {
+      const updatedSetting = { 
+        ...setting, 
+        settingValue: value, 
+        updatedBy, 
+        updatedAt: new Date() 
+      };
+      this.appSettings.set(settingId, updatedSetting);
+      return updatedSetting;
+    }
+    return null;
+  }
+
+  private seedRideRates() {
+    const standardRate = {
+      id: 1,
+      rideType: "standard",
+      baseRate: "15.00",
+      perKmRate: "8.50",
+      perMinuteRate: "2.00",
+      minimumFare: "25.00",
+      surgeMultiplier: "1.00",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.rideRates.set(1, standardRate);
+
+    const shareRate = {
+      id: 2,
+      rideType: "share",
+      baseRate: "10.00",
+      perKmRate: "6.00",
+      perMinuteRate: "1.50",
+      minimumFare: "18.00",
+      surgeMultiplier: "1.00",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.rideRates.set(2, shareRate);
+
+    const premiumRate = {
+      id: 3,
+      rideType: "premium",
+      baseRate: "25.00",
+      perKmRate: "12.00",
+      perMinuteRate: "3.50",
+      minimumFare: "40.00",
+      surgeMultiplier: "1.20",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.rideRates.set(3, premiumRate);
+  }
+
+  private seedCommissionSettings() {
+    const driverCommission = {
+      id: 1,
+      userType: "driver",
+      commissionType: "percentage",
+      commissionValue: "15.00",
+      description: "Standard driver commission",
+      isActive: true,
+      effectiveFrom: new Date(),
+      updatedAt: new Date()
+    };
+    this.commissionSettings.set(1, driverCommission);
+
+    const fleetCommission = {
+      id: 2,
+      userType: "fleet_owner",
+      commissionType: "percentage",
+      commissionValue: "20.00",
+      description: "Fleet owner commission",
+      isActive: true,
+      effectiveFrom: new Date(),
+      updatedAt: new Date()
+    };
+    this.commissionSettings.set(2, fleetCommission);
+  }
+
+  private seedAppSettings() {
+    const settings = [
+      {
+        id: 1,
+        settingKey: "surge_pricing_enabled",
+        settingValue: "true",
+        category: "rates",
+        description: "Enable surge pricing during peak hours",
+        updatedAt: new Date()
+      },
+      {
+        id: 2,
+        settingKey: "max_surge_multiplier",
+        settingValue: "3.0",
+        category: "rates",
+        description: "Maximum surge pricing multiplier",
+        updatedAt: new Date()
+      },
+      {
+        id: 3,
+        settingKey: "platform_fee_percentage",
+        settingValue: "5.0",
+        category: "commission",
+        description: "Platform fee percentage on each ride",
+        updatedAt: new Date()
+      },
+      {
+        id: 4,
+        settingKey: "referral_bonus_amount",
+        settingValue: "50.00",
+        category: "features",
+        description: "Referral bonus amount in ZAR",
+        updatedAt: new Date()
+      },
+      {
+        id: 5,
+        settingKey: "loyalty_points_per_rand",
+        settingValue: "1.0",
+        category: "features",
+        description: "Loyalty points earned per ZAR spent",
+        updatedAt: new Date()
+      }
+    ];
+
+    settings.forEach(setting => {
+      this.appSettings.set(setting.id, setting);
+    });
+  }
 }
 
 export const storage = new MemStorage();

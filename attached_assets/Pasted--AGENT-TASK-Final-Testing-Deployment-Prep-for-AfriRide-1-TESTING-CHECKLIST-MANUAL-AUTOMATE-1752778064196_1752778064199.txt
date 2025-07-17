@@ -1,0 +1,83 @@
+ AGENT TASK: Final Testing & Deployment Prep for AfriRide
+🧪 1. TESTING CHECKLIST (MANUAL + AUTOMATED)
+✅ Core Features to Manually Test:
+ Rider account creation & login
+
+ Driver & Fleet Owner registration, document upload, and admin approval
+
+ Real-time ride request: Rider → Nearby Driver (maps + ETA)
+
+ Fare calculation & ride completion
+
+ Driver earnings and payout screen
+
+ Admin panel: approve drivers, view rides, suspend users
+
+ Panic button flow (send alert)
+
+ Referral code signup (if added)
+
+🧪 Automated (Optional):
+ Run all available unit & integration tests
+
+ Linting & code formatting pass
+
+ Check error logs (console + backend)
+
+📦 2. BUILD FOR DEPLOYMENT
+🌐 Web App (PWA)
+ Ensure it works as a Progressive Web App (PWA)
+
+ Add Web Manifest & service worker
+
+ Confirm install works on Android/Chrome
+
+ Test offline fallback
+
+📱 Android App
+If using React Native (via Expo) or PWA wrapper:
+
+ Run expo build:android or use eas build
+
+ Generate signed .apk and .aab files
+
+ Test install on at least 2 Android phones
+
+ Set package ID: com.afriride.rider and com.afriride.driver
+
+📱 iOS App
+ Use Expo or Xcode Cloud (if available)
+
+ Ensure iOS-specific permissions (location, notifications)
+
+ Generate iOS build .ipa file (requires Apple Dev account)
+
+🚀 3. READY FOR LAUNCH CHECKLIST
+ Clean all debug/console logs
+
+ Secure all API keys (use .env / secrets manager)
+
+ Enable HTTPS if hosted
+
+ Link domain (e.g., app.afriride.com)
+
+ Add Google Maps / Mapbox billing & keys
+
+ Prepare privacy policy, terms of use (host as public links)
+
+ Final icons and splash screens
+
+🧰 4. UPLOAD + TEST ON STORES (If Going Native)
+ Create Google Play Console & Apple Developer Account
+
+ Prepare assets: screenshots, icons (512x512), app description
+
+ Upload .apk/.aab to Google Play → test via internal track
+
+ Upload .ipa to TestFlight for iOS testing
+
+ Submit to store once passed
+
+✅ FINAL COMMAND
+→ AGENT, start full test run of the AfriRide app and prep Android/iOS builds.
+Log your test results, ensure all features are working, then generate .apk and installable .ipa or PWA versions for stakeholder testing.

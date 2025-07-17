@@ -8,10 +8,11 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   phone: text("phone").notNull().unique(),
   password: text("password").notNull(),
-  userType: text("user_type").notNull(), // 'passenger' | 'driver'
+  userType: text("user_type").notNull(), // 'passenger' | 'driver' | 'admin' | 'superadmin'
   isOnline: boolean("is_online").default(false),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalRatings: integer("total_ratings").default(0),
+  isSuperAdmin: boolean("is_super_admin").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -88,6 +89,80 @@ export const insertRatingSchema = createInsertSchema(ratings).omit({
   createdAt: true,
 });
 
+// Monetization and rates tables
+export const appSettings = pgTable("app_settings", {
+  id: serial("id").primaryKey(),
+  settingKey: text("setting_key").notNull().unique(),
+  settingValue: text("setting_value").notNull(),
+  category: text("category").notNull(), // 'rates', 'commission', 'features', 'payment'
+  description: text("description"),
+  updatedBy: integer("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const rideRates = pgTable("ride_rates", {
+  id: serial("id").primaryKey(),
+  rideType: text("ride_type").notNull(), // 'standard', 'share', 'premium'
+  baseRate: decimal("base_rate", { precision: 8, scale: 2 }).notNull(),
+  perKmRate: decimal("per_km_rate", { precision: 8, scale: 2 }).notNull(),
+  perMinuteRate: decimal("per_minute_rate", { precision: 8, scale: 2 }).notNull(),
+  minimumFare: decimal("minimum_fare", { precision: 8, scale: 2 }).notNull(),
+  surgeMultiplier: decimal("surge_multiplier", { precision: 3, scale: 2 }).default("1.00"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const commissionSettings = pgTable("commission_settings", {
+  id: serial("id").primaryKey(),
+  userType: text("user_type").notNull(), // 'driver', 'fleet_owner'
+  commissionType: text("commission_type").notNull(), // 'percentage', 'fixed'
+  commissionValue: decimal("commission_value", { precision: 8, scale: 2 }).notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  effectiveFrom: timestamp("effective_from").defaultNow(),
+  updatedBy: integer("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const promotionCodes = pgTable("promotion_codes", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  discountType: text("discount_type").notNull(), // 'percentage', 'fixed'
+  discountValue: decimal("discount_value", { precision: 8, scale: 2 }).notNull(),
+  maxUses: integer("max_uses").default(1),
+  usedCount: integer("used_count").default(0),
+  validFrom: timestamp("valid_from").defaultNow(),
+  validUntil: timestamp("valid_until"),
+  isActive: boolean("is_active").default(true),
+  createdBy: integer("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertAppSettingsSchema = createInsertSchema(appSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertRideRatesSchema = createInsertSchema(rideRates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommissionSettingsSchema = createInsertSchema(commissionSettings).omit({
+  id: true,
+  effectiveFrom: true,
+  updatedAt: true,
+});
+
+export const insertPromotionCodesSchema = createInsertSchema(promotionCodes).omit({
+  id: true,
+  usedCount: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -97,6 +172,14 @@ export type Ride = typeof rides.$inferSelect;
 export type InsertRide = z.infer<typeof insertRideSchema>;
 export type Rating = typeof ratings.$inferSelect;
 export type InsertRating = z.infer<typeof insertRatingSchema>;
+export type AppSettings = typeof appSettings.$inferSelect;
+export type InsertAppSettings = z.infer<typeof insertAppSettingsSchema>;
+export type RideRates = typeof rideRates.$inferSelect;
+export type InsertRideRates = z.infer<typeof insertRideRatesSchema>;
+export type CommissionSettings = typeof commissionSettings.$inferSelect;
+export type InsertCommissionSettings = z.infer<typeof insertCommissionSettingsSchema>;
+export type PromotionCodes = typeof promotionCodes.$inferSelect;
+export type InsertPromotionCodes = z.infer<typeof insertPromotionCodesSchema>;
 
 // Extended types for API responses
 export type UserWithDriver = User & {

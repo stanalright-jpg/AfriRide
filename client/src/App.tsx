@@ -15,6 +15,7 @@ import DriverDashboard from "@/pages/driver-dashboard";
 import RideRequest from "@/pages/ride-request";
 import ActiveRide from "@/pages/active-ride";
 import NotFound from "@/pages/not-found";
+import SuperAdminDashboard from "./pages/superadmin-dashboard";
 
 function Router() {
   return (
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/driver" component={DriverDashboard} />
       <Route path="/ride-request" component={RideRequest} />
       <Route path="/active-ride" component={ActiveRide} />
+      <Route path="/superadmin" component={SuperAdminDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
