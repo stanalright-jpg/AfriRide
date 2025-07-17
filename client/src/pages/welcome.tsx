@@ -1,0 +1,83 @@
+import { Button } from "@/components/ui/button";
+import { Car, User, Shield, Clock, DollarSign } from "lucide-react";
+import { useLocation } from "wouter";
+import { useLanguage } from "@/contexts/language-context";
+import { LanguageToggle } from "@/components/language-toggle";
+
+export default function Welcome() {
+  const [, setLocation] = useLocation();
+  const { t } = useLanguage();
+
+  return (
+    <div className="min-h-screen african-gradient relative overflow-hidden">
+      <div className="absolute inset-0 african-pattern opacity-20"></div>
+      
+      {/* Language Toggle */}
+      <div className="absolute top-6 right-4 z-10">
+        <LanguageToggle />
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
+        {/* Logo */}
+        <div className="text-center mb-8">
+          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl">
+            <Car className="text-orange-500 w-12 h-12" />
+          </div>
+          <h1 className="text-5xl font-bold text-white mb-2">AfriRide</h1>
+          <p className="text-white/90 text-lg">{t("tagline")}</p>
+        </div>
+
+        {/* Welcome Content */}
+        <div className="text-center mb-12">
+          <h2 className="text-2xl font-semibold text-white mb-4">{t("welcome")}</h2>
+          <p className="text-white/90 text-lg max-w-md mx-auto leading-relaxed">
+            Safe, reliable, and affordable rides across Nairobi and beyond. 
+            Connect with trusted drivers in your community.
+          </p>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="space-y-4 w-full max-w-sm">
+          <Button 
+            onClick={() => setLocation("/auth")}
+            className="w-full bg-white text-orange-500 py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-gray-50 transition-colors"
+            size="lg"
+          >
+            <User className="mr-2 w-5 h-5" />
+            {t("getStartedPassenger")}
+          </Button>
+          <Button 
+            onClick={() => setLocation("/auth")}
+            className="w-full bg-amber-800 text-white py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-amber-900 transition-colors"
+            size="lg"
+          >
+            <Car className="mr-2 w-5 h-5" />
+            {t("driveWithUs")}
+          </Button>
+        </div>
+
+        {/* Features */}
+        <div className="grid grid-cols-3 gap-4 mt-12 max-w-md">
+          <div className="text-center">
+            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Shield className="text-white w-6 h-6" />
+            </div>
+            <p className="text-white text-sm">{t("safe")}</p>
+          </div>
+          <div className="text-center">
+            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Clock className="text-white w-6 h-6" />
+            </div>
+            <p className="text-white text-sm">{t("fast")}</p>
+          </div>
+          <div className="text-center">
+            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+              <DollarSign className="text-white w-6 h-6" />
+            </div>
+            <p className="text-white text-sm">{t("affordable")}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

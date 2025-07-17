@@ -1,0 +1,118 @@
+# AfriRide - Ride Sharing Application
+
+## Overview
+
+AfriRide is a comprehensive ride-sharing application built for the African market, specifically targeting Nairobi, Kenya. The application provides both passenger and driver functionality with real-time ride matching, multiple payment options (Cash and M-Pesa), and multi-language support (English and Swahili).
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized builds
+- **Styling**: Tailwind CSS with custom African-themed color palette
+- **UI Components**: Radix UI primitives with shadcn/ui component library
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: React Query (TanStack Query) for server state
+- **Authentication**: Context-based auth with localStorage persistence
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Style**: RESTful API endpoints
+- **Database**: PostgreSQL with Neon serverless hosting
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Session Management**: Express sessions with PostgreSQL store
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL (configured for Neon serverless)
+- **ORM**: Drizzle with Zod schema validation
+- **Migrations**: Drizzle Kit for database schema management
+- **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
+
+## Key Components
+
+### Authentication System
+- User registration and login with email/password
+- Role-based access (passenger vs driver)
+- Driver profile creation with vehicle information
+- Persistent sessions across browser refreshes
+
+### Ride Management
+- Real-time ride requests and matching
+- Multiple ride types (standard, share, premium)
+- Live ride tracking and status updates
+- Driver location tracking and updates
+
+### Payment Integration
+- Cash payment option
+- M-Pesa integration (configured but implementation pending)
+- Fare calculation based on distance and ride type
+
+### Internationalization
+- English and Swahili language support
+- Context-based translation system
+- African-themed UI design with local color schemes
+
+### Real-time Features
+- Live ride tracking
+- Driver location updates
+- Ride status notifications
+- Automatic ride matching
+
+## Data Flow
+
+1. **User Registration/Login**: Users register with role selection (passenger/driver)
+2. **Ride Request**: Passengers specify pickup/dropoff locations and ride preferences
+3. **Driver Matching**: System finds available drivers based on location and ride type
+4. **Ride Execution**: Real-time tracking from pickup to completion
+5. **Payment Processing**: Fare calculation and payment method handling
+6. **Rating System**: Post-ride ratings for both passengers and drivers
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: Neon PostgreSQL connection
+- **drizzle-orm**: Type-safe database operations
+- **@tanstack/react-query**: Server state management
+- **wouter**: Lightweight routing
+- **@radix-ui/***: Accessible UI primitives
+
+### Development Tools
+- **vite**: Build tool and dev server
+- **tailwindcss**: Utility-first CSS framework
+- **typescript**: Type safety
+- **drizzle-kit**: Database migrations
+
+### Replit Integration
+- **@replit/vite-plugin-runtime-error-modal**: Development error handling
+- **@replit/vite-plugin-cartographer**: Development tooling
+
+## Deployment Strategy
+
+### Development Environment
+- Vite dev server with HMR (Hot Module Replacement)
+- Express server with middleware for API routes
+- PostgreSQL database connection via environment variables
+
+### Production Build
+- Vite builds optimized static assets
+- esbuild bundles server code for Node.js deployment
+- Environment-based configuration for database connections
+
+### Environment Configuration
+- `DATABASE_URL`: PostgreSQL connection string (required)
+- `NODE_ENV`: Environment flag (development/production)
+- Build outputs to `dist/` directory with separate client and server bundles
+
+### Key Architectural Decisions
+
+1. **Monorepo Structure**: Single repository with shared types between client and server
+2. **Type Safety**: Full TypeScript coverage with shared schema definitions
+3. **Real-time Updates**: Polling-based approach for ride updates (WebSocket upgrade path available)
+4. **Mobile-First Design**: Responsive design optimized for mobile users
+5. **African Localization**: Color themes and language support tailored for African markets
+6. **Payment Flexibility**: Multiple payment methods including mobile money integration

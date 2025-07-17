@@ -1,0 +1,45 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/contexts/auth-context";
+import { LanguageProvider } from "@/contexts/language-context";
+import Welcome from "@/pages/welcome";
+import Auth from "@/pages/auth";
+import PassengerDashboard from "@/pages/passenger-dashboard";
+import DriverDashboard from "@/pages/driver-dashboard";
+import RideRequest from "@/pages/ride-request";
+import ActiveRide from "@/pages/active-ride";
+import NotFound from "@/pages/not-found";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Welcome} />
+      <Route path="/auth" component={Auth} />
+      <Route path="/passenger" component={PassengerDashboard} />
+      <Route path="/driver" component={DriverDashboard} />
+      <Route path="/ride-request" component={RideRequest} />
+      <Route path="/active-ride" component={ActiveRide} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

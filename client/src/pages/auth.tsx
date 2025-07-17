@@ -1,0 +1,327 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { UserCircle, User, Car } from "lucide-react";
+import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+
+type UserType = "passenger" | "driver";
+type AuthMode = "login" | "register";
+
+export default function Auth() {
+  const [, setLocation] = useLocation();
+  const { setUser } = useAuth();
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  
+  const [userType, setUserType] = useState<UserType>("passenger");
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    vehicleRegistration: "",
+    vehicleModel: "",
+    vehicleColor: "",
+    licenseNumber: "",
+  });
+
+  const loginMutation = useMutation({
+    mutationFn: async (data: { email: string; password: string }) => {
+      const response = await apiRequest("POST", "/api/auth/login", data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setUser(data.user);
+      toast({
+        title: "Welcome back!",
+        description: "Successfully logged in.",
+      });
+      
+      if (data.user.userType === "passenger") {
+        setLocation("/passenger");
+      } else {
+        setLocation("/driver");
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Login failed",
+        description: error.message || "Invalid credentials",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/auth/register", data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setUser(data.user);
+      toast({
+        title: "Account created!",
+        description: "Welcome to AfriRide.",
+      });
+      
+      if (data.user.userType === "passenger") {
+        setLocation("/passenger");
+      } else {
+        setLocation("/driver");
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Registration failed",
+        description: error.message || "Unable to create account",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (authMode === "login") {
+      loginMutation.mutate({
+        email: formData.email,
+        password: formData.password,
+      });
+    } else {
+      const registerData = {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+        userType,
+        ...(userType === "driver" && {
+          vehicleRegistration: formData.vehicleRegistration,
+          vehicleModel: formData.vehicleModel,
+          vehicleColor: formData.vehicleColor,
+          licenseNumber: formData.licenseNumber,
+        }),
+      };
+      registerMutation.mutate(registerData);
+    }
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-white">
+      <div className="container mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <UserCircle className="text-white w-8 h-8" />
+          </div>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Join AfriRide</h1>
+          <p className="text-gray-600">Create your account to get started</p>
+        </div>
+
+        {/* User Type Selection */}
+        <div className="max-w-md mx-auto mb-8">
+          <div className="grid grid-cols-2 gap-4">
+            <Button
+              variant={userType === "passenger" ? "default" : "outline"}
+              onClick={() => setUserType("passenger")}
+              className={`p-4 h-auto text-center border-2 ${
+                userType === "passenger" 
+                  ? "bg-orange-500 text-white border-orange-500" 
+                  : "bg-white text-orange-500 border-orange-500 hover:bg-orange-50"
+              }`}
+            >
+              <div>
+                <User className="w-8 h-8 mx-auto mb-2" />
+                <p className="font-semibold">{t("passenger")}</p>
+                <p className="text-sm opacity-90">{t("bookRides")}</p>
+              </div>
+            </Button>
+            <Button
+              variant={userType === "driver" ? "default" : "outline"}
+              onClick={() => setUserType("driver")}
+              className={`p-4 h-auto text-center border-2 ${
+                userType === "driver" 
+                  ? "bg-orange-500 text-white border-orange-500" 
+                  : "bg-white text-orange-500 border-orange-500 hover:bg-orange-50"
+              }`}
+            >
+              <div>
+                <Car className="w-8 h-8 mx-auto mb-2" />
+                <p className="font-semibold">{t("driver")}</p>
+                <p className="text-sm opacity-90">{t("earnMoney")}</p>
+              </div>
+            </Button>
+          </div>
+        </div>
+
+        {/* Auth Form */}
+        <div className="max-w-md mx-auto">
+          <Card className="shadow-xl">
+            <CardContent className="p-6">
+              {/* Tab Switcher */}
+              <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
+                <Button
+                  variant={authMode === "login" ? "default" : "ghost"}
+                  onClick={() => setAuthMode("login")}
+                  className={`flex-1 py-2 text-center rounded-md text-sm font-medium ${
+                    authMode === "login" 
+                      ? "bg-white text-orange-500 shadow-sm" 
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {t("login")}
+                </Button>
+                <Button
+                  variant={authMode === "register" ? "default" : "ghost"}
+                  onClick={() => setAuthMode("register")}
+                  className={`flex-1 py-2 text-center rounded-md text-sm font-medium ${
+                    authMode === "register" 
+                      ? "bg-white text-orange-500 shadow-sm" 
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {t("register")}
+                </Button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {authMode === "register" && (
+                  <div>
+                    <Label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                      {t("fullName")}
+                    </Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => handleInputChange("name", e.target.value)}
+                      placeholder="Enter full name"
+                      required
+                      className="w-full"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <Label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("phoneNumber")}
+                  </Label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span className="text-gray-500 text-sm">+254</span>
+                    </div>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange("phone", e.target.value)}
+                      placeholder="7XX XXX XXX"
+                      className="pl-12"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {authMode === "register" && (
+                  <div>
+                    <Label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                      {t("email")}
+                    </Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange("email", e.target.value)}
+                      placeholder="Enter email address"
+                      required
+                    />
+                  </div>
+                )}
+
+                {authMode === "login" && (
+                  <div>
+                    <Label htmlFor="email-login" className="block text-sm font-medium text-gray-700 mb-2">
+                      {t("email")}
+                    </Label>
+                    <Input
+                      id="email-login"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange("email", e.target.value)}
+                      placeholder="Enter email address"
+                      required
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <Label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("password")}
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => handleInputChange("password", e.target.value)}
+                    placeholder={authMode === "login" ? "Enter your password" : "Create password"}
+                    required
+                  />
+                </div>
+
+                {authMode === "register" && userType === "driver" && (
+                  <>
+                    <div>
+                      <Label htmlFor="vehicleRegistration" className="block text-sm font-medium text-gray-700 mb-2">
+                        {t("vehicleRegistration")}
+                      </Label>
+                      <Input
+                        id="vehicleRegistration"
+                        type="text"
+                        value={formData.vehicleRegistration}
+                        onChange={(e) => handleInputChange("vehicleRegistration", e.target.value)}
+                        placeholder="KXX XXXF"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="vehicleModel" className="block text-sm font-medium text-gray-700 mb-2">
+                        {t("vehicleModel")}
+                      </Label>
+                      <Input
+                        id="vehicleModel"
+                        type="text"
+                        value={formData.vehicleModel}
+                        onChange={(e) => handleInputChange("vehicleModel", e.target.value)}
+                        placeholder="e.g., Toyota Vitz"
+                        required
+                      />
+                    </div>
+                  </>
+                )}
+
+                <Button 
+                  type="submit" 
+                  className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors"
+                  disabled={loginMutation.isPending || registerMutation.isPending}
+                >
+                  {authMode === "login" ? t("signIn") : t("createAccount")}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
