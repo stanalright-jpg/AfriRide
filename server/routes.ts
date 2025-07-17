@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema } from "@shared/schema";
+import { sendEmail, emailTemplates } from "./email";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -229,15 +230,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { distance, rideType } = req.body;
       
-      // Basic fare calculation (KSh)
-      let baseFare = 50; // Base fare
-      let perKmRate = 30; // Per kilometer
+      // Basic fare calculation (R)
+      let baseFare = 25; // Base fare
+      let perKmRate = 15; // Per kilometer
       
       if (rideType === "share") {
-        perKmRate = 20; // Discounted for shared rides
+        perKmRate = 10; // Discounted for shared rides
       } else if (rideType === "premium") {
-        baseFare = 100;
-        perKmRate = 50; // Premium rates
+        baseFare = 50;
+        perKmRate = 25; // Premium rates
       }
       
       const fare = baseFare + (distance * perKmRate);
@@ -252,6 +253,276 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(400).json({ message: "Invalid fare calculation data" });
+    }
+  });
+
+  // Wallet routes
+  app.get("/api/wallet/balance/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const balance = await storage.getWalletBalance(userId);
+      res.json(balance);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/wallet/topup", async (req, res) => {
+    try {
+      const { amount, method } = req.body;
+      const userId = req.session.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      // Simulate payment processing
+      await storage.addWalletTransaction({
+        userId,
+        amount,
+        type: 'credit',
+        description: `Top-up via ${method}`,
+      });
+
+      // Create notification
+      await storage.createNotification({
+        userId,
+        title: 'Wallet Top-up Successful',
+        body: `R${amount} has been added to your wallet`,
+        type: 'payment',
+        data: { amount, method },
+      });
+
+      // Send confirmation email
+      const user = await storage.getUser(userId);
+      if (user) {
+        const emailTemplate = emailTemplates.walletTopup(user.name, amount, method);
+        await sendEmail({
+          to: user.email,
+          ...emailTemplate,
+        });
+      }
+
+      res.json({ success: true, message: "Wallet topped up successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Payment processing failed" });
+    }
+  });
+
+  app.get("/api/wallet/transactions/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const transactions = await storage.getWalletTransactions(userId);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // SOS routes
+  app.post("/api/sos", async (req, res) => {
+    try {
+      const { rideId, location } = req.body;
+      const userId = req.session.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const incident = await storage.createSOSIncident({
+        userId,
+        rideId: rideId || null,
+        location,
+      });
+
+      // Create emergency notification
+      await storage.createNotification({
+        userId,
+        title: 'Emergency Alert Triggered',
+        body: 'Emergency services and contacts have been notified',
+        type: 'emergency',
+        data: { incidentId: incident.id, location },
+      });
+
+      // Get emergency contacts and notify them
+      const contacts = await storage.getEmergencyContacts(userId);
+      
+      // Get user details for email
+      const user = await storage.getUser(userId);
+      if (user) {
+        // Send SOS email to user
+        const sosTemplate = emailTemplates.sosAlert(
+          user.name, 
+          typeof location === 'string' ? location : JSON.stringify(location),
+          contacts.length
+        );
+        await sendEmail({
+          to: user.email,
+          ...sosTemplate,
+        });
+
+        // Send alerts to emergency contacts
+        for (const contact of contacts) {
+          await sendEmail({
+            to: contact.email,
+            subject: `EMERGENCY: ${user.name} needs help - AfriRide SOS`,
+            text: `EMERGENCY ALERT\n\n${user.name} has activated SOS on AfriRide.\n\nLocation: ${typeof location === 'string' ? location : JSON.stringify(location)}\nTime: ${new Date().toLocaleString()}\n\nPlease check on their safety immediately.\n\nAfriRide Emergency Response`,
+          });
+        }
+      }
+      
+      res.json({ 
+        success: true, 
+        incidentId: incident.id,
+        message: "Emergency alert sent successfully",
+        contactsNotified: contacts.length
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Emergency alert failed" });
+    }
+  });
+
+  // Emergency contacts routes
+  app.get("/api/emergency-contacts/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const contacts = await storage.getEmergencyContacts(userId);
+      res.json(contacts);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/emergency-contacts", async (req, res) => {
+    try {
+      const contactData = req.body;
+      const userId = req.session.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const contact = await storage.createEmergencyContact({
+        ...contactData,
+        userId,
+      });
+
+      res.json(contact);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid contact data" });
+    }
+  });
+
+  // Driver badges routes
+  app.get("/api/drivers/badges/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const badges = await storage.getDriverBadges(driverId);
+      res.json(badges);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/drivers/recent-ratings/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const ratings = await storage.getRecentRatingsForDriver(driverId);
+      res.json(ratings);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Notifications routes
+  app.get("/api/notifications/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const notifications = await storage.getNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put("/api/notifications/:notificationId/read", async (req, res) => {
+    try {
+      const notificationId = parseInt(req.params.notificationId);
+      await storage.markNotificationAsRead(notificationId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Trip tracking route for public sharing
+  app.get("/api/track/:rideId", async (req, res) => {
+    try {
+      const rideId = parseInt(req.params.rideId);
+      const ride = await storage.getRide(rideId);
+      
+      if (!ride) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+
+      // Return public trip information
+      res.json({
+        id: ride.id,
+        status: ride.status,
+        pickupLocation: ride.pickupLocation,
+        dropoffLocation: ride.dropoffLocation,
+        fare: ride.fare,
+        createdAt: ride.createdAt,
+        driver: ride.driver ? {
+          name: ride.driver.name,
+          vehicle: `${ride.driver.driver?.vehicleModel} ${ride.driver.driver?.vehicleColor}`,
+          rating: ride.driver.rating,
+        } : null,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // WhatsApp trip sharing route
+  app.post("/api/share-trip", async (req, res) => {
+    try {
+      const { rideId, contactEmails } = req.body;
+      const ride = await storage.getRide(rideId);
+      
+      if (!ride) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+
+      const trackingUrl = `${req.protocol}://${req.get('host')}/track/${rideId}`;
+      
+      // Send sharing emails
+      for (const email of contactEmails) {
+        const vehicleInfo = ride.driver?.driver ? 
+          `${ride.driver.driver.vehicleModel} ${ride.driver.driver.vehicleColor}` : 
+          'Unknown vehicle';
+        
+        const emailTemplate = emailTemplates.tripSharing(
+          ride.passenger?.name || 'Someone',
+          ride.driver?.name || 'Unknown driver',
+          vehicleInfo,
+          trackingUrl
+        );
+        
+        await sendEmail({
+          to: email,
+          ...emailTemplate,
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Trip shared successfully",
+        trackingUrl,
+        emailsSent: contactEmails.length
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to share trip" });
     }
   });
 

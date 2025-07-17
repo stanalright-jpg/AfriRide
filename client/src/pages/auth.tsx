@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import logoImage from "@assets/AfriRide Logo with Vibrant Greens and Oranges_1752774496059.png";
+import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
 
 type UserType = "passenger" | "driver";
 type AuthMode = "login" | "register";

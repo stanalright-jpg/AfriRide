@@ -107,3 +107,98 @@ export type RideWithDetails = Ride & {
   passenger: User;
   driver?: User & { driver?: Driver };
 };
+
+// Wallet transactions table
+export const walletTransactions = pgTable('wallet_transactions', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+  type: text('type').notNull(), // 'credit', 'debit', 'earning', 'withdrawal'
+  description: text('description').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// Push notifications table
+export const notifications = pgTable('notifications', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  type: text('type').notNull(), // 'ride', 'payment', 'emergency', 'promotion'
+  data: jsonb('data'),
+  read: boolean('read').default(false),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// Emergency contacts table
+export const emergencyContacts = pgTable('emergency_contacts', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  name: text('name').notNull(),
+  phone: text('phone').notNull(),
+  relationship: text('relationship').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// Driver badges table
+export const driverBadges = pgTable('driver_badges', {
+  id: serial('id').primaryKey(),
+  driverId: integer('driver_id').notNull().references(() => drivers.id),
+  badgeType: text('badge_type').notNull(), // 'excellent_service', 'top_rated', 'eco_friendly', 'safety_champion'
+  earnedAt: timestamp('earned_at').defaultNow(),
+  description: text('description'),
+});
+
+// SOS incidents table
+export const sosIncidents = pgTable('sos_incidents', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  rideId: integer('ride_id').references(() => rides.id),
+  location: jsonb('location').notNull(),
+  status: text('status').notNull().default('active'), // 'active', 'resolved', 'false_alarm'
+  createdAt: timestamp('created_at').defaultNow(),
+  resolvedAt: timestamp('resolved_at'),
+});
+
+// Insert schemas for new tables
+export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications, {
+  read: z.boolean().optional(),
+}).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEmergencyContactSchema = createInsertSchema(emergencyContacts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDriverBadgeSchema = createInsertSchema(driverBadges).omit({
+  id: true,
+  earnedAt: true,
+});
+
+export const insertSosIncidentSchema = createInsertSchema(sosIncidents, {
+  status: z.string().optional(),
+}).omit({
+  id: true,
+  createdAt: true,
+  resolvedAt: true,
+});
+
+// Additional types
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type EmergencyContact = typeof emergencyContacts.$inferSelect;
+export type InsertEmergencyContact = z.infer<typeof insertEmergencyContactSchema>;
+export type DriverBadge = typeof driverBadges.$inferSelect;
+export type InsertDriverBadge = z.infer<typeof insertDriverBadgeSchema>;
+export type SosIncident = typeof sosIncidents.$inferSelect;
+export type InsertSosIncident = z.infer<typeof insertSosIncidentSchema>;

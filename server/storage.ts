@@ -1,4 +1,12 @@
-import { users, drivers, rides, ratings, type User, type InsertUser, type Driver, type InsertDriver, type Ride, type InsertRide, type Rating, type InsertRating, type UserWithDriver, type RideWithDetails } from "@shared/schema";
+import { 
+  users, drivers, rides, ratings, walletTransactions, notifications, 
+  emergencyContacts, driverBadges, sosIncidents,
+  type User, type InsertUser, type Driver, type InsertDriver, type Ride, type InsertRide, 
+  type Rating, type InsertRating, type UserWithDriver, type RideWithDetails,
+  type WalletTransaction, type InsertWalletTransaction, type Notification, type InsertNotification,
+  type EmergencyContact, type InsertEmergencyContact, type DriverBadge, type InsertDriverBadge,
+  type SosIncident, type InsertSosIncident
+} from "@shared/schema";
 
 export interface IStorage {
   // User operations
@@ -26,6 +34,27 @@ export interface IStorage {
   // Rating operations
   createRating(rating: InsertRating): Promise<Rating>;
   getRatingsByUser(userId: number): Promise<Rating[]>;
+  getRecentRatingsForDriver(driverId: number): Promise<Rating[]>;
+  
+  // Wallet operations
+  getWalletBalance(userId: number): Promise<string>;
+  addWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction>;
+  getWalletTransactions(userId: number): Promise<WalletTransaction[]>;
+  
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(userId: number): Promise<Notification[]>;
+  markNotificationAsRead(notificationId: number): Promise<void>;
+  
+  // Emergency operations
+  createEmergencyContact(contact: InsertEmergencyContact): Promise<EmergencyContact>;
+  getEmergencyContacts(userId: number): Promise<EmergencyContact[]>;
+  createSOSIncident(incident: InsertSosIncident): Promise<SosIncident>;
+  
+  // Driver badge operations
+  createDriverBadge(badge: InsertDriverBadge): Promise<DriverBadge>;
+  getDriverBadges(driverId: number): Promise<DriverBadge[]>;
+  checkAndAwardBadges(driverId: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -33,20 +62,40 @@ export class MemStorage implements IStorage {
   private drivers: Map<number, Driver>;
   private rides: Map<number, Ride>;
   private ratings: Map<number, Rating>;
+  private walletTransactions: Map<number, WalletTransaction>;
+  private notifications: Map<number, Notification>;
+  private emergencyContacts: Map<number, EmergencyContact>;
+  private driverBadges: Map<number, DriverBadge>;
+  private sosIncidents: Map<number, SosIncident>;
   private currentUserId: number;
   private currentDriverId: number;
   private currentRideId: number;
   private currentRatingId: number;
+  private currentTransactionId: number;
+  private currentNotificationId: number;
+  private currentContactId: number;
+  private currentBadgeId: number;
+  private currentSOSId: number;
 
   constructor() {
     this.users = new Map();
     this.drivers = new Map();
     this.rides = new Map();
     this.ratings = new Map();
+    this.walletTransactions = new Map();
+    this.notifications = new Map();
+    this.emergencyContacts = new Map();
+    this.driverBadges = new Map();
+    this.sosIncidents = new Map();
     this.currentUserId = 1;
     this.currentDriverId = 1;
     this.currentRideId = 1;
     this.currentRatingId = 1;
+    this.currentTransactionId = 1;
+    this.currentNotificationId = 1;
+    this.currentContactId = 1;
+    this.currentBadgeId = 1;
+    this.currentSOSId = 1;
     
     // Seed initial data
     this.seedData();
@@ -139,6 +188,8 @@ export class MemStorage implements IStorage {
     const driver: Driver = {
       ...insertDriver,
       id: this.currentDriverId++,
+      vehicleColor: insertDriver.vehicleColor || null,
+      licenseNumber: insertDriver.licenseNumber || null,
       isVerified: false,
       currentLocation: null,
       totalEarnings: "0.00",
@@ -180,6 +231,7 @@ export class MemStorage implements IStorage {
     const ride: Ride = {
       ...insertRide,
       id: this.currentRideId++,
+      rideType: insertRide.rideType || "standard",
       driverId: null,
       distance: null,
       duration: null,
@@ -276,6 +328,7 @@ export class MemStorage implements IStorage {
     const rating: Rating = {
       ...insertRating,
       id: this.currentRatingId++,
+      comment: insertRating.comment || null,
       createdAt: new Date(),
     };
     this.ratings.set(rating.id, rating);
@@ -284,6 +337,139 @@ export class MemStorage implements IStorage {
 
   async getRatingsByUser(userId: number): Promise<Rating[]> {
     return Array.from(this.ratings.values()).filter(rating => rating.ratedId === userId);
+  }
+
+  async getRecentRatingsForDriver(driverId: number): Promise<Rating[]> {
+    return Array.from(this.ratings.values())
+      .filter(rating => rating.ratedId === driverId)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime())
+      .slice(0, 10);
+  }
+
+  async getWalletBalance(userId: number): Promise<string> {
+    const transactions = Array.from(this.walletTransactions.values()).filter(t => t.userId === userId);
+    const balance = transactions.reduce((sum, t) => {
+      return sum + (t.type === 'credit' ? parseFloat(t.amount) : -parseFloat(t.amount));
+    }, 0);
+    return balance.toFixed(2);
+  }
+
+  async addWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction> {
+    const newTransaction: WalletTransaction = {
+      ...transaction,
+      id: this.currentTransactionId++,
+      createdAt: new Date(),
+    };
+    this.walletTransactions.set(newTransaction.id, newTransaction);
+    return newTransaction;
+  }
+
+  async getWalletTransactions(userId: number): Promise<WalletTransaction[]> {
+    return Array.from(this.walletTransactions.values())
+      .filter(t => t.userId === userId)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const newNotification: Notification = {
+      ...notification,
+      id: this.currentNotificationId++,
+      read: notification.read || false,
+      data: notification.data || null,
+      createdAt: new Date(),
+    };
+    this.notifications.set(newNotification.id, newNotification);
+    return newNotification;
+  }
+
+  async getNotifications(userId: number): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(n => n.userId === userId)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  async markNotificationAsRead(notificationId: number): Promise<void> {
+    const notification = this.notifications.get(notificationId);
+    if (notification) {
+      notification.read = true;
+      this.notifications.set(notificationId, notification);
+    }
+  }
+
+  async createEmergencyContact(contact: InsertEmergencyContact): Promise<EmergencyContact> {
+    const newContact: EmergencyContact = {
+      ...contact,
+      id: this.currentContactId++,
+      createdAt: new Date(),
+    };
+    this.emergencyContacts.set(newContact.id, newContact);
+    return newContact;
+  }
+
+  async getEmergencyContacts(userId: number): Promise<EmergencyContact[]> {
+    return Array.from(this.emergencyContacts.values()).filter(c => c.userId === userId);
+  }
+
+  async createSOSIncident(incident: InsertSosIncident): Promise<SosIncident> {
+    const newIncident: SosIncident = {
+      ...incident,
+      id: this.currentSOSId++,
+      rideId: incident.rideId || null,
+      status: incident.status || 'active',
+      createdAt: new Date(),
+      resolvedAt: null,
+    };
+    this.sosIncidents.set(newIncident.id, newIncident);
+    return newIncident;
+  }
+
+  async createDriverBadge(badge: InsertDriverBadge): Promise<DriverBadge> {
+    const newBadge: DriverBadge = {
+      ...badge,
+      id: this.currentBadgeId++,
+      description: badge.description || null,
+      earnedAt: new Date(),
+    };
+    this.driverBadges.set(newBadge.id, newBadge);
+    return newBadge;
+  }
+
+  async getDriverBadges(driverId: number): Promise<DriverBadge[]> {
+    return Array.from(this.driverBadges.values()).filter(b => b.driverId === driverId);
+  }
+
+  async checkAndAwardBadges(driverId: number): Promise<void> {
+    const driver = Array.from(this.drivers.values()).find(d => d.id === driverId);
+    if (!driver) return;
+
+    const existingBadges = await this.getDriverBadges(driverId);
+    const recentRatings = await this.getRecentRatingsForDriver(driver.userId);
+    
+    // Check for excellent service badge (4.8+ average rating)
+    if (recentRatings.length >= 5) {
+      const avgRating = recentRatings.reduce((sum, r) => sum + r.rating, 0) / recentRatings.length;
+      const hasExcellentBadge = existingBadges.some(b => b.badgeType === 'excellent_service');
+      
+      if (avgRating >= 4.8 && !hasExcellentBadge) {
+        await this.createDriverBadge({
+          driverId,
+          badgeType: 'excellent_service',
+          description: `Achieved ${avgRating.toFixed(1)} average rating`,
+        });
+      }
+    }
+
+    // Check for top rated badge (based on total trips and high rating)
+    if (driver.totalTrips >= 50) {
+      const hasTopRatedBadge = existingBadges.some(b => b.badgeType === 'top_rated');
+      if (!hasTopRatedBadge) {
+        await this.createDriverBadge({
+          driverId,
+          badgeType: 'top_rated',
+          description: `Completed ${driver.totalTrips} trips with excellent service`,
+        });
+      }
+    }
   }
 }
 
