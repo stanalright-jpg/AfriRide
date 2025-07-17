@@ -183,13 +183,97 @@ export const insertDriverBadgeSchema = createInsertSchema(driverBadges).omit({
   earnedAt: true,
 });
 
-export const insertSosIncidentSchema = createInsertSchema(sosIncidents, {
-  status: z.string().optional(),
-}).omit({
+export const insertSosIncidentSchema = createInsertSchema(sosIncidents).omit({
   id: true,
   createdAt: true,
-  resolvedAt: true,
 });
+
+// Driver verification documents
+export const driverDocuments = pgTable("driver_documents", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
+  documentType: text("document_type").notNull(), // 'national_id', 'drivers_license', 'pdp', 'police_clearance'
+  documentUrl: text("document_url").notNull(),
+  documentNumber: text("document_number"),
+  expiryDate: timestamp("expiry_date"),
+  verificationStatus: text("verification_status").notNull().default("pending"), // 'pending', 'approved', 'rejected'
+  rejectionReason: text("rejection_reason"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+  verifiedAt: timestamp("verified_at"),
+  verifiedBy: integer("verified_by"), // admin user id
+});
+
+// Vehicle verification documents  
+export const vehicleDocuments = pgTable("vehicle_documents", {
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicle_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
+  documentType: text("document_type").notNull(), // 'registration', 'roadworthy', 'insurance'
+  documentUrl: text("document_url").notNull(),
+  documentNumber: text("document_number"),
+  expiryDate: timestamp("expiry_date"),
+  verificationStatus: text("verification_status").notNull().default("pending"),
+  rejectionReason: text("rejection_reason"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+  verifiedAt: timestamp("verified_at"),
+  verifiedBy: integer("verified_by"),
+});
+
+// Vehicle photos
+export const vehiclePhotos = pgTable("vehicle_photos", {
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicle_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
+  photoType: text("photo_type").notNull(), // 'front', 'back', 'left_side', 'right_side', 'interior'
+  photoUrl: text("photo_url").notNull(),
+  verificationStatus: text("verification_status").notNull().default("pending"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+// Background check results
+export const backgroundChecks = pgTable("background_checks", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
+  checkType: text("check_type").notNull(), // 'criminal', 'traffic_violations', 'identity'
+  status: text("status").notNull().default("pending"), // 'pending', 'clear', 'flagged', 'failed'
+  providerId: text("provider_id"), // external service reference
+  results: text("results"), // JSON string of results
+  checkedAt: timestamp("checked_at").defaultNow(),
+  expiresAt: timestamp("expires_at"),
+});
+
+export const insertDriverDocumentSchema = createInsertSchema(driverDocuments).omit({
+  id: true,
+  uploadedAt: true,
+  verifiedAt: true,
+});
+
+export const insertVehicleDocumentSchema = createInsertSchema(vehicleDocuments).omit({
+  id: true,
+  uploadedAt: true,
+  verifiedAt: true,
+});
+
+export const insertVehiclePhotoSchema = createInsertSchema(vehiclePhotos).omit({
+  id: true,
+  uploadedAt: true,
+});
+
+export const insertBackgroundCheckSchema = createInsertSchema(backgroundChecks).omit({
+  id: true,
+  checkedAt: true,
+});
+
+// Verification types
+export type DriverDocument = typeof driverDocuments.$inferSelect;
+export type InsertDriverDocument = z.infer<typeof insertDriverDocumentSchema>;
+
+export type VehicleDocument = typeof vehicleDocuments.$inferSelect;
+export type InsertVehicleDocument = z.infer<typeof insertVehicleDocumentSchema>;
+
+export type VehiclePhoto = typeof vehiclePhotos.$inferSelect;
+export type InsertVehiclePhoto = z.infer<typeof insertVehiclePhotoSchema>;
+
+export type BackgroundCheck = typeof backgroundChecks.$inferSelect;
+export type InsertBackgroundCheck = z.infer<typeof insertBackgroundCheckSchema>;
 
 // Additional types
 export type WalletTransaction = typeof walletTransactions.$inferSelect;

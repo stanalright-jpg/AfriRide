@@ -526,6 +526,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Quick login routes
+  app.get('/api/auth/recent-users', async (req, res) => {
+    try {
+      const recentUsers = await storage.getRecentUsers();
+      res.json(recentUsers);
+    } catch (error) {
+      console.error('Failed to get recent users:', error);
+      res.status(500).json({ error: 'Failed to get recent users' });
+    }
+  });
+
+  app.get('/api/auth/search-users', async (req, res) => {
+    try {
+      const { phone } = req.query;
+      if (!phone || typeof phone !== 'string' || phone.length < 3) {
+        return res.status(400).json({ error: 'Phone number must be at least 3 characters' });
+      }
+      
+      const users = await storage.searchUsersByPhone(phone);
+      res.json(users);
+    } catch (error) {
+      console.error('Failed to search users:', error);
+      res.status(500).json({ error: 'Failed to search users' });
+    }
+  });
+
+  app.post('/api/auth/quick-login', async (req, res) => {
+    try {
+      const { userId } = req.body;
+      if (!userId) {
+        return res.status(400).json({ error: 'User ID is required' });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      // Update last login
+      await storage.updateUserLastLogin(userId);
+
+      // Get driver info if user is a driver
+      let userWithDriver = { ...user };
+      if (user.userType === 'driver') {
+        const driver = await storage.getDriverByUserId(userId);
+        userWithDriver.driver = driver;
+      }
+
+      res.json({ 
+        user: userWithDriver,
+        message: 'Quick login successful' 
+      });
+    } catch (error) {
+      console.error('Quick login failed:', error);
+      res.status(500).json({ error: 'Quick login failed' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

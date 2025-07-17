@@ -471,6 +471,58 @@ export class MemStorage implements IStorage {
       }
     }
   }
+
+  // Quick login methods
+  async getRecentUsers(): Promise<any[]> {
+    const allUsers = Array.from(this.users.values());
+    
+    const recentUsers = allUsers
+      .filter(user => user.userType)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime())
+      .slice(0, 10)
+      .map(user => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        userType: user.userType,
+        lastLogin: user.createdAt?.toISOString() || new Date().toISOString(),
+        verified: user.userType === 'driver' ? true : undefined,
+        rating: user.rating ? parseFloat(user.rating) : undefined,
+        totalRides: user.userType === 'driver' ? (user.totalRatings || 0) : undefined
+      }));
+
+    return recentUsers;
+  }
+
+  async searchUsersByPhone(phone: string): Promise<any[]> {
+    const allUsers = Array.from(this.users.values());
+    
+    const matchingUsers = allUsers
+      .filter(user => user.phone.includes(phone))
+      .slice(0, 5)
+      .map(user => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        userType: user.userType,
+        lastLogin: user.createdAt?.toISOString() || new Date().toISOString(),
+        verified: user.userType === 'driver' ? true : undefined,
+        rating: user.rating ? parseFloat(user.rating) : undefined,
+        totalRides: user.userType === 'driver' ? (user.totalRatings || 0) : undefined
+      }));
+
+    return matchingUsers;
+  }
+
+  async updateUserLastLogin(userId: number): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      user.createdAt = new Date();
+      this.users.set(userId, user);
+    }
+  }
 }
 
 export const storage = new MemStorage();

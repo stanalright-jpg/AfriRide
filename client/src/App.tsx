@@ -7,6 +7,8 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { LanguageProvider } from "@/contexts/language-context";
 import Welcome from "@/pages/welcome";
 import Auth from "@/pages/auth";
+import QuickLogin from "@/components/quick-login";
+import DriverVerification from "@/pages/driver-verification";
 import PassengerDashboard from "@/pages/passenger-dashboard";
 import DriverDashboard from "@/pages/driver-dashboard";
 import RideRequest from "@/pages/ride-request";
@@ -18,6 +20,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Welcome} />
       <Route path="/auth" component={Auth} />
+      <Route path="/quick-login" component={QuickLogin} />
+      <Route path="/driver-verification" component={DriverVerification} />
       <Route path="/passenger" component={PassengerDashboard} />
       <Route path="/driver" component={DriverDashboard} />
       <Route path="/ride-request" component={RideRequest} />

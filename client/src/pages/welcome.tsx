@@ -21,15 +21,16 @@ export default function Welcome() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-32 h-32 mx-auto mb-4">
+          <div className="w-48 h-48 mx-auto mb-6 relative">
+            <div className="absolute inset-0 bg-white/10 rounded-full blur-xl animate-pulse"></div>
             <img 
               src={logoImage} 
               alt="AfriRide Logo" 
-              className="w-full h-full object-contain drop-shadow-2xl"
+              className="w-full h-full object-contain drop-shadow-2xl relative z-10 animate-bounce"
             />
           </div>
-          <h1 className="text-5xl font-bold text-white mb-2">AfriRide</h1>
-          <p className="text-white/90 text-lg">{t("tagline")}</p>
+          <h1 className="text-6xl font-bold text-white mb-3 tracking-wide">AfriRide</h1>
+          <p className="text-white/90 text-xl font-medium">{t("tagline")}</p>
         </div>
 
         {/* Welcome Content */}
@@ -44,8 +45,16 @@ export default function Welcome() {
         {/* Action Buttons */}
         <div className="space-y-4 w-full max-w-sm">
           <Button 
+            onClick={() => setLocation("/quick-login")}
+            className="w-full bg-white text-orange-500 py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-gray-50 transition-colors border-2 border-orange-200"
+            size="lg"
+          >
+            <User className="mr-2 w-5 h-5" />
+            Quick Login
+          </Button>
+          <Button 
             onClick={() => setLocation("/auth")}
-            className="w-full bg-white text-orange-500 py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-gray-50 transition-colors"
+            className="w-full bg-white/20 text-white py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-white/30 transition-colors border-2 border-white/30"
             size="lg"
           >
             <User className="mr-2 w-5 h-5" />
