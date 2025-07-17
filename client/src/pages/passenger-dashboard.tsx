@@ -6,6 +6,9 @@ import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer } from "@/components/map-container";
+import { HeatmapContainer } from "@/components/heatmap-container";
+import { EmergencyButton } from "@/components/emergency-button";
+import { TripSharing } from "@/components/trip-sharing";
 
 export default function PassengerDashboard() {
   const [, setLocation] = useLocation();
@@ -80,6 +83,12 @@ export default function PassengerDashboard() {
       {/* Map Container */}
       <div className="px-6 py-4">
         <MapContainer />
+      </div>
+
+      {/* Heatmap for Busy Zones */}
+      <div className="px-6 py-4">
+        <h3 className="text-xl font-bold text-gray-800 mb-4">{t("busyAreas")}</h3>
+        <HeatmapContainer height="h-48" showLegend={false} />
       </div>
 
       {/* Recent Trips */}
@@ -168,6 +177,17 @@ export default function PassengerDashboard() {
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      {/* Emergency Features */}
+      <div className="px-6 py-4">
+        <h3 className="text-xl font-bold text-gray-800 mb-4">Safety & Security</h3>
+        <EmergencyButton />
+      </div>
+
+      {/* Trip Sharing */}
+      <div className="px-6 py-4">
+        <TripSharing />
       </div>
 
       {/* Bottom Navigation */}

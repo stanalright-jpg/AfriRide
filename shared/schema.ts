@@ -341,3 +341,131 @@ export type DriverEarnings = typeof driverEarnings.$inferSelect;
 export type InsertDriverEarnings = z.infer<typeof insertDriverEarningsSchema>;
 export type DriverReferral = typeof driverReferrals.$inferSelect;
 export type InsertDriverReferral = z.infer<typeof insertDriverReferralSchema>;
+
+// Fleet management tables
+export const fleetOwners = pgTable("fleet_owners", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  companyName: text("company_name").notNull(),
+  registrationNumber: text("registration_number"),
+  taxNumber: text("tax_number"),
+  totalVehicles: integer("total_vehicles").default(0),
+  activeVehicles: integer("active_vehicles").default(0),
+  totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0.00"),
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).default("20.00"),
+  isVerified: boolean("is_verified").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const fleetVehicles = pgTable("fleet_vehicles", {
+  id: serial("id").primaryKey(),
+  fleetOwnerId: integer("fleet_owner_id").notNull().references(() => fleetOwners.id),
+  driverId: integer("driver_id").references(() => drivers.id),
+  vehicleRegistration: text("vehicle_registration").notNull(),
+  vehicleMake: text("vehicle_make").notNull(),
+  vehicleModel: text("vehicle_model").notNull(),
+  vehicleYear: integer("vehicle_year"),
+  vehicleColor: text("vehicle_color"),
+  dailyRentalFee: decimal("daily_rental_fee", { precision: 8, scale: 2 }),
+  weeklyRentalFee: decimal("weekly_rental_fee", { precision: 8, scale: 2 }),
+  monthlyRentalFee: decimal("monthly_rental_fee", { precision: 8, scale: 2 }),
+  isAvailable: boolean("is_available").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const loyaltyProgram = pgTable("loyalty_program", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  points: integer("points").default(0),
+  tier: text("tier").default("Bronze"), // Bronze, Silver, Gold, Platinum
+  totalSpent: decimal("total_spent", { precision: 10, scale: 2 }).default("0.00"),
+  totalRides: integer("total_rides").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const rideScheduling = pgTable("ride_scheduling", {
+  id: serial("id").primaryKey(),
+  passengerId: integer("passenger_id").notNull().references(() => users.id),
+  pickupLocation: jsonb("pickup_location").notNull(),
+  dropoffLocation: jsonb("dropoff_location").notNull(),
+  scheduledDateTime: timestamp("scheduled_date_time").notNull(),
+  rideType: text("ride_type").notNull(),
+  estimatedFare: decimal("estimated_fare", { precision: 8, scale: 2 }),
+  status: text("status").default("scheduled"), // scheduled, confirmed, cancelled, completed
+  notes: text("notes"),
+  reminderSent: boolean("reminder_sent").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const driverShifts = pgTable("driver_shifts", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").notNull().references(() => drivers.id),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time"),
+  plannedEndTime: timestamp("planned_end_time"),
+  totalHours: decimal("total_hours", { precision: 5, scale: 2 }),
+  totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0.00"),
+  totalRides: integer("total_rides").default(0),
+  status: text("status").default("active"), // active, completed, break
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const passengerPreferences = pgTable("passenger_preferences", {
+  id: serial("id").primaryKey(),
+  passengerId: integer("passenger_id").notNull().references(() => users.id),
+  preferredTemperature: text("preferred_temperature"), // cool, warm, hot
+  musicPreference: text("music_preference"), // none, soft, upbeat
+  conversationLevel: text("conversation_level"), // quiet, friendly, chatty
+  preferredDriverGender: text("preferred_driver_gender"), // any, male, female
+  accessibilityNeeds: text("accessibility_needs").array(),
+  allowPets: boolean("allow_pets").default(false),
+  smokingAllowed: boolean("smoking_allowed").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertFleetOwnerSchema = createInsertSchema(fleetOwners).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFleetVehicleSchema = createInsertSchema(fleetVehicles).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLoyaltyProgramSchema = createInsertSchema(loyaltyProgram).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRideSchedulingSchema = createInsertSchema(rideScheduling).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDriverShiftSchema = createInsertSchema(driverShifts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPassengerPreferencesSchema = createInsertSchema(passengerPreferences).omit({
+  id: true,
+  createdAt: true,
+});
+
+// New types
+export type FleetOwner = typeof fleetOwners.$inferSelect;
+export type InsertFleetOwner = z.infer<typeof insertFleetOwnerSchema>;
+export type FleetVehicle = typeof fleetVehicles.$inferSelect;
+export type InsertFleetVehicle = z.infer<typeof insertFleetVehicleSchema>;
+export type LoyaltyProgram = typeof loyaltyProgram.$inferSelect;
+export type InsertLoyaltyProgram = z.infer<typeof insertLoyaltyProgramSchema>;
+export type RideScheduling = typeof rideScheduling.$inferSelect;
+export type InsertRideScheduling = z.infer<typeof insertRideSchedulingSchema>;
+export type DriverShift = typeof driverShifts.$inferSelect;
+export type InsertDriverShift = z.infer<typeof insertDriverShiftSchema>;
+export type PassengerPreferences = typeof passengerPreferences.$inferSelect;
+export type InsertPassengerPreferences = z.infer<typeof insertPassengerPreferencesSchema>;
