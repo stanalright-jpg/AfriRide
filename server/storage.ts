@@ -56,9 +56,9 @@ export class MemStorage implements IStorage {
     // Create test passenger
     const passenger: User = {
       id: 1,
-      name: "Jane Wanjiku",
-      email: "jane@example.com",
-      phone: "+254712345678",
+      name: "Nomsa Mthembu",
+      email: "nomsa@example.com",
+      phone: "+27831234567",
       password: "password123",
       userType: "passenger",
       isOnline: false,
@@ -71,9 +71,9 @@ export class MemStorage implements IStorage {
     // Create test driver
     const driverUser: User = {
       id: 2,
-      name: "Samuel Kiprotich",
-      email: "samuel@example.com",
-      phone: "+254798765432",
+      name: "Thabo Mokoena",
+      email: "thabo@example.com",
+      phone: "+27827654321",
       password: "password123",
       userType: "driver",
       isOnline: true,
@@ -86,12 +86,12 @@ export class MemStorage implements IStorage {
     const driverProfile: Driver = {
       id: 1,
       userId: 2,
-      vehicleRegistration: "KCA 123F",
-      vehicleModel: "Toyota Vitz",
+      vehicleRegistration: "GP 123 ABC",
+      vehicleModel: "Toyota Corolla",
       vehicleColor: "Silver",
       licenseNumber: "DL123456",
       isVerified: true,
-      currentLocation: { lat: -1.2921, lng: 36.8219 }, // Nairobi
+      currentLocation: { lat: -26.2041, lng: 28.0473 }, // Johannesburg
       totalEarnings: "12500.00",
       totalTrips: 85,
     };

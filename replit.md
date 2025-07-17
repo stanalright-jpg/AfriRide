@@ -2,7 +2,7 @@
 
 ## Overview
 
-AfriRide is a comprehensive ride-sharing application built for the African market, specifically targeting Nairobi, Kenya. The application provides both passenger and driver functionality with real-time ride matching, multiple payment options (Cash and M-Pesa), and multi-language support (English and Swahili).
+AfriRide is a comprehensive ride-sharing application built for the African market, specifically targeting South Africa. The application provides both passenger and driver functionality with real-time ride matching, multiple payment options (Cash and M-Pesa), and multi-language support (English and Zulu).
 
 ## User Preferences
 

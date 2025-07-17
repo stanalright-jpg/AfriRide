@@ -3,14 +3,15 @@ import { Car, User, Shield, Clock, DollarSign } from "lucide-react";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/contexts/language-context";
 import { LanguageToggle } from "@/components/language-toggle";
+import logoImage from "@assets/AfriRide Logo with Vibrant Greens and Oranges_1752774496059.png";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
 
   return (
-    <div className="min-h-screen african-gradient relative overflow-hidden">
-      <div className="absolute inset-0 african-pattern opacity-20"></div>
+    <div className="min-h-screen sa-gradient relative overflow-hidden">
+      <div className="absolute inset-0 sa-pattern opacity-20"></div>
       
       {/* Language Toggle */}
       <div className="absolute top-6 right-4 z-10">
@@ -20,8 +21,12 @@ export default function Welcome() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl">
-            <Car className="text-orange-500 w-12 h-12" />
+          <div className="w-32 h-32 mx-auto mb-4">
+            <img 
+              src={logoImage} 
+              alt="AfriRide Logo" 
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
           </div>
           <h1 className="text-5xl font-bold text-white mb-2">AfriRide</h1>
           <p className="text-white/90 text-lg">{t("tagline")}</p>
@@ -31,7 +36,7 @@ export default function Welcome() {
         <div className="text-center mb-12">
           <h2 className="text-2xl font-semibold text-white mb-4">{t("welcome")}</h2>
           <p className="text-white/90 text-lg max-w-md mx-auto leading-relaxed">
-            Safe, reliable, and affordable rides across Nairobi and beyond. 
+            Safe, reliable, and affordable rides across South Africa and beyond. 
             Connect with trusted drivers in your community.
           </p>
         </div>

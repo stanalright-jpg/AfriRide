@@ -14,7 +14,7 @@ export function MapContainer({
   height = "h-64", 
   showRoute = false, 
   showControls = true,
-  center = { lat: -1.2921, lng: 36.8219 }, // Nairobi
+  center = { lat: -26.2041, lng: 28.0473 }, // Johannesburg, South Africa
   markers = []
 }: MapContainerProps) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -31,7 +31,7 @@ export function MapContainer({
       <div className="absolute inset-0 bg-gradient-to-br from-green-100 to-blue-100 flex items-center justify-center">
         <div className="text-center">
           <MapPin className="text-orange-500 w-12 h-12 mx-auto mb-2" />
-          <p className="text-gray-700 font-medium">Nairobi, Kenya</p>
+          <p className="text-gray-700 font-medium">Johannesburg, South Africa</p>
           <p className="text-gray-500 text-sm">
             {showRoute ? "Route Preview" : "Interactive map"}
           </p>

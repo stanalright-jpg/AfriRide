@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import logoImage from "@assets/AfriRide Logo with Vibrant Greens and Oranges_1752774496059.png";
 
 type UserType = "passenger" | "driver";
 type AuthMode = "login" | "register";
@@ -122,8 +123,12 @@ export default function Auth() {
       <div className="container mx-auto px-6 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <UserCircle className="text-white w-8 h-8" />
+          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg p-2">
+            <img 
+              src={logoImage} 
+              alt="AfriRide Logo" 
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-3xl font-bold text-gray-800 mb-2">Join AfriRide</h1>
           <p className="text-gray-600">Create your account to get started</p>
@@ -219,15 +224,15 @@ export default function Auth() {
                   </Label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span className="text-gray-500 text-sm">+254</span>
+                      <span className="text-gray-500 text-sm">+27</span>
                     </div>
                     <Input
                       id="phone"
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
-                      placeholder="7XX XXX XXX"
-                      className="pl-12"
+                      placeholder="81 234 5678"
+                      className="pl-10"
                       required
                     />
                   </div>

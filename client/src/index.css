@@ -13,7 +13,7 @@
   --card-foreground: hsl(20, 14.3%, 4.1%);
   --border: hsl(20, 5.9%, 90%);
   --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(28, 77%, 52%);
+  --primary: hsl(120, 100%, 25%);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(60, 4.8%, 95.9%);
   --secondary-foreground: hsl(24, 9.8%, 10%);
@@ -21,18 +21,18 @@
   --accent-foreground: hsl(24, 9.8%, 10%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
+  --ring: hsl(120, 100%, 25%);
   --radius: 0.5rem;
   
-  /* African theme colors */
-  --african-orange: hsl(28, 77%, 52%);
-  --african-terracotta: hsl(24, 93%, 42%);
-  --african-brown: hsl(25, 59%, 26%);
-  --african-gold: hsl(48, 87%, 62%);
-  --african-vibrant: hsl(33, 100%, 50%);
-  --african-green: hsl(145, 52%, 42%);
-  --african-sand: hsl(210, 11%, 97%);
-  --african-gray: hsl(196, 7%, 56%);
+  /* South African theme colors */
+  --sa-green: hsl(120, 100%, 25%);
+  --sa-gold: hsl(48, 100%, 50%);
+  --sa-blue: hsl(220, 100%, 40%);
+  --sa-red: hsl(0, 100%, 50%);
+  --sa-black: hsl(0, 0%, 0%);
+  --sa-white: hsl(0, 0%, 100%);
+  --sa-dark-green: hsl(120, 100%, 20%);
+  --sa-light-gold: hsl(48, 100%, 70%);
 }
 
 .dark {
@@ -70,12 +70,12 @@
 }
 
 @layer utilities {
-  .african-gradient {
-    background: linear-gradient(135deg, var(--african-orange), var(--african-terracotta));
+  .sa-gradient {
+    background: linear-gradient(135deg, var(--sa-green), var(--sa-gold));
   }
   
-  .african-pattern {
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E67E22' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  .sa-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23008000' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   }
 }
 
@@ -89,12 +89,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--african-orange));
+  background: hsl(var(--sa-green));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--african-terracotta));
+  background: hsl(var(--sa-dark-green));
 }
 
 /* Animation for smooth transitions */

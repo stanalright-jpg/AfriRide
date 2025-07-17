@@ -70,13 +70,13 @@ export default function RideRequest() {
     const rideData = {
       passengerId: user!.id,
       pickupLocation: {
-        lat: -1.2921,
-        lng: 36.8219,
+        lat: -26.2041,
+        lng: 28.0473,
         address: pickupLocation,
       },
       dropoffLocation: {
-        lat: -1.3032,
-        lng: 36.8856,
+        lat: -26.1849,
+        lng: 28.0653,
         address: dropoffLocation,
       },
       fare: fareEstimate?.fare || 420,

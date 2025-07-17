@@ -19,16 +19,16 @@ export function LanguageToggle() {
         EN
       </Button>
       <Button
-        variant={language === "sw" ? "default" : "ghost"}
+        variant={language === "zu" ? "default" : "ghost"}
         size="sm"
         className={`px-3 py-1 text-sm rounded-full ${
-          language === "sw" 
+          language === "zu" 
             ? "bg-white/30 text-white" 
             : "text-white/70 hover:text-white hover:bg-white/20"
         }`}
-        onClick={() => setLanguage("sw")}
+        onClick={() => setLanguage("zu")}
       >
-        SW
+        ZU
       </Button>
     </div>
   );
