@@ -33,7 +33,7 @@ export function EmergencyButton({ isDriver = false, currentRide }: EmergencyButt
   const emergencyContacts = [
     { name: "SAPS Emergency", number: "10111", type: "police" },
     { name: "Medical Emergency", number: "10177", type: "medical" },
-    { name: "Fire Department", number: "10177", type: "fire" },
+    { name: "Fire Department", number: "10176", type: "fire" },
     { name: "AfriRide Support", number: "+27 11 555 0123", type: "support" }
   ];
 
@@ -190,9 +190,9 @@ export function EmergencyButton({ isDriver = false, currentRide }: EmergencyButt
             <div className="space-y-2">
               <p className="text-sm font-medium text-red-800">Quick Emergency Contacts:</p>
               <div className="grid grid-cols-2 gap-2">
-                {emergencyContacts.slice(0, 2).map((contact) => (
+                {emergencyContacts.slice(0, 2).map((contact, index) => (
                   <Button
-                    key={contact.number}
+                    key={`quick-${contact.type}-${index}`}
                     size="sm"
                     variant="outline"
                     onClick={() => callEmergencyNumber(contact.number)}
@@ -237,8 +237,8 @@ export function EmergencyButton({ isDriver = false, currentRide }: EmergencyButt
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {emergencyContacts.map((contact) => (
-              <div key={contact.number} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+            {emergencyContacts.map((contact, index) => (
+              <div key={`${contact.type}-${index}`} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
                 <div>
                   <p className="font-medium text-gray-900">{contact.name}</p>
                   <p className="text-sm text-gray-600">{contact.number}</p>
