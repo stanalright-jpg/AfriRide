@@ -22,9 +22,7 @@ export const drivers = pgTable("drivers", {
   vehicleRegistration: text("vehicle_registration").notNull(),
   vehicleModel: text("vehicle_model").notNull(),
   vehicleColor: text("vehicle_color"),
-  vehicleType: text("vehicle_type").notNull().default("car"), // 'bike' | 'car' | 'truck' | 'bakkie'
   licenseNumber: text("license_number"),
-  supportedServices: text("supported_services").array().default(['ride']), // Services this driver can handle
   isVerified: boolean("is_verified").default(false),
   currentLocation: jsonb("current_location"), // {lat: number, lng: number}
   totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0.00"),
@@ -90,7 +88,6 @@ export const rides = pgTable("rides", {
   id: serial("id").primaryKey(),
   passengerId: integer("passenger_id").references(() => users.id).notNull(),
   driverId: integer("driver_id").references(() => users.id),
-  serviceType: text("service_type").notNull().default("ride"), // 'ride' | 'food' | 'parcel' | 'large_delivery'
   pickupLocation: jsonb("pickup_location").notNull(), // {lat: number, lng: number, address: string}
   dropoffLocation: jsonb("dropoff_location").notNull(), // {lat: number, lng: number, address: string}
   fare: decimal("fare", { precision: 8, scale: 2 }).notNull(),
@@ -99,11 +96,7 @@ export const rides = pgTable("rides", {
   status: text("status").notNull().default("requested"), // 'requested' | 'accepted' | 'picked_up' | 'in_progress' | 'completed' | 'cancelled'
   paymentMethod: text("payment_method").notNull(), // 'cash' | 'mpesa'
   paymentStatus: text("payment_status").default("pending"), // 'pending' | 'completed'
-  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'bike' | 'car' | 'truck' | 'bakkie'
-  specialInstructions: text("special_instructions"), // For courier/delivery specific notes
-  scheduledTime: timestamp("scheduled_time"), // For scheduled deliveries
-  requiresHelpers: boolean("requires_helpers").default(false), // For furniture delivery
-  itemDescription: text("item_description"), // What's being delivered/moved
+  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium'
   createdAt: timestamp("created_at").defaultNow(),
   completedAt: timestamp("completed_at"),
 });
@@ -116,58 +109,6 @@ export const ratings = pgTable("ratings", {
   rating: integer("rating").notNull(), // 1-5
   comment: text("comment"),
   createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Restaurants table for food delivery
-export const restaurants = pgTable("restaurants", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description"),
-  address: text("address").notNull(),
-  location: jsonb("location").notNull(), // {lat: number, lng: number}
-  phone: text("phone"),
-  email: text("email"),
-  imageUrl: text("image_url"),
-  isActive: boolean("is_active").default(true),
-  deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).default("0.00"),
-  minimumOrder: decimal("minimum_order", { precision: 8, scale: 2 }).default("0.00"),
-  estimatedDeliveryTime: integer("estimated_delivery_time").default(30), // in minutes
-  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
-  totalOrders: integer("total_orders").default(0),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Menu items for restaurants
-export const menuItems = pgTable("menu_items", {
-  id: serial("id").primaryKey(),
-  restaurantId: integer("restaurant_id").references(() => restaurants.id).notNull(),
-  name: text("name").notNull(),
-  description: text("description"),
-  price: decimal("price", { precision: 8, scale: 2 }).notNull(),
-  category: text("category").notNull(), // 'appetizer' | 'main' | 'dessert' | 'drink'
-  imageUrl: text("image_url"),
-  isAvailable: boolean("is_available").default(true),
-  preparationTime: integer("preparation_time").default(15), // in minutes
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Food orders table
-export const foodOrders = pgTable("food_orders", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id).notNull(),
-  restaurantId: integer("restaurant_id").references(() => restaurants.id).notNull(),
-  rideId: integer("ride_id").references(() => rides.id), // Links to delivery ride
-  items: jsonb("items").notNull(), // Array of {menuItemId, quantity, price, specialInstructions}
-  subtotal: decimal("subtotal", { precision: 8, scale: 2 }).notNull(),
-  deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).notNull(),
-  total: decimal("total", { precision: 8, scale: 2 }).notNull(),
-  status: text("status").notNull().default("pending"), // 'pending' | 'confirmed' | 'preparing' | 'ready' | 'picked_up' | 'delivered' | 'cancelled'
-  paymentMethod: text("payment_method").notNull(),
-  paymentStatus: text("payment_status").default("pending"),
-  specialInstructions: text("special_instructions"),
-  estimatedDeliveryTime: timestamp("estimated_delivery_time"),
-  createdAt: timestamp("created_at").defaultNow(),
-  completedAt: timestamp("completed_at"),
 });
 
 // Remove duplicate - tables are already defined below

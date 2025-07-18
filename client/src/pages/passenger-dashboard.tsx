@@ -59,12 +59,12 @@ export default function PassengerDashboard() {
       <div className="px-6 py-4 bg-gray-50">
         <div className="grid grid-cols-2 gap-4">
           <Button 
-            onClick={() => setLocation("/service-selection")}
+            onClick={() => setLocation("/ride-request")}
             className="bg-orange-500 text-white p-4 rounded-xl text-center shadow-lg hover:bg-orange-600 transition-colors h-auto"
           >
             <div>
               <Car className="w-8 h-8 mx-auto mb-2" />
-              <p className="font-semibold">Choose Service</p>
+              <p className="font-semibold">{t("requestRide")}</p>
             </div>
           </Button>
           <Button 
