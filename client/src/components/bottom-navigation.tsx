@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Home, ShoppingBag, Wallet, MessageCircle, User } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/auth-context";
+import { useAuth } from "@/contexts/simple-context";
 
 export function BottomNavigation() {
   const [location, setLocation] = useLocation();

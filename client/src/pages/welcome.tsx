@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Car, User, Shield, Clock, DollarSign, Smartphone, Download } from "lucide-react";
 import { useLocation } from "wouter";
-import { useLanguage } from "@/contexts/language-context";
+import { useLanguage } from "@/contexts/simple-context";
 
 import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
 

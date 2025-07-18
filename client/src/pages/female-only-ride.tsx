@@ -9,7 +9,7 @@ import {
   Shield, MapPin, Clock, Star, Phone, MessageCircle,
   AlertTriangle, CheckCircle, Users, Heart
 } from "lucide-react";
-import { useAuth } from "@/contexts/auth-context";
+import { useAuth } from "@/contexts/simple-context";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
