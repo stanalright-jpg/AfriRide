@@ -1,12 +1,30 @@
 import { createRoot } from "react-dom/client";
+import App from "./App";
 import "./index.css";
 
-// Import the logo
-import logoImage from './assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png';
-import afriRideLogo from './assets/AfriRide Logo with Vibrant Greens and Oranges_1752774496059.png';
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then((registration) => {
+        console.log('SW registered: ', registration);
+      })
+      .catch((registrationError) => {
+        console.log('SW registration failed: ', registrationError);
+      });
+  });
+}
 
-// Minimal working component with original graphics
-function MinimalApp() {
+console.log('Starting AfriRide app...');
+const rootElement = document.getElementById("root");
+console.log('Root element:', rootElement);
+
+if (rootElement) {
+  createRoot(rootElement).render(<App />);
+  console.log('App rendered successfully');
+} else {
+  console.error('Root element not found!');
+}
   return (
     <div style={{
       minHeight: '100vh',
@@ -138,7 +156,11 @@ function MinimalApp() {
         zIndex: 10
       }}>
         <button 
-          onClick={() => window.location.href = '/auth'}
+          onClick={() => {
+            console.log('Navigating to auth...');
+            window.location.hash = '#/auth';
+            window.location.href = '/auth';
+          }}
           style={{
             background: 'white',
             color: '#f59e0b',
@@ -158,7 +180,11 @@ function MinimalApp() {
         </button>
         
         <button 
-          onClick={() => window.location.href = '/welcome'}
+          onClick={() => {
+            console.log('Navigating to welcome...');
+            window.location.hash = '#/welcome';
+            window.location.href = '/welcome';
+          }}
           style={{
             background: 'rgba(255, 255, 255, 0.2)',
             color: 'white',
@@ -210,64 +236,4 @@ function MinimalApp() {
   );
 }
 
-// Register service worker for PWA
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then((registration) => {
-        console.log('SW registered: ', registration);
-      })
-      .catch((registrationError) => {
-        console.log('SW registration failed: ', registrationError);
-      });
-  });
-}
 
-console.log('Starting AfriRide minimal app...');
-const rootElement = document.getElementById("root");
-
-if (rootElement) {
-  createRoot(rootElement).render(<MinimalApp />);
-  console.log('Minimal app rendered successfully');
-} else {
-  console.error('Root element not found!');
-  // Fallback: inject directly into body
-  document.body.innerHTML = `
-    <div style="
-      min-height: 100vh;
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: white;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-      text-align: center;
-    ">
-      <h1 style="font-size: 4rem; margin-bottom: 1rem;">🚀 AfriRide</h1>
-      <p style="font-size: 1.5rem; margin-bottom: 2rem; opacity: 0.9;">
-        Africa's Premier Multi-Service Super App
-      </p>
-      <div style="
-        background: rgba(255, 255, 255, 0.1);
-        padding: 2rem;
-        border-radius: 1rem;
-        margin-bottom: 2rem;
-        max-width: 500px;
-      ">
-        <h2 style="margin-bottom: 1rem;">🌍 Live & Operational</h2>
-        <div style="text-align: left; font-size: 1.1rem;">
-          <p>🚗 Ride Hailing - Safe, affordable rides</p>
-          <p>🍕 Food Delivery - Local restaurants</p>
-          <p>📦 Parcel Delivery - Quick & reliable</p>
-          <p>💳 Local Payments - Cash, M-Pesa, Ozow</p>
-          <p>🔒 Safety First - Ladies-only rides</p>
-        </div>
-      </div>
-      <div style="position: absolute; bottom: 20px; font-size: 0.9rem; opacity: 0.7;">
-        Built by Africans, for Africans 🇿🇦 | afriride.online
-      </div>
-    </div>
-  `;
-}

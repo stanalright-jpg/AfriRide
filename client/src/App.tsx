@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import { LanguageProvider } from "@/contexts/language-context";
 import { CountryProvider } from "@/components/country-selector";
+import ServiceSelector from "@/components/service-selector";
 import Welcome from "@/pages/welcome";
 import SimpleWelcome from "@/pages/simple-welcome";
 import Auth from "@/pages/auth";
@@ -41,6 +42,7 @@ function TestApp() {
       <h1>🚀 AfriRide Test</h1>
       <p>App is loading successfully!</p>
       <p>Current time: {new Date().toLocaleString()}</p>
+      <button onClick={() => window.location.href = '/auth'}>Go to Auth</button>
     </div>
   );
 }
@@ -48,8 +50,9 @@ function TestApp() {
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={SimpleWelcome} />
+      <Route path="/" component={ServiceSelector} />
       <Route path="/welcome" component={Welcome} />
+      <Route path="/simple" component={SimpleWelcome} />
       <Route path="/auth" component={Auth} />
       <Route path="/quick-login" component={QuickLogin} />
       <Route path="/driver-verification" component={DriverVerification} />
