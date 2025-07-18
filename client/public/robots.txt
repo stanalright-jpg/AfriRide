@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://afriride.replit.app/sitemap.xml
+
+# Allow all search engines to crawl
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# Block access to admin areas
+Disallow: /admin
+Disallow: /superadmin
+Disallow: /api/
+
+# Allow access to important pages
+Allow: /auth
+Allow: /passenger
+Allow: /driver
+Allow: /fleet
+Allow: /about
+Allow: /safety
+Allow: /pricing
+Allow: /help
+
+# Crawl delay for respectful crawling
+Crawl-delay: 1

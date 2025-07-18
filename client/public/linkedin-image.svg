@@ -1,0 +1,104 @@
+<svg width="1200" height="627" viewBox="0 0 1200 627" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <defs>
+    <linearGradient id="linkedinBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#1f2937;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#374151;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#eab308;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1200" height="627" fill="url(#linkedinBg)"/>
+  
+  <!-- Professional accent bar -->
+  <rect x="0" y="0" width="1200" height="8" fill="url(#accentGradient)"/>
+  <rect x="0" y="619" width="1200" height="8" fill="url(#accentGradient)"/>
+  
+  <!-- Left side content -->
+  <g transform="translate(80, 100)">
+    <!-- Company logo area -->
+    <rect x="0" y="0" width="100" height="60" rx="12" fill="url(#accentGradient)"/>
+    <text x="50" y="38" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">AR</text>
+    
+    <!-- Company name and tagline -->
+    <text x="120" y="30" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#ffffff">AfriRide</text>
+    <text x="120" y="55" font-family="Arial, sans-serif" font-size="18" fill="#d1d5db">Transportation Technology Company</text>
+    
+    <!-- Mission statement -->
+    <text x="0" y="120" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#ffffff">Revolutionizing Transportation in Africa</text>
+    <text x="0" y="155" font-family="Arial, sans-serif" font-size="16" fill="#d1d5db">Connecting communities through innovative, inclusive,</text>
+    <text x="0" y="175" font-family="Arial, sans-serif" font-size="16" fill="#d1d5db">and affordable ride-sharing solutions.</text>
+    
+    <!-- Key achievements -->
+    <g transform="translate(0, 220)">
+      <text x="0" y="0" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#f59e0b">Key Innovations</text>
+      
+      <g transform="translate(0, 35)">
+        <circle cx="8" cy="0" r="4" fill="#10b981"/>
+        <text x="25" y="5" font-family="Arial, sans-serif" font-size="14" fill="#d1d5db">First African ride app with full cash payment support</text>
+      </g>
+      
+      <g transform="translate(0, 60)">
+        <circle cx="8" cy="0" r="4" fill="#10b981"/>
+        <text x="25" y="5" font-family="Arial, sans-serif" font-size="14" fill="#d1d5db">Multi-language platform (English, Zulu, expanding)</text>
+      </g>
+      
+      <g transform="translate(0, 85)">
+        <circle cx="8" cy="0" r="4" fill="#10b981"/>
+        <text x="25" y="5" font-family="Arial, sans-serif" font-size="14" fill="#d1d5db">Community-focused safety and verification systems</text>
+      </g>
+      
+      <g transform="translate(0, 110)">
+        <circle cx="8" cy="0" r="4" fill="#10b981"/>
+        <text x="25" y="5" font-family="Arial, sans-serif" font-size="14" fill="#d1d5db">Advanced fleet management for local operators</text>
+      </g>
+    </g>
+  </g>
+  
+  <!-- Right side - App interface mockup -->
+  <g transform="translate(750, 80)">
+    <!-- Phone frame -->
+    <rect x="0" y="0" width="300" height="450" rx="30" fill="#000000"/>
+    <rect x="15" y="15" width="270" height="420" rx="20" fill="#ffffff"/>
+    
+    <!-- Status bar -->
+    <rect x="25" y="25" width="250" height="30" fill="#f59e0b"/>
+    <text x="150" y="45" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">AfriRide</text>
+    
+    <!-- Map area -->
+    <rect x="25" y="65" width="250" height="180" rx="8" fill="#f3f4f6"/>
+    <text x="150" y="160" font-family="Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">Live Map View</text>
+    
+    <!-- Ride options -->
+    <g transform="translate(35, 260)">
+      <rect x="0" y="0" width="230" height="40" rx="20" fill="#f59e0b"/>
+      <text x="115" y="25" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">Standard Ride - R25</text>
+      
+      <rect x="0" y="50" width="230" height="40" rx="20" fill="#e5e7eb"/>
+      <text x="115" y="75" font-family="Arial, sans-serif" font-size="14" fill="#374151" text-anchor="middle">Share Ride - R18</text>
+      
+      <rect x="0" y="100" width="230" height="40" rx="20" fill="#e5e7eb"/>
+      <text x="115" y="125" font-family="Arial, sans-serif" font-size="14" fill="#374151" text-anchor="middle">Premium - R40</text>
+    </g>
+    
+    <!-- Payment options -->
+    <text x="35" y="390" font-family="Arial, sans-serif" font-size="12" fill="#6b7280">💰 Cash  💳 Card  📱 M-Pesa</text>
+    
+    <!-- Book button -->
+    <rect x="35" y="400" width="230" height="45" rx="22" fill="#10b981"/>
+    <text x="150" y="428" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">Book Your Ride</text>
+  </g>
+  
+  <!-- Bottom professional footer -->
+  <g transform="translate(0, 550)">
+    <rect x="0" y="0" width="1200" height="1" fill="#4b5563"/>
+    <text x="100" y="30" font-family="Arial, sans-serif" font-size="14" fill="#9ca3af">🌍 Expanding across Africa</text>
+    <text x="100" y="50" font-family="Arial, sans-serif" font-size="14" fill="#9ca3af">🚀 Series A Funding Round Open</text>
+    <text x="600" y="30" font-family="Arial, sans-serif" font-size="14" fill="#9ca3af">📍 Headquartered in Pretoria, South Africa</text>
+    <text x="600" y="50" font-family="Arial, sans-serif" font-size="14" fill="#9ca3af">👥 Join our team of innovators</text>
+  </g>
+</svg>
