@@ -1,6 +1,5 @@
-import { createRoot } from "react-dom/client";
-import App from "./App";
-import "./index.css";
+// Disabled React to prevent null reference errors
+// Using pure HTML implementation in index.html instead
 
 // Register service worker for PWA
 if ('serviceWorker' in navigator) {
@@ -15,4 +14,4 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+console.log('React disabled - using HTML implementation');
