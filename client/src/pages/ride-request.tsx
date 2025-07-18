@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, MapPin, Star, Car, Users, Crown, Smartphone, Shield } from "lucide-react";
+import { ArrowLeft, MapPin, Star, Car, Users, Crown, Smartphone, Shield, GraduationCap } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
@@ -12,7 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { MapContainer } from "@/components/map-container";
 import { LadiesOnlyInfo } from "@/components/ladies-only-info";
 
-type RideType = "standard" | "share" | "premium" | "ladies_only";
+type RideType = "standard" | "share" | "premium" | "ladies_only" | "scholar";
 
 export default function RideRequest() {
   const [, setLocation] = useLocation();
@@ -134,6 +134,15 @@ export default function RideRequest() {
       price: Math.round((fareEstimate?.fare || 420) * 1.1),
       time: "23 min",
       color: "bg-pink-500",
+    },
+    {
+      type: "scholar" as RideType,
+      name: "Scholar Ride",
+      description: "Shared ride to school • 10 min away",
+      icon: GraduationCap,
+      price: Math.round((fareEstimate?.fare || 420) * 0.6),
+      time: "30 min",
+      color: "bg-blue-500",
     },
   ];
 

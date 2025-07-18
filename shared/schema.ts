@@ -100,7 +100,9 @@ export const rides = pgTable("rides", {
   status: text("status").notNull().default("requested"), // 'requested' | 'accepted' | 'picked_up' | 'in_progress' | 'completed' | 'cancelled'
   paymentMethod: text("payment_method").notNull(), // 'cash' | 'mpesa'
   paymentStatus: text("payment_status").default("pending"), // 'pending' | 'completed'
-  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only'
+  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only' | 'scholar'
+  schoolId: integer("school_id").references(() => schools.id),
+  packageId: integer("package_id").references(() => subscriptionPackages.id),
   createdAt: timestamp("created_at").defaultNow(),
   completedAt: timestamp("completed_at"),
 });
@@ -115,7 +117,81 @@ export const ratings = pgTable("ratings", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Remove duplicate - tables are already defined below
+// Schools table for scholar rides
+export const schools = pgTable("schools", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  address: text("address").notNull(),
+  location: jsonb("location").notNull(), // {lat: number, lng: number}
+  area: text("area").notNull(), // Area/district for grouping nearby schools
+  type: text("type").notNull(), // 'primary', 'secondary', 'university', 'college'
+  startTime: text("start_time").notNull(), // School start time
+  endTime: text("end_time").notNull(), // School end time
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Subscription packages for weekly/monthly rides
+export const subscriptionPackages = pgTable("subscription_packages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  packageType: text("package_type").notNull(), // 'weekly', 'monthly', 'scholar_weekly', 'scholar_monthly'
+  rideType: text("ride_type").notNull(), // Ride type this package applies to
+  rideCount: integer("ride_count"), // Number of rides included (null for unlimited)
+  price: decimal("price", { precision: 8, scale: 2 }).notNull(),
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }), // Discount compared to individual rides
+  validityDays: integer("validity_days").notNull(), // How many days the package is valid
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User subscriptions
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  packageId: integer("package_id").references(() => subscriptionPackages.id).notNull(),
+  schoolId: integer("school_id").references(() => schools.id), // For scholar packages
+  status: text("status").notNull().default("active"), // 'active', 'expired', 'cancelled'
+  ridesUsed: integer("rides_used").default(0),
+  startDate: timestamp("start_date").defaultNow(),
+  endDate: timestamp("end_date").notNull(),
+  autoRenew: boolean("auto_renew").default(false),
+  purchasePrice: decimal("purchase_price", { precision: 8, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Scholar ride groups for shared transportation
+export const scholarRideGroups = pgTable("scholar_ride_groups", {
+  id: serial("id").primaryKey(),
+  schoolId: integer("school_id").references(() => schools.id).notNull(),
+  driverId: integer("driver_id").references(() => users.id),
+  route: text("route").notNull(), // Description of the route
+  pickupPoints: jsonb("pickup_points").notNull(), // Array of pickup locations with times
+  capacity: integer("capacity").notNull().default(4), // Maximum students per group
+  currentOccupancy: integer("current_occupancy").default(0),
+  scheduleType: text("schedule_type").notNull(), // 'morning', 'afternoon', 'both'
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Scholar ride group members
+export const scholarRideGroupMembers = pgTable("scholar_ride_group_members", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => scholarRideGroups.id).notNull(),
+  studentId: integer("student_id").references(() => users.id).notNull(),
+  pickupPointIndex: integer("pickup_point_index").notNull(), // Index in the pickup_points array
+  status: text("status").notNull().default("active"), // 'active', 'inactive', 'suspended'
+  joinedAt: timestamp("joined_at").defaultNow(),
+});
+
+// Package usage tracking
+export const packageUsageLog = pgTable("package_usage_log", {
+  id: serial("id").primaryKey(),
+  subscriptionId: integer("subscription_id").references(() => userSubscriptions.id).notNull(),
+  rideId: integer("ride_id").references(() => rides.id).notNull(),
+  usedAt: timestamp("used_at").defaultNow(),
+});
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -148,6 +224,31 @@ export const insertRideSchema = createInsertSchema(rides).omit({
 export const insertRatingSchema = createInsertSchema(ratings).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertSchoolSchema = createInsertSchema(schools).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSubscriptionPackageSchema = createInsertSchema(subscriptionPackages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserSubscriptionSchema = createInsertSchema(userSubscriptions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertScholarRideGroupSchema = createInsertSchema(scholarRideGroups).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertScholarRideGroupMemberSchema = createInsertSchema(scholarRideGroupMembers).omit({
+  id: true,
+  joinedAt: true,
 });
 
 // Remove duplicate - schemas are already defined below
@@ -235,6 +336,21 @@ export type Ride = typeof rides.$inferSelect;
 export type InsertRide = z.infer<typeof insertRideSchema>;
 export type Rating = typeof ratings.$inferSelect;
 export type InsertRating = z.infer<typeof insertRatingSchema>;
+
+export type School = typeof schools.$inferSelect;
+export type InsertSchool = z.infer<typeof insertSchoolSchema>;
+
+export type SubscriptionPackage = typeof subscriptionPackages.$inferSelect;
+export type InsertSubscriptionPackage = z.infer<typeof insertSubscriptionPackageSchema>;
+
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type InsertUserSubscription = z.infer<typeof insertUserSubscriptionSchema>;
+
+export type ScholarRideGroup = typeof scholarRideGroups.$inferSelect;
+export type InsertScholarRideGroup = z.infer<typeof insertScholarRideGroupSchema>;
+
+export type ScholarRideGroupMember = typeof scholarRideGroupMembers.$inferSelect;
+export type InsertScholarRideGroupMember = z.infer<typeof insertScholarRideGroupMemberSchema>;
 export type AppSettings = typeof appSettings.$inferSelect;
 export type InsertAppSettings = z.infer<typeof insertAppSettingsSchema>;
 export type RideRates = typeof rideRates.$inferSelect;

@@ -128,6 +128,16 @@ export interface IStorage {
   // Driver rating penalty system
   checkDriverRatingPenalty(driverId: number): Promise<boolean>;
   suspendDriverForLowRating(driverId: number): Promise<void>;
+  
+  // Scholar ride operations (temporarily stubbed for mem storage)
+  getScholarRideGroups(): Promise<any[]>;
+  joinScholarRideGroup(studentId: number, groupId: number, pickupPointIndex: number): Promise<any>;
+  
+  // Subscription operations (temporarily stubbed for mem storage)
+  getSubscriptionPackages(): Promise<any[]>;
+  createUserSubscription(subscription: any): Promise<any>;
+  getUserSubscriptions(userId: number): Promise<any[]>;
+  getActiveUserSubscriptions(userId: number): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -1655,6 +1665,205 @@ export class MemStorage implements IStorage {
     });
     
     this.currentTrainingModuleId = modules.length + 1;
+  }
+
+  // Scholar ride operations (mock data for now)
+  async getScholarRideGroups(): Promise<any[]> {
+    return [
+      {
+        id: 1,
+        schoolName: "Pretoria High School",
+        schoolArea: "Pretoria Central",
+        route: "Central Pretoria to Hatfield",
+        pickupPoints: [
+          { location: "Pretoria Station", time: "07:00", lat: -25.7479, lng: 28.2293 },
+          { location: "Church Square", time: "07:05", lat: -25.7449, lng: 28.2294 },
+          { location: "University of Pretoria", time: "07:10", lat: -25.7545, lng: 28.2314 }
+        ],
+        capacity: 4,
+        currentOccupancy: 2,
+        scheduleType: "both",
+        monthlyPrice: 450,
+        driverName: "John Malema",
+        driverRating: 4.8
+      },
+      {
+        id: 2,
+        schoolName: "Menlo Park High School",
+        schoolArea: "Menlo Park",
+        route: "Brooklyn to Menlo Park",
+        pickupPoints: [
+          { location: "Brooklyn Mall", time: "07:15", lat: -25.7615, lng: 28.2417 },
+          { location: "Loftus Park", time: "07:20", lat: -25.7442, lng: 28.2225 },
+          { location: "Menlo Park Shopping Centre", time: "07:25", lat: -25.7863, lng: 28.2697 }
+        ],
+        capacity: 6,
+        currentOccupancy: 1,
+        scheduleType: "morning",
+        monthlyPrice: 380,
+        driverName: "Sarah Ndlovu",
+        driverRating: 4.9
+      },
+      {
+        id: 3,
+        schoolName: "University of Pretoria",
+        schoolArea: "Hatfield",
+        route: "Centurion to UP Campus",
+        pickupPoints: [
+          { location: "Centurion Mall", time: "06:45", lat: -25.8601, lng: 28.1889 },
+          { location: "SuperSport Park", time: "06:55", lat: -25.8428, lng: 28.2370 },
+          { location: "UP Main Campus", time: "07:15", lat: -25.7545, lng: 28.2314 }
+        ],
+        capacity: 4,
+        currentOccupancy: 3,
+        scheduleType: "both",
+        monthlyPrice: 520,
+        driverName: "Michael Botha",
+        driverRating: 4.7
+      }
+    ];
+  }
+
+  async joinScholarRideGroup(studentId: number, groupId: number, pickupPointIndex: number): Promise<any> {
+    // Mock implementation - in real app this would create database records
+    return {
+      id: Date.now(),
+      groupId,
+      studentId,
+      pickupPointIndex,
+      status: "active",
+      joinedAt: new Date()
+    };
+  }
+
+  // Subscription operations (mock data for now)
+  async getSubscriptionPackages(): Promise<any[]> {
+    return [
+      // Weekly packages
+      {
+        id: 1,
+        name: "Standard Weekly",
+        description: "7 days of standard rides",
+        packageType: "weekly",
+        rideType: "standard",
+        rideCount: 14,
+        price: 420,
+        originalPrice: 588,
+        discountPercentage: 15,
+        validityDays: 7,
+        features: ["Standard rides across the city", "Real-time tracking", "24/7 customer support"],
+        isPopular: false
+      },
+      {
+        id: 2,
+        name: "Premium Weekly",
+        description: "7 days of luxury rides",
+        packageType: "weekly",
+        rideType: "premium",
+        rideCount: 10,
+        price: 850,
+        originalPrice: 1050,
+        discountPercentage: 20,
+        validityDays: 7,
+        features: ["Luxury vehicle rides", "Priority booking", "Professional drivers"],
+        isPopular: false
+      },
+      {
+        id: 3,
+        name: "Ladies Weekly",
+        description: "7 days of safe rides for women",
+        packageType: "weekly",
+        rideType: "ladies_only",
+        rideCount: 12,
+        price: 550,
+        originalPrice: 672,
+        discountPercentage: 18,
+        validityDays: 7,
+        features: ["Female drivers only", "Enhanced safety features", "Emergency support"],
+        isPopular: true
+      },
+      // Monthly packages
+      {
+        id: 4,
+        name: "Standard Monthly",
+        description: "30 days of standard rides",
+        packageType: "monthly",
+        rideType: "standard",
+        rideCount: 60,
+        price: 1400,
+        originalPrice: 2520,
+        discountPercentage: 30,
+        validityDays: 30,
+        features: ["Standard rides across the city", "Real-time tracking", "24/7 customer support"],
+        isPopular: true
+      },
+      {
+        id: 5,
+        name: "Premium Monthly",
+        description: "30 days of luxury rides",
+        packageType: "monthly",
+        rideType: "premium",
+        rideCount: 40,
+        price: 2800,
+        originalPrice: 4200,
+        discountPercentage: 33,
+        validityDays: 30,
+        features: ["Luxury vehicle rides", "Priority booking", "Professional drivers"],
+        isPopular: false
+      },
+      // Scholar packages
+      {
+        id: 6,
+        name: "Scholar Weekly",
+        description: "Weekly school transport",
+        packageType: "scholar_weekly",
+        rideType: "scholar",
+        rideCount: 10,
+        price: 120,
+        originalPrice: 150,
+        discountPercentage: 20,
+        validityDays: 7,
+        features: ["Shared rides to school", "Fixed pickup points", "Parent notifications"],
+        isPopular: false
+      },
+      {
+        id: 7,
+        name: "Scholar Monthly",
+        description: "Monthly school transport",
+        packageType: "scholar_monthly",
+        rideType: "scholar",
+        rideCount: 44,
+        price: 450,
+        originalPrice: 660,
+        discountPercentage: 32,
+        validityDays: 30,
+        features: ["Shared rides to school", "Fixed pickup points", "Parent notifications"],
+        isPopular: true
+      }
+    ];
+  }
+
+  async createUserSubscription(subscription: any): Promise<any> {
+    // Mock implementation - in real app this would create database record
+    return {
+      id: Date.now(),
+      ...subscription,
+      status: "active",
+      ridesUsed: 0,
+      startDate: new Date(),
+      endDate: new Date(Date.now() + subscription.validityDays * 24 * 60 * 60 * 1000),
+      createdAt: new Date()
+    };
+  }
+
+  async getUserSubscriptions(userId: number): Promise<any[]> {
+    // Mock implementation - return empty array for now
+    return [];
+  }
+
+  async getActiveUserSubscriptions(userId: number): Promise<any[]> {
+    // Mock implementation - return empty array for now
+    return [];
   }
 }
 

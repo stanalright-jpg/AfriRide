@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NotificationBell } from "@/components/notification-bell";
-import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote } from "lucide-react";
+import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote, GraduationCap, Calendar } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
@@ -176,6 +176,27 @@ export default function PassengerDashboard() {
               </div>
             </CardContent>
           </Card>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="px-6 py-4">
+        <h3 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <Button
+            onClick={() => setLocation("/scholar-rides")}
+            className="h-16 bg-blue-500 hover:bg-blue-600 text-white flex flex-col items-center justify-center space-y-1"
+          >
+            <GraduationCap className="w-5 h-5" />
+            <span className="text-sm font-medium">Scholar Rides</span>
+          </Button>
+          <Button
+            onClick={() => setLocation("/subscription-packages")}
+            className="h-16 bg-purple-500 hover:bg-purple-600 text-white flex flex-col items-center justify-center space-y-1"
+          >
+            <Calendar className="w-5 h-5" />
+            <span className="text-sm font-medium">Packages</span>
+          </Button>
         </div>
       </div>
 

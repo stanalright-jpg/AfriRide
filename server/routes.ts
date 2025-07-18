@@ -1549,5 +1549,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // Scholar rides routes
+  app.get("/api/scholar-rides/groups", async (req, res) => {
+    try {
+      const groups = await storage.getScholarRideGroups();
+      res.json(groups);
+    } catch (error) {
+      console.error("Error fetching scholar ride groups:", error);
+      res.status(500).json({ message: "Failed to fetch scholar ride groups" });
+    }
+  });
+
+  app.post("/api/scholar-rides/join", async (req, res) => {
+    try {
+      const { groupId, studentId, pickupPointIndex } = req.body;
+      
+      if (!groupId || !studentId || pickupPointIndex === undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      const member = await storage.joinScholarRideGroup(studentId, groupId, pickupPointIndex);
+      res.json(member);
+    } catch (error) {
+      console.error("Error joining scholar ride group:", error);
+      res.status(500).json({ message: "Failed to join scholar ride group" });
+    }
+  });
+
+  // Subscription package routes
+  app.get("/api/subscription-packages", async (req, res) => {
+    try {
+      const packages = await storage.getSubscriptionPackages();
+      res.json(packages);
+    } catch (error) {
+      console.error("Error fetching subscription packages:", error);
+      res.status(500).json({ message: "Failed to fetch subscription packages" });
+    }
+  });
+
+  app.post("/api/subscriptions/purchase", async (req, res) => {
+    try {
+      const { packageId, userId } = req.body;
+      
+      if (!packageId || !userId) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      // Get package details
+      const packages = await storage.getSubscriptionPackages();
+      const selectedPackage = packages.find(p => p.id === packageId);
+      
+      if (!selectedPackage) {
+        return res.status(404).json({ message: "Package not found" });
+      }
+      
+      // Create subscription
+      const subscription = await storage.createUserSubscription({
+        userId,
+        packageId,
+        validityDays: selectedPackage.validityDays,
+        purchasePrice: selectedPackage.price
+      });
+      
+      res.json(subscription);
+    } catch (error) {
+      console.error("Error purchasing subscription:", error);
+      res.status(500).json({ message: "Failed to purchase subscription" });
+    }
+  });
+
+  app.get("/api/subscriptions/user/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const subscriptions = await storage.getUserSubscriptions(userId);
+      res.json(subscriptions);
+    } catch (error) {
+      console.error("Error fetching user subscriptions:", error);
+      res.status(500).json({ message: "Failed to fetch subscriptions" });
+    }
+  });
+
+  app.get("/api/subscriptions/active/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const subscriptions = await storage.getActiveUserSubscriptions(userId);
+      res.json(subscriptions);
+    } catch (error) {
+      console.error("Error fetching active subscriptions:", error);
+      res.status(500).json({ message: "Failed to fetch active subscriptions" });
+    }
+  });
+
   return httpServer;
 }

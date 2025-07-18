@@ -21,6 +21,8 @@ import { LiveChat } from "./pages/live-chat";
 import PaymentSelection from "./pages/payment-selection";
 import RideHistory from "./pages/ride-history";
 import Profile from "./pages/profile";
+import ScholarRides from "./pages/scholar-rides";
+import SubscriptionPackages from "./pages/subscription-packages";
 
 function Router() {
   return (
@@ -40,6 +42,8 @@ function Router() {
       <Route path="/payment" component={PaymentSelection} />
       <Route path="/ride-history" component={RideHistory} />
       <Route path="/profile" component={Profile} />
+      <Route path="/scholar-rides" component={ScholarRides} />
+      <Route path="/subscription-packages" component={SubscriptionPackages} />
       <Route component={NotFound} />
     </Switch>
   );
