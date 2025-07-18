@@ -174,3 +174,15 @@ Preferred communication style: Simple, everyday language.
 - **API Endpoints**: Added restaurant listings, menu items, and food order processing endpoints
 - **Mobile-First Design**: Responsive design optimized for mobile users across all 4 services
 - **ZAR Currency**: Consistent South African Rand pricing across all services
+
+### Female-Only Ride Safety Feature (July 18, 2025)
+- **Gender-Based Registration**: Added gender field to user registration with female-only driver options for enhanced safety
+- **Female-Only Ride Toggle**: Implemented ride request toggle for female passengers to request female drivers exclusively
+- **Driver Verification**: Female drivers can opt-in to offer female-only rides with safety badges and verification
+- **Safety Features**: Enhanced emergency features, priority support, and safety check-ins for female-only rides
+- **Backend Matching**: Gender-based ride matching API with femaleOnlyRide flag and female driver filtering
+- **Database Updates**: Added gender field to users table and femaleOnlyRides boolean to drivers table
+- **Test Data**: Created female driver "Lerato Ntuli" for testing female-only ride functionality
+- **UI Enhancements**: Pink-themed safety UI with verification badges and emergency contact features
+- **API Endpoints**: Added /api/drivers/female-only endpoint for fetching available female drivers
+- **Route Integration**: Added /female-only-ride route accessible to female passengers only

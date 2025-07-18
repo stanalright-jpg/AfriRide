@@ -27,6 +27,7 @@ import ServiceSelection from "./pages/service-selection";
 import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 import LargeDelivery from "./pages/large-delivery";
+import FemaleOnlyRide from "./pages/female-only-ride";
 
 function Router() {
   return (
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/food-delivery" component={FoodDelivery} />
       <Route path="/parcel-delivery" component={ParcelDelivery} />
       <Route path="/large-delivery" component={LargeDelivery} />
+      <Route path="/female-only-ride" component={FemaleOnlyRide} />
       <Route path="/active-ride" component={ActiveRide} />
       <Route path="/superadmin" component={SuperAdminDashboard} />
       <Route path="/admin/verification-queue" component={AdminVerificationQueue} />

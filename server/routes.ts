@@ -45,6 +45,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           vehicleModel: req.body.vehicleModel,
           vehicleColor: req.body.vehicleColor || "",
           licenseNumber: req.body.licenseNumber || "",
+          femaleOnlyRides: req.body.femaleOnlyRides || false,
         });
         const driver = await storage.createDriver(driverData);
         
@@ -246,6 +247,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(ride || null);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get available female drivers for female-only rides
+  app.get("/api/drivers/female-only", async (req, res) => {
+    try {
+      const femaleDrivers = await storage.getFemaleDrivers();
+      res.json(femaleDrivers);
+    } catch (error) {
+      console.error("Error fetching female drivers:", error);
+      res.status(500).json({ error: "Failed to fetch female drivers" });
     }
   });
 

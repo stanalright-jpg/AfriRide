@@ -23,6 +23,7 @@ export default function RideRequest() {
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [selectedRideType, setSelectedRideType] = useState<RideType>("standard");
   const [paymentMethod, setPaymentMethod] = useState("mpesa");
+  const [femaleOnlyRide, setFemaleOnlyRide] = useState(false);
 
   const { data: fareEstimate } = useQuery({
     queryKey: ["/api/calculate-fare", { distance: 12.5, rideType: selectedRideType }],
@@ -82,6 +83,7 @@ export default function RideRequest() {
       fare: String(fareEstimate?.fare || 420),
       rideType: selectedRideType,
       paymentMethod,
+      femaleOnlyRide,
     };
 
     createRideMutation.mutate(rideData);
