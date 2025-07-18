@@ -6,7 +6,7 @@
 **Founded:** 2025  
 **Headquarters:** Pretoria, South Africa  
 **Industry:** Transportation Technology / Ride-Hailing  
-**Website:** https://afriride.replit.app  
+**Website:** https://afriride.online  
 
 ## Executive Summary
 
@@ -205,9 +205,9 @@ All media assets are available for download and use by journalists and media out
 ## Download Links
 
 All press kit materials available at:
-- **Press Kit Portal:** https://afriride.replit.app/press
-- **Media Assets:** https://afriride.replit.app/media
-- **Brand Guidelines:** https://afriride.replit.app/brand
+- **Press Kit Portal:** https://afriride.online/press
+- **Media Assets:** https://afriride.online/media
+- **Brand Guidelines:** https://afriride.online/brand
 
 ---
 

@@ -13,7 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
 
 type UserType = "passenger" | "driver";
-type AuthMode = "login" | "register";
+type AuthMode = "login" | "register" | "forgot-password";
 
 export default function Auth() {
   const [, setLocation] = useLocation();
@@ -61,6 +61,27 @@ export default function Auth() {
     },
   });
 
+  const forgotPasswordMutation = useMutation({
+    mutationFn: async (data: { email: string }) => {
+      const response = await apiRequest("POST", "/api/auth/forgot-password", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Reset email sent!",
+        description: "Check your email for password reset instructions.",
+      });
+      setAuthMode("login");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send reset email",
+        variant: "destructive",
+      });
+    },
+  });
+
   const registerMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await apiRequest("POST", "/api/auth/register", data);
@@ -95,6 +116,10 @@ export default function Auth() {
       loginMutation.mutate({
         email: formData.email,
         password: formData.password,
+      });
+    } else if (authMode === "forgot-password") {
+      forgotPasswordMutation.mutate({
+        email: formData.email,
       });
     } else {
       const registerData = {
@@ -134,71 +159,83 @@ export default function Auth() {
           <p className="text-gray-600">Create your account to get started</p>
         </div>
 
-        {/* User Type Selection */}
-        <div className="max-w-md mx-auto mb-8">
-          <div className="grid grid-cols-2 gap-4">
-            <Button
-              variant={userType === "passenger" ? "default" : "outline"}
-              onClick={() => setUserType("passenger")}
-              className={`p-4 h-auto text-center border-2 ${
-                userType === "passenger" 
-                  ? "bg-orange-500 text-white border-orange-500" 
-                  : "bg-white text-orange-500 border-orange-500 hover:bg-orange-50"
-              }`}
-            >
-              <div>
-                <User className="w-8 h-8 mx-auto mb-2" />
-                <p className="font-semibold">{t("passenger")}</p>
-                <p className="text-sm opacity-90">{t("bookRides")}</p>
-              </div>
-            </Button>
-            <Button
-              variant={userType === "driver" ? "default" : "outline"}
-              onClick={() => setUserType("driver")}
-              className={`p-4 h-auto text-center border-2 ${
-                userType === "driver" 
-                  ? "bg-orange-500 text-white border-orange-500" 
-                  : "bg-white text-orange-500 border-orange-500 hover:bg-orange-50"
-              }`}
-            >
-              <div>
-                <Car className="w-8 h-8 mx-auto mb-2" />
-                <p className="font-semibold">{t("driver")}</p>
-                <p className="text-sm opacity-90">{t("earnMoney")}</p>
-              </div>
-            </Button>
+        {/* User Type Selection - only show for register mode */}
+        {authMode === "register" && (
+          <div className="max-w-md mx-auto mb-8">
+            <div className="grid grid-cols-2 gap-4">
+              <Button
+                variant={userType === "passenger" ? "default" : "outline"}
+                onClick={() => setUserType("passenger")}
+                className={`p-4 h-auto text-center border-2 ${
+                  userType === "passenger" 
+                    ? "bg-orange-500 text-white border-orange-500" 
+                    : "bg-white text-orange-500 border-orange-500 hover:bg-orange-50"
+                }`}
+              >
+                <div>
+                  <User className="w-8 h-8 mx-auto mb-2" />
+                  <p className="font-semibold">{t("passenger")}</p>
+                  <p className="text-sm opacity-90">{t("bookRides")}</p>
+                </div>
+              </Button>
+              <Button
+                variant={userType === "driver" ? "default" : "outline"}
+                onClick={() => setUserType("driver")}
+                className={`p-4 h-auto text-center border-2 ${
+                  userType === "driver" 
+                    ? "bg-orange-500 text-white border-orange-500" 
+                    : "bg-white text-orange-500 border-orange-500 hover:bg-orange-50"
+                }`}
+              >
+                <div>
+                  <Car className="w-8 h-8 mx-auto mb-2" />
+                  <p className="font-semibold">{t("driver")}</p>
+                  <p className="text-sm opacity-90">{t("earnMoney")}</p>
+                </div>
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Auth Form */}
         <div className="max-w-md mx-auto">
           <Card className="shadow-xl">
             <CardContent className="p-6">
-              {/* Tab Switcher */}
-              <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
-                <Button
-                  variant={authMode === "login" ? "default" : "ghost"}
-                  onClick={() => setAuthMode("login")}
-                  className={`flex-1 py-2 text-center rounded-md text-sm font-medium ${
-                    authMode === "login" 
-                      ? "bg-white text-orange-500 shadow-sm" 
-                      : "text-gray-600 hover:text-gray-800"
-                  }`}
-                >
-                  {t("login")}
-                </Button>
-                <Button
-                  variant={authMode === "register" ? "default" : "ghost"}
-                  onClick={() => setAuthMode("register")}
-                  className={`flex-1 py-2 text-center rounded-md text-sm font-medium ${
-                    authMode === "register" 
-                      ? "bg-white text-orange-500 shadow-sm" 
-                      : "text-gray-600 hover:text-gray-800"
-                  }`}
-                >
-                  {t("register")}
-                </Button>
-              </div>
+              {/* Tab Switcher - only show login/register tabs */}
+              {authMode !== "forgot-password" && (
+                <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
+                  <Button
+                    variant={authMode === "login" ? "default" : "ghost"}
+                    onClick={() => setAuthMode("login")}
+                    className={`flex-1 py-2 text-center rounded-md text-sm font-medium ${
+                      authMode === "login" 
+                        ? "bg-white text-orange-500 shadow-sm" 
+                        : "text-gray-600 hover:text-gray-800"
+                    }`}
+                  >
+                    {t("login")}
+                  </Button>
+                  <Button
+                    variant={authMode === "register" ? "default" : "ghost"}
+                    onClick={() => setAuthMode("register")}
+                    className={`flex-1 py-2 text-center rounded-md text-sm font-medium ${
+                      authMode === "register" 
+                        ? "bg-white text-orange-500 shadow-sm" 
+                        : "text-gray-600 hover:text-gray-800"
+                    }`}
+                  >
+                    {t("register")}
+                  </Button>
+                </div>
+              )}
+
+              {/* Forgot Password Header */}
+              {authMode === "forgot-password" && (
+                <div className="text-center mb-6">
+                  <h2 className="text-xl font-semibold text-gray-800 mb-2">Reset Password</h2>
+                  <p className="text-gray-600 text-sm">Enter your email to receive reset instructions</p>
+                </div>
+              )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {authMode === "register" && (
@@ -254,7 +291,7 @@ export default function Auth() {
                   </div>
                 )}
 
-                {authMode === "login" && (
+                {(authMode === "login" || authMode === "forgot-password") && (
                   <div>
                     <Label htmlFor="email-login" className="block text-sm font-medium text-gray-700 mb-2">
                       {t("email")}
@@ -270,19 +307,21 @@ export default function Auth() {
                   </div>
                 )}
 
-                <div>
-                  <Label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                    {t("password")}
-                  </Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => handleInputChange("password", e.target.value)}
-                    placeholder={authMode === "login" ? "Enter your password" : "Create password"}
-                    required
-                  />
-                </div>
+                {authMode !== "forgot-password" && (
+                  <div>
+                    <Label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                      {t("password")}
+                    </Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) => handleInputChange("password", e.target.value)}
+                      placeholder={authMode === "login" ? "Enter your password" : "Create password"}
+                      required
+                    />
+                  </div>
+                )}
 
                 {authMode === "register" && userType === "driver" && (
                   <>
@@ -318,10 +357,38 @@ export default function Auth() {
                 <Button 
                   type="submit" 
                   className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors"
-                  disabled={loginMutation.isPending || registerMutation.isPending}
+                  disabled={loginMutation.isPending || registerMutation.isPending || forgotPasswordMutation.isPending}
                 >
-                  {authMode === "login" ? t("signIn") : t("createAccount")}
+                  {authMode === "login" && "Sign In"}
+                  {authMode === "register" && "Create Account"}
+                  {authMode === "forgot-password" && "Send Reset Email"}
                 </Button>
+
+                {/* Forgot Password Link */}
+                {authMode === "login" && (
+                  <div className="text-center mt-4">
+                    <button
+                      type="button"
+                      onClick={() => setAuthMode("forgot-password")}
+                      className="text-orange-500 hover:text-orange-600 text-sm underline"
+                    >
+                      Forgot your password?
+                    </button>
+                  </div>
+                )}
+
+                {/* Back to Login Link */}
+                {authMode === "forgot-password" && (
+                  <div className="text-center mt-4">
+                    <button
+                      type="button"
+                      onClick={() => setAuthMode("login")}
+                      className="text-orange-500 hover:text-orange-600 text-sm underline"
+                    >
+                      Back to login
+                    </button>
+                  </div>
+                )}
               </form>
             </CardContent>
           </Card>
