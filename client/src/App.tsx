@@ -2,12 +2,9 @@ import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { PWAInstallPrompt, ManualInstallInstructions } from "@/components/pwa-install-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/auth-context";
-import { LanguageProvider } from "@/contexts/language-context";
-import { CountryProvider } from "@/components/country-selector";
 import Welcome from "@/pages/welcome";
+import SimpleWelcome from "@/pages/simple-welcome";
 import Auth from "@/pages/auth";
 import QuickLogin from "@/components/quick-login";
 import DriverVerification from "@/pages/driver-verification";
@@ -28,10 +25,28 @@ import SubscriptionPackages from "./pages/subscription-packages";
 import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 
+// Simple test component to verify rendering
+function TestApp() {
+  return (
+    <div style={{ 
+      padding: '20px', 
+      backgroundColor: '#f59e0b', 
+      color: 'white', 
+      minHeight: '100vh',
+      fontFamily: 'Arial, sans-serif'
+    }}>
+      <h1>🚀 AfriRide Test</h1>
+      <p>App is loading successfully!</p>
+      <p>Current time: {new Date().toLocaleString()}</p>
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Welcome} />
+      <Route path="/" component={SimpleWelcome} />
+      <Route path="/welcome" component={Welcome} />
       <Route path="/auth" component={Auth} />
       <Route path="/quick-login" component={QuickLogin} />
       <Route path="/driver-verification" component={DriverVerification} />
@@ -50,6 +65,7 @@ function Router() {
       <Route path="/subscription-packages" component={SubscriptionPackages} />
       <Route path="/food-delivery" component={FoodDelivery} />
       <Route path="/parcel-delivery" component={ParcelDelivery} />
+      <Route path="/test" component={TestApp} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -58,22 +74,19 @@ function Router() {
 function App() {
   console.log('AfriRide App starting...');
   
-  return (
-    <QueryClientProvider client={queryClient}>
-      <CountryProvider>
-        <LanguageProvider>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <PWAInstallPrompt />
-              <ManualInstallInstructions />
-              <Router />
-            </TooltipProvider>
-          </AuthProvider>
-        </LanguageProvider>
-      </CountryProvider>
-    </QueryClientProvider>
-  );
+  try {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  } catch (error) {
+    console.error('App error:', error);
+    return <TestApp />;
+  }
 }
 
 export default App;
