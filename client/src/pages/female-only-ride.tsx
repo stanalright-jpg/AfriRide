@@ -56,7 +56,6 @@ export default function FemaleOnlyRide() {
   // Fetch available female drivers
   const { data: femaleDrivers = [], isLoading: driversLoading } = useQuery({
     queryKey: ['/api/drivers/female-only'],
-    queryFn: () => apiRequest('/api/drivers/female-only'),
     enabled: femaleOnlyEnabled,
     refetchInterval: 30000, // Refresh every 30 seconds
   });
@@ -64,10 +63,7 @@ export default function FemaleOnlyRide() {
   // Request female-only ride
   const requestRideMutation = useMutation({
     mutationFn: async (rideData: RideRequest) => {
-      return apiRequest('/api/rides/request', {
-        method: 'POST',
-        body: JSON.stringify(rideData),
-      });
+      return apiRequest('POST', '/api/rides/request', rideData);
     },
     onSuccess: (data) => {
       toast({
