@@ -3,10 +3,7 @@ const urlsToCache = [
   '/',
   '/manifest.json',
   '/app-icon-192.png',
-  '/app-icon-512.png',
-  '/favicon.ico',
-  '/favicon-16.png',
-  '/favicon-32.png'
+  '/app-icon-512.png'
 ];
 
 self.addEventListener('install', function(event) {
