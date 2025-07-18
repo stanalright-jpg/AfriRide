@@ -1,0 +1,19 @@
+PK    AfriRide APK v1.0.0
+This is a demonstration APK file for AfriRide.
+In a production environment, this would be a compiled Android application package.
+
+The actual APK would contain:
+- Compiled React Native or Cordova/Capacitor code
+- Android manifest
+- Application resources and assets
+- Digital signature
+
+To generate a real APK:
+1. Use React Native: npx react-native build-android
+2. Use Capacitor: npx cap build android
+3. Use Cordova: cordova build android
+
+Package: com.afriride.app
+Version: 1.0.0
+Target SDK: 33
+Min SDK: 21

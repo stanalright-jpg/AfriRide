@@ -25,7 +25,11 @@ export default function Welcome() {
   }, []);
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
+    if (!deferredPrompt) {
+      // Fallback: Show instructions if PWA prompt not available
+      alert('To install AfriRide:\n\n1. On Android Chrome: Tap menu (⋮) > "Add to Home screen"\n2. On iPhone Safari: Tap share button > "Add to Home Screen"\n3. The app will appear on your home screen like a native app');
+      return;
+    }
 
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
@@ -99,35 +103,56 @@ export default function Welcome() {
 
         {/* Direct App Install */}
         <div className="mt-6 w-full max-w-sm space-y-3">
-          {showInstallPrompt && (
-            <Button
-              onClick={handleInstallClick}
-              className="w-full bg-green-600 text-white py-3 rounded-xl font-semibold text-lg shadow-xl hover:bg-green-700 transition-colors"
-              size="lg"
-            >
-              <Download className="mr-2 w-5 h-5" />
-              Install AfriRide App
-            </Button>
-          )}
-          
-          {/* Direct Download Link */}
           <Button
-            onClick={() => {
-              // Create a downloadable link for the PWA
-              const link = document.createElement('a');
-              link.href = window.location.origin + '/manifest.json';
-              link.download = 'afriride-app.json';
-              link.click();
-            }}
-            className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold text-lg shadow-xl hover:bg-blue-700 transition-colors"
+            onClick={handleInstallClick}
+            className="w-full bg-green-600 text-white py-3 rounded-xl font-semibold text-lg shadow-xl hover:bg-green-700 transition-colors"
             size="lg"
           >
             <Download className="mr-2 w-5 h-5" />
-            Download App Direct
+            Install AfriRide App
           </Button>
           
+          {/* Download Options */}
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              onClick={() => {
+                // For Android: Create downloadable APK
+                const link = document.createElement('a');
+                link.href = '/afriride.apk';
+                link.download = 'AfriRide.apk';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Show success message
+                setTimeout(() => {
+                  alert('AfriRide APK downloaded! Check your downloads folder and enable "Install from unknown sources" in Android settings to install.');
+                }, 100);
+              }}
+              variant="outline"
+              className="bg-green-600/90 text-white border-green-400 hover:bg-green-700 py-2.5"
+              size="sm"
+            >
+              <Download className="mr-1 w-4 h-4" />
+              Android APK
+            </Button>
+            
+            <Button
+              onClick={() => {
+                // Show iOS installation guide
+                alert('For iPhone/iPad:\n\n1. Open this site in Safari\n2. Tap the Share button (📤)\n3. Select "Add to Home Screen"\n4. Tap "Add" to install\n\nThe app will appear on your home screen!');
+              }}
+              variant="outline" 
+              className="bg-blue-600/90 text-white border-blue-400 hover:bg-blue-700 py-2.5"
+              size="sm"
+            >
+              <Smartphone className="mr-1 w-4 h-4" />
+              iOS Install
+            </Button>
+          </div>
+          
           <p className="text-white/80 text-center text-xs">
-            Install directly to your device for offline access and better performance
+            Install directly to your device for offline access and native app experience
           </p>
         </div>
 
