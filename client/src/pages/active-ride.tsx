@@ -294,7 +294,7 @@ export default function ActiveRide() {
             <h3 className="text-lg font-semibold text-gray-800 mb-3">{t("tripSummary")}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center">
-                <p className="text-2xl font-bold text-orange-500">KSh {activeRide.fare}</p>
+                <p className="text-2xl font-bold text-orange-500">R {activeRide.fare}</p>
                 <p className="text-gray-600 text-sm">{t("tripFare")}</p>
               </div>
               <div className="text-center">

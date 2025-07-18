@@ -131,7 +131,7 @@ class NotificationService {
   async sendEarningsNotification(driverId: number, amount: string, description: string): Promise<void> {
     const notification = {
       title: 'Earnings Update',
-      body: `You earned KSh ${amount} - ${description}`,
+      body: `You earned R ${amount} - ${description}`,
       data: {
         type: 'earnings',
         amount,

@@ -132,7 +132,7 @@ export default function DriverDashboard() {
           <Card className="shadow-md">
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-orange-500 mb-1">
-                KSh {todayTrips.reduce((sum: number, trip: any) => sum + parseFloat(trip.fare), 0).toFixed(0)}
+                R {todayTrips.reduce((sum: number, trip: any) => sum + parseFloat(trip.fare), 0).toFixed(0)}
               </div>
               <p className="text-gray-600 text-sm">{t("totalEarned")}</p>
             </CardContent>
@@ -181,7 +181,7 @@ export default function DriverDashboard() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-orange-500">KSh {trip.fare}</p>
+                      <p className="font-semibold text-orange-500">R {trip.fare}</p>
                       <div className="flex items-center">
                         <Star className="text-yellow-400 w-4 h-4 mr-1" />
                         <span className="text-sm text-gray-600">5.0</span>

@@ -201,7 +201,7 @@ export default function RideRequest() {
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-lg" style={{ color: option.color.replace('bg-', 'text-') }}>
-                      KSh {option.price}
+                      R {option.price}
                     </p>
                     <p className="text-gray-500 text-sm">{option.time}</p>
                   </div>

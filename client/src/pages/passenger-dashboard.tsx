@@ -115,7 +115,7 @@ export default function PassengerDashboard() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-orange-500">KSh {trip.fare}</p>
+                      <p className="font-semibold text-orange-500">R {trip.fare}</p>
                       <div className="flex items-center">
                         <Star className="text-yellow-400 w-4 h-4 mr-1" />
                         <span className="text-sm text-gray-600">4.8</span>
@@ -151,7 +151,7 @@ export default function PassengerDashboard() {
                     <Smartphone className="text-green-600 w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-800">M-Pesa</p>
+                    <p className="font-semibold text-gray-800">AfriRide Wallet</p>
                     <p className="text-gray-500 text-sm">**** **** **** 1234</p>
                   </div>
                 </div>

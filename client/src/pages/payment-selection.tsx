@@ -53,6 +53,10 @@ export default function PaymentSelection({
   // Fetch available payment methods
   const { data: paymentMethods = [] } = useQuery({
     queryKey: ['/api/payment/methods'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/payment/methods?country=ZA');
+      return response.json();
+    }
   });
 
   // Fetch wallet balance

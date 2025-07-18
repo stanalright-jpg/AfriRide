@@ -54,8 +54,8 @@ export function DriverTraining() {
 
   // Fetch driver progress
   const { data: progress = [], isLoading: progressLoading } = useQuery({
-    queryKey: ['/api/training/progress', user?.driverId],
-    enabled: !!user?.driverId
+    queryKey: ['/api/training/progress', user?.id],
+    enabled: !!user?.id && user?.userType === 'driver'
   });
 
   // Start training mutation
@@ -64,7 +64,7 @@ export function DriverTraining() {
       const response = await fetch('/api/training/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ driverId, moduleId })
+        body: JSON.stringify({ driverId: user?.id || driverId, moduleId })
       });
       if (!response.ok) throw new Error('Failed to start training');
       return response.json();
@@ -145,7 +145,7 @@ export function DriverTraining() {
     if (!moduleProgress) {
       // Start new training
       startTrainingMutation.mutate({
-        driverId: user?.driverId!,
+        driverId: user?.id!,
         moduleId: module.id
       });
     }
