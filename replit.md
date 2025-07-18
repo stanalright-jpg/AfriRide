@@ -157,4 +157,5 @@ Preferred communication style: Simple, everyday language.
   - admin3@afriride.com / admin2025 (Amanda Ndovu)
 - **Notification API**: Complete CRUD operations for notifications with read/unread states
 - **Mobile Responsive**: Notification bell adapts to mobile screen sizes with proper touch targets
-- **App Download Icons**: Added App Store and Google Play download buttons to landing page with authentic styling and store links
+- **App Download Icons**: Added App Store and Google Play download buttons to landing page with authentic styling and store links (hidden per user request)
+- **PWA Direct Download**: Implemented Progressive Web App with direct install functionality, service worker for offline support, and manifest.json for native app-like experience

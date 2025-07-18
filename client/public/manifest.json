@@ -1,74 +1,36 @@
 {
   "name": "AfriRide - African Ride Sharing",
   "short_name": "AfriRide",
-  "description": "Premier ride-sharing application for Africa, connecting passengers with drivers across South Africa",
-  "start_url": "/",
-  "display": "standalone",
+  "description": "Africa's trusted ride-hailing app with cash payment support",
+  "theme_color": "#f59e0b",
   "background_color": "#ffffff",
-  "theme_color": "#f97316",
-  "orientation": "portrait-primary",
+  "display": "standalone",
+  "orientation": "portrait",
   "scope": "/",
-  "lang": "en",
-  "categories": ["transportation", "travel", "business"],
+  "start_url": "/",
   "icons": [
     {
-      "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
+      "src": "/pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable any"
     },
     {
-      "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
+      "src": "/pwa-512x512.png", 
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable any"
     }
   ],
   "screenshots": [
     {
-      "src": "/assets/ChatGPT Image Jul 17, 2025, 08_01_10 PM_1752775288229.png",
-      "sizes": "1280x720",
+      "src": "/screenshot-1.png",
+      "sizes": "1170x2532",
       "type": "image/png",
-      "form_factor": "wide"
+      "form_factor": "narrow"
     }
   ],
-  "prefer_related_applications": false,
-  "related_applications": [
-    {
-      "platform": "play",
-      "id": "com.afriride.app"
-    }
-  ],
-  "features": [
-    "Cross Platform",
-    "Background Sync",
-    "Geolocation",
-    "Push Notifications"
-  ],
-  "shortcuts": [
-    {
-      "name": "Request Ride",
-      "short_name": "New Ride",
-      "description": "Quick access to request a new ride",
-      "url": "/ride-request",
-      "icons": [
-        {
-          "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
-          "sizes": "96x96"
-        }
-      ]
-    },
-    {
-      "name": "Driver Mode",
-      "short_name": "Drive",
-      "description": "Switch to driver mode",
-      "url": "/driver",
-      "icons": [
-        {
-          "src": "/assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png",
-          "sizes": "96x96"
-        }
-      ]
-    }
-  ]
+  "categories": ["travel", "transport"],
+  "lang": "en",
+  "dir": "ltr"
 }
