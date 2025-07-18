@@ -56,6 +56,8 @@ function Router() {
 }
 
 function App() {
+  console.log('AfriRide App starting...');
+  
   return (
     <QueryClientProvider client={queryClient}>
       <CountryProvider>
