@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NotificationBell } from "@/components/notification-bell";
-import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote, GraduationCap, Calendar } from "lucide-react";
+import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote, GraduationCap, Calendar, UtensilsCrossed, Package, Truck } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
+import { useCountry } from "@/components/country-selector";
+import { formatCurrency } from "@/lib/currency";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer } from "@/components/map-container";
 import { HeatmapContainer } from "@/components/heatmap-container";
@@ -15,6 +17,7 @@ export default function PassengerDashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { selectedCountry } = useCountry();
 
   const { data: recentTrips = [] } = useQuery({
     queryKey: ["/api/rides/passenger", user?.id],
@@ -80,6 +83,35 @@ export default function PassengerDashboard() {
         </div>
       </div>
 
+      {/* Service Categories */}
+      <div className="px-6 py-4">
+        <h3 className="text-xl font-bold text-gray-800 mb-4">🌟 AfriRide Services</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <Button 
+            onClick={() => setLocation("/food-delivery")}
+            variant="outline"
+            className="bg-white text-orange-500 p-4 rounded-xl text-center shadow-lg border-2 border-orange-200 hover:bg-orange-50 transition-colors h-auto"
+          >
+            <div>
+              <UtensilsCrossed className="w-8 h-8 mx-auto mb-2" />
+              <p className="font-semibold">Food Delivery</p>
+              <p className="text-xs text-gray-500">Order from restaurants</p>
+            </div>
+          </Button>
+          <Button 
+            onClick={() => setLocation("/parcel-delivery")}
+            variant="outline"
+            className="bg-white text-orange-500 p-4 rounded-xl text-center shadow-lg border-2 border-orange-200 hover:bg-orange-50 transition-colors h-auto"
+          >
+            <div>
+              <Package className="w-8 h-8 mx-auto mb-2" />
+              <p className="font-semibold">Parcel Delivery</p>
+              <p className="text-xs text-gray-500">Send packages</p>
+            </div>
+          </Button>
+        </div>
+      </div>
+
       {/* Map Container */}
       <div className="px-6 py-4">
         <MapContainer />
@@ -114,7 +146,9 @@ export default function PassengerDashboard() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-orange-500">R {trip.fare}</p>
+                      <p className="font-semibold text-orange-500">
+                        {formatCurrency(trip.fare, selectedCountry?.id || 'za')}
+                      </p>
                       <div className="flex items-center">
                         <Star className="text-yellow-400 w-4 h-4 mr-1" />
                         <span className="text-sm text-gray-600">4.8</span>

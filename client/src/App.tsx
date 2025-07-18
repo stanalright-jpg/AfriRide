@@ -6,6 +6,7 @@ import { PWAInstallPrompt, ManualInstallInstructions } from "@/components/pwa-in
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import { LanguageProvider } from "@/contexts/language-context";
+import { CountryProvider } from "@/components/country-selector";
 import Welcome from "@/pages/welcome";
 import Auth from "@/pages/auth";
 import QuickLogin from "@/components/quick-login";
@@ -24,6 +25,8 @@ import RideHistory from "./pages/ride-history";
 import Profile from "./pages/profile";
 import ScholarRides from "./pages/scholar-rides";
 import SubscriptionPackages from "./pages/subscription-packages";
+import FoodDelivery from "./pages/food-delivery";
+import ParcelDelivery from "./pages/parcel-delivery";
 
 function Router() {
   return (
@@ -45,6 +48,8 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/scholar-rides" component={ScholarRides} />
       <Route path="/subscription-packages" component={SubscriptionPackages} />
+      <Route path="/food-delivery" component={FoodDelivery} />
+      <Route path="/parcel-delivery" component={ParcelDelivery} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -53,16 +58,18 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <PWAInstallPrompt />
-            <ManualInstallInstructions />
-            <Router />
-          </TooltipProvider>
-        </AuthProvider>
-      </LanguageProvider>
+      <CountryProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <PWAInstallPrompt />
+              <ManualInstallInstructions />
+              <Router />
+            </TooltipProvider>
+          </AuthProvider>
+        </LanguageProvider>
+      </CountryProvider>
     </QueryClientProvider>
   );
 }

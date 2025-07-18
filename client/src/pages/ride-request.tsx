@@ -6,11 +6,13 @@ import { ArrowLeft, MapPin, Star, Car, Users, Crown, Smartphone, Shield, Graduat
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
+import { useCountry } from "@/components/country-selector";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { MapContainer } from "@/components/map-container";
 import { LadiesOnlyInfo } from "@/components/ladies-only-info";
+import { formatCurrency, getLocalizedPricing } from "@/lib/currency";
 
 type RideType = "standard" | "share" | "premium" | "ladies_only" | "scholar";
 
@@ -18,6 +20,7 @@ export default function RideRequest() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { selectedCountry } = useCountry();
   const { toast } = useToast();
   
   const [pickupLocation, setPickupLocation] = useState("Current Location");
@@ -98,13 +101,16 @@ export default function RideRequest() {
     createRideMutation.mutate(rideData);
   };
 
+  const countryId = selectedCountry?.id || 'za';
+  const localPricing = getLocalizedPricing(countryId);
+
   const rideOptions = [
     {
       type: "standard" as RideType,
       name: "AfriRide",
       description: "4 seats • 3 min away",
       icon: Car,
-      price: fareEstimate?.fare || 420,
+      price: fareEstimate?.fare || localPricing.standard,
       time: "25 min",
       color: "bg-orange-500",
     },
@@ -113,7 +119,7 @@ export default function RideRequest() {
       name: "AfriRide Share",
       description: "Shared ride • 5 min away",
       icon: Users,
-      price: Math.round((fareEstimate?.fare || 420) * 0.7),
+      price: Math.round((fareEstimate?.fare || localPricing.share)),
       time: "35 min",
       color: "bg-amber-800",
     },
@@ -122,7 +128,7 @@ export default function RideRequest() {
       name: "AfriRide Premium",
       description: "Luxury • 7 min away",
       icon: Crown,
-      price: Math.round((fareEstimate?.fare || 420) * 1.5),
+      price: Math.round((fareEstimate?.fare || localPricing.premium)),
       time: "22 min",
       color: "bg-yellow-500",
     },
@@ -131,7 +137,7 @@ export default function RideRequest() {
       name: "AfriRide Ladies",
       description: "Female drivers only • 4 min away",
       icon: Shield,
-      price: Math.round((fareEstimate?.fare || 420) * 1.1),
+      price: Math.round((fareEstimate?.fare || localPricing.ladies_only)),
       time: "23 min",
       color: "bg-pink-500",
     },
@@ -140,7 +146,7 @@ export default function RideRequest() {
       name: "Scholar Ride",
       description: "Shared ride to school • 10 min away",
       icon: GraduationCap,
-      price: Math.round((fareEstimate?.fare || 420) * 0.6),
+      price: Math.round((fareEstimate?.fare || localPricing.scholar)),
       time: "30 min",
       color: "bg-blue-500",
     },
@@ -236,7 +242,7 @@ export default function RideRequest() {
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-lg" style={{ color: option.color.replace('bg-', 'text-') }}>
-                      R {option.price}
+                      {formatCurrency(option.price, countryId)}
                     </p>
                     <p className="text-gray-500 text-sm">{option.time}</p>
                   </div>

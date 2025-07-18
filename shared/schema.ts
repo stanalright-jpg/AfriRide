@@ -100,7 +100,7 @@ export const rides = pgTable("rides", {
   status: text("status").notNull().default("requested"), // 'requested' | 'accepted' | 'picked_up' | 'in_progress' | 'completed' | 'cancelled'
   paymentMethod: text("payment_method").notNull(), // 'cash' | 'mpesa'
   paymentStatus: text("payment_status").default("pending"), // 'pending' | 'completed'
-  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only' | 'scholar'
+  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only' | 'scholar' | 'food_delivery' | 'parcel_delivery' | 'large_delivery'
   schoolId: integer("school_id").references(() => schools.id),
   packageId: integer("package_id").references(() => subscriptionPackages.id),
   createdAt: timestamp("created_at").defaultNow(),
@@ -505,6 +505,178 @@ export type DriverVerificationStep = typeof driverVerificationSteps.$inferSelect
 export type InsertDriverVerificationStep = z.infer<typeof insertDriverVerificationStepSchema>;
 export type BackgroundCheckResult = typeof backgroundCheckResults.$inferSelect;
 export type InsertBackgroundCheckResult = z.infer<typeof insertBackgroundCheckResultSchema>;
+
+// Food delivery system tables
+export const restaurants = pgTable("restaurants", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  address: text("address").notNull(),
+  location: jsonb("location").notNull(), // {lat: number, lng: number}
+  phone: text("phone").notNull(),
+  email: text("email"),
+  cuisineType: text("cuisine_type").notNull(), // 'south_african', 'italian', 'chinese', 'indian', 'fast_food', 'african', 'continental'
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  totalRatings: integer("total_ratings").default(0),
+  isActive: boolean("is_active").default(true),
+  deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).default("25.00"),
+  minimumOrder: decimal("minimum_order", { precision: 8, scale: 2 }).default("50.00"),
+  estimatedDeliveryTime: integer("estimated_delivery_time").default(30), // in minutes
+  openingHours: jsonb("opening_hours").notNull(), // {monday: {open: "08:00", close: "22:00"}, ...}
+  imageUrl: text("image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const menuItems = pgTable("menu_items", {
+  id: serial("id").primaryKey(),
+  restaurantId: integer("restaurant_id").references(() => restaurants.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: decimal("price", { precision: 8, scale: 2 }).notNull(),
+  category: text("category").notNull(), // 'appetizers', 'mains', 'desserts', 'beverages', 'sides'
+  imageUrl: text("image_url"),
+  isAvailable: boolean("is_available").default(true),
+  preparationTime: integer("preparation_time").default(15), // in minutes
+  isVegetarian: boolean("is_vegetarian").default(false),
+  isVegan: boolean("is_vegan").default(false),
+  isHalal: boolean("is_halal").default(false),
+  allergens: text("allergens"), // comma-separated list
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const foodOrders = pgTable("food_orders", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").references(() => users.id).notNull(),
+  restaurantId: integer("restaurant_id").references(() => restaurants.id).notNull(),
+  driverId: integer("driver_id").references(() => users.id),
+  items: jsonb("items").notNull(), // Array of {menuItemId, quantity, price, specialInstructions}
+  subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
+  deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  deliveryAddress: jsonb("delivery_address").notNull(), // {lat, lng, address, notes}
+  restaurantAddress: jsonb("restaurant_address").notNull(), // {lat, lng, address}
+  status: text("status").notNull().default("pending"), // 'pending', 'confirmed', 'preparing', 'ready', 'picked_up', 'delivered', 'cancelled'
+  paymentMethod: text("payment_method").notNull(),
+  paymentStatus: text("payment_status").default("pending"),
+  specialInstructions: text("special_instructions"),
+  estimatedDeliveryTime: integer("estimated_delivery_time"),
+  orderNumber: text("order_number").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  confirmedAt: timestamp("confirmed_at"),
+  readyAt: timestamp("ready_at"),
+  pickedUpAt: timestamp("picked_up_at"),
+  deliveredAt: timestamp("delivered_at"),
+});
+
+// Parcel delivery system tables
+export const parcelDeliveries = pgTable("parcel_deliveries", {
+  id: serial("id").primaryKey(),
+  senderId: integer("sender_id").references(() => users.id).notNull(),
+  receiverId: integer("receiver_id").references(() => users.id),
+  driverId: integer("driver_id").references(() => users.id),
+  senderName: text("sender_name").notNull(),
+  senderPhone: text("sender_phone").notNull(),
+  receiverName: text("receiver_name").notNull(),
+  receiverPhone: text("receiver_phone").notNull(),
+  pickupAddress: jsonb("pickup_address").notNull(), // {lat, lng, address, notes}
+  dropoffAddress: jsonb("dropoff_address").notNull(), // {lat, lng, address, notes}
+  packageType: text("package_type").notNull(), // 'document', 'small_package', 'medium_package', 'large_package', 'fragile', 'electronics'
+  weight: decimal("weight", { precision: 6, scale: 2 }), // in kg
+  dimensions: jsonb("dimensions"), // {length, width, height} in cm
+  declaredValue: decimal("declared_value", { precision: 10, scale: 2 }),
+  isFragile: boolean("is_fragile").default(false),
+  requiresSignature: boolean("requires_signature").default(false),
+  deliveryInstructions: text("delivery_instructions"),
+  baseFare: decimal("base_fare", { precision: 8, scale: 2 }).notNull(),
+  distanceFare: decimal("distance_fare", { precision: 8, scale: 2 }).notNull(),
+  weightSurcharge: decimal("weight_surcharge", { precision: 8, scale: 2 }).default("0.00"),
+  totalFare: decimal("total_fare", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").notNull().default("pending"), // 'pending', 'accepted', 'picked_up', 'in_transit', 'delivered', 'failed', 'cancelled'
+  paymentMethod: text("payment_method").notNull(),
+  paymentStatus: text("payment_status").default("pending"),
+  proofOfDelivery: jsonb("proof_of_delivery"), // {photos: [], signature: "", otp: "", deliveredAt: ""}
+  trackingNumber: text("tracking_number").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  pickedUpAt: timestamp("picked_up_at"),
+  deliveredAt: timestamp("delivered_at"),
+});
+
+// Vehicle types for different delivery services
+export const vehicleTypes = pgTable("vehicle_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // 'motorcycle', 'sedan', 'suv', 'bakkie', 'van', 'truck'
+  description: text("description"),
+  maxWeight: decimal("max_weight", { precision: 8, scale: 2 }), // in kg
+  maxDimensions: jsonb("max_dimensions"), // {length, width, height} in cm
+  baseFare: decimal("base_fare", { precision: 8, scale: 2 }).notNull(),
+  perKmRate: decimal("per_km_rate", { precision: 8, scale: 2 }).notNull(),
+  suitableFor: text("suitable_for").notNull(), // 'ride_hailing', 'food_delivery', 'parcel_delivery', 'large_delivery'
+  isActive: boolean("is_active").default(true),
+});
+
+// Update drivers table to include vehicle type
+export const driverVehicles = pgTable("driver_vehicles", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").references(() => drivers.id).notNull(),
+  vehicleTypeId: integer("vehicle_type_id").references(() => vehicleTypes.id).notNull(),
+  registration: text("registration").notNull(),
+  model: text("model").notNull(),
+  color: text("color"),
+  year: integer("year"),
+  isPrimary: boolean("is_primary").default(false),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertRestaurantSchema = createInsertSchema(restaurants).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertMenuItemSchema = createInsertSchema(menuItems).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFoodOrderSchema = createInsertSchema(foodOrders).omit({
+  id: true,
+  createdAt: true,
+  confirmedAt: true,
+  readyAt: true,
+  pickedUpAt: true,
+  deliveredAt: true,
+});
+
+export const insertParcelDeliverySchema = createInsertSchema(parcelDeliveries).omit({
+  id: true,
+  createdAt: true,
+  pickedUpAt: true,
+  deliveredAt: true,
+});
+
+export const insertVehicleTypeSchema = createInsertSchema(vehicleTypes).omit({
+  id: true,
+});
+
+export const insertDriverVehicleSchema = createInsertSchema(driverVehicles).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Export types for new tables
+export type Restaurant = typeof restaurants.$inferSelect;
+export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;
+export type MenuItem = typeof menuItems.$inferSelect;
+export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;
+export type FoodOrder = typeof foodOrders.$inferSelect;
+export type InsertFoodOrder = z.infer<typeof insertFoodOrderSchema>;
+export type ParcelDelivery = typeof parcelDeliveries.$inferSelect;
+export type InsertParcelDelivery = z.infer<typeof insertParcelDeliverySchema>;
+export type VehicleType = typeof vehicleTypes.$inferSelect;
+export type InsertVehicleType = z.infer<typeof insertVehicleTypeSchema>;
+export type DriverVehicle = typeof driverVehicles.$inferSelect;
+export type InsertDriverVehicle = z.infer<typeof insertDriverVehicleSchema>;
 
 // Driver training modules
 export const trainingModules = pgTable("training_modules", {

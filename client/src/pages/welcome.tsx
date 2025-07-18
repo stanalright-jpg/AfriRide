@@ -4,11 +4,14 @@ import { Car, User, Shield, Clock, DollarSign, Smartphone, Download } from "luci
 import { useLocation } from "wouter";
 import { useLanguage } from "@/contexts/language-context";
 import { LanguageToggle } from "@/components/language-toggle";
+import CountrySelector, { useCountry } from "@/components/country-selector";
+import { formatCurrency, getLocalizedPricing } from "@/lib/currency";
 import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
+  const { selectedCountry, setSelectedCountry } = useCountry();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
 
@@ -40,8 +43,12 @@ export default function Welcome() {
     <div className="min-h-screen sa-gradient relative overflow-hidden">
       <div className="absolute inset-0 sa-pattern opacity-20"></div>
       
-      {/* Language Toggle */}
-      <div className="absolute top-6 right-4 z-10">
+      {/* Language Toggle and Country Selector */}
+      <div className="absolute top-6 right-4 z-10 flex items-center space-x-2">
+        <CountrySelector 
+          selectedCountry={selectedCountry} 
+          onCountrySelect={setSelectedCountry}
+        />
         <LanguageToggle />
       </div>
 
@@ -64,9 +71,17 @@ export default function Welcome() {
         <div className="text-center mb-12">
           <h2 className="text-2xl font-semibold text-white mb-4">{t("welcome")}</h2>
           <p className="text-white/90 text-lg max-w-md mx-auto leading-relaxed">
-            Safe, reliable, and affordable rides across South Africa and beyond. 
+            Safe, reliable, and affordable rides across {selectedCountry?.name || 'Africa'}. 
             Connect with trusted drivers in your community.
           </p>
+          {selectedCountry && (
+            <div className="mt-4 flex items-center justify-center space-x-4 text-white/80">
+              <div className="flex items-center space-x-1">
+                <span className="text-lg">{selectedCountry.flag}</span>
+                <span>Starting from {formatCurrency(getLocalizedPricing(selectedCountry.id).standard, selectedCountry.id)}</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}
