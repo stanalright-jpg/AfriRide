@@ -23,7 +23,7 @@ interface Language {
 }
 
 export function LanguageSelector() {
-  const { currentLanguage, setLanguage } = useLanguage();
+  const { language: currentLanguage, setLanguage } = useLanguage();
   const [downloadingLanguage, setDownloadingLanguage] = useState<string>('');
 
   const availableLanguages: Language[] = [
