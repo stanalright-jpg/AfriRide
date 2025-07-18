@@ -115,10 +115,15 @@ export interface IStorage {
   
   // Chat operations
   createChatSession(session: InsertChatSession): Promise<ChatSession>;
+  getChatSession(sessionId: number): Promise<ChatSession | undefined>;
   getChatSessions(userId: number): Promise<ChatSession[]>;
   updateChatSession(id: number, updates: Partial<ChatSession>): Promise<ChatSession | undefined>;
   createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
   getChatMessages(sessionId: number): Promise<ChatMessage[]>;
+  
+  // Active ride helpers
+  getActiveRideForPassenger(passengerId: number): Promise<RideWithDetails | undefined>;
+  getActiveRideForDriver(driverId: number): Promise<RideWithDetails | undefined>;
   
   // Driver rating penalty system
   checkDriverRatingPenalty(driverId: number): Promise<boolean>;
@@ -1263,10 +1268,22 @@ export class MemStorage implements IStorage {
     return newSession;
   }
 
+  async getChatSession(sessionId: number): Promise<ChatSession | undefined> {
+    return this.chatSessions.get(sessionId);
+  }
+
   async getChatSessions(userId: number): Promise<ChatSession[]> {
     return Array.from(this.chatSessions.values())
       .filter(session => session.userId === userId)
       .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  async getActiveRideForPassenger(passengerId: number): Promise<RideWithDetails | undefined> {
+    return this.getActiveRideByPassenger(passengerId);
+  }
+
+  async getActiveRideForDriver(driverId: number): Promise<RideWithDetails | undefined> {
+    return this.getActiveRideByDriver(driverId);
   }
 
   async updateChatSession(id: number, updates: Partial<ChatSession>): Promise<ChatSession | undefined> {

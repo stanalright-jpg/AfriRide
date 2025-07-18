@@ -5,6 +5,7 @@ import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSch
 import { sendEmail, emailTemplates } from "./email";
 import { mpesaService } from "./mpesa";
 import { notificationService } from "./notifications";
+import { generateChatResponse, generateContextualResponse, detectIntent } from "./gemini";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -476,6 +477,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(notifications);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/notifications/:notificationId/read", async (req, res) => {
+    try {
+      const notificationId = parseInt(req.params.notificationId);
+      await storage.markNotificationAsRead(notificationId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  app.post("/api/notifications/mark-all-read", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      const notifications = await storage.getNotifications(userId);
+      for (const notification of notifications) {
+        if (!notification.isRead) {
+          await storage.markNotificationAsRead(notification.id);
+        }
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to mark notifications as read" });
+    }
+  });
+
+  // Create notification route (for testing and system notifications)
+  app.post("/api/notifications", async (req, res) => {
+    try {
+      const { userId, title, message, type, data } = req.body;
+      
+      if (!userId || !title || !message) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      const notification = await storage.createNotification({
+        userId: parseInt(userId),
+        title,
+        message,
+        type: type || "info",
+        isRead: false,
+        data: data ? JSON.stringify(data) : null
+      });
+
+      res.json(notification);
+    } catch (error) {
+      console.error("Error creating notification:", error);
+      res.status(500).json({ message: "Failed to create notification" });
     }
   });
 
@@ -1119,17 +1175,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const chatMessage = await storage.createChatMessage(messageData);
       
-      // Auto-respond for demo purposes
+      // Generate AI response if this is a user message (not a bot message)
       if (!isBot) {
+        // Get user context for better responses
+        const user = await storage.getUser(senderId);
+        const session = await storage.getChatSession(sessionId);
+        const previousMessages = await storage.getChatMessages(sessionId);
+        
+        // Get user's current ride for context
+        let currentRide = null;
+        if (user?.userType === "passenger") {
+          const activeRides = await storage.getActiveRideForPassenger(senderId);
+          currentRide = activeRides;
+        } else if (user?.userType === "driver") {
+          const activeRides = await storage.getActiveRideForDriver(senderId);
+          currentRide = activeRides;
+        }
+
+        // Build conversation history for context
+        const conversationHistory = previousMessages.slice(-5).map(msg => ({
+          role: msg.isBot ? "assistant" : "user",
+          content: msg.message,
+          timestamp: msg.createdAt?.toISOString() || new Date().toISOString()
+        }));
+
+        // Detect intent for better contextual responses
+        const intent = await detectIntent(message);
+        
         setTimeout(async () => {
-          await storage.createChatMessage({
-            sessionId: parseInt(sessionId),
-            senderId: 1, // Admin user
-            message: "Thank you for contacting AfriRide support. An agent will be with you shortly.",
-            messageType: "text",
-            isBot: true
-          });
-        }, 1000);
+          try {
+            let aiResponse;
+            
+            // Generate contextual response based on intent
+            if (intent.intent === "emergency") {
+              aiResponse = await generateContextualResponse(message, {
+                type: "emergency"
+              });
+            } else if (intent.intent === "ride_issue") {
+              aiResponse = await generateContextualResponse(message, {
+                type: "ride_issue",
+                details: currentRide
+              });
+            } else if (intent.intent === "payment_issue") {
+              aiResponse = await generateContextualResponse(message, {
+                type: "payment_issue"
+              });
+            } else {
+              // General chat response with full context
+              aiResponse = await generateChatResponse(
+                message,
+                conversationHistory,
+                {
+                  name: user?.name,
+                  role: user?.userType,
+                  currentRide: currentRide
+                }
+              );
+            }
+
+            await storage.createChatMessage({
+              sessionId: parseInt(sessionId),
+              senderId: 1, // AI Assistant ID
+              message: aiResponse,
+              messageType: "text",
+              isBot: true
+            });
+          } catch (error) {
+            console.error("AI response generation error:", error);
+            // Fallback response if AI fails
+            await storage.createChatMessage({
+              sessionId: parseInt(sessionId),
+              senderId: 1,
+              message: "Thank you for contacting AfriRide support. I'm having trouble processing your message right now, but our human support team will assist you shortly.",
+              messageType: "text",
+              isBot: true
+            });
+          }
+        }, 1500); // Slight delay to simulate typing
       }
       
       res.json(chatMessage);

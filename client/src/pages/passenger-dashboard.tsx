@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { NotificationBell } from "@/components/notification-bell";
 import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
@@ -46,9 +47,7 @@ export default function PassengerDashboard() {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <Button size="sm" variant="ghost" className="w-10 h-10 bg-white/20 rounded-full p-0 hover:bg-white/30">
-              <Bell className="text-white w-5 h-5" />
-            </Button>
+            <NotificationBell />
             <Button size="sm" variant="ghost" className="w-10 h-10 bg-white/20 rounded-full p-0 hover:bg-white/30">
               <Settings className="text-white w-5 h-5" />
             </Button>
