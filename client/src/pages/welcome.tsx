@@ -8,8 +8,7 @@ import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
-  // const { t } = useLanguage();
-  const t = (key: string) => key; // Temporary fallback
+  const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
 
