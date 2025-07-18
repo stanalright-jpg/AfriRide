@@ -48,7 +48,7 @@ function MinimalApp() {
             animation: 'pulse 2s infinite'
           }}></div>
           <img 
-            src={logoImage}
+            src={afriRideLogo}
             alt="AfriRide Logo"
             style={{
               width: '100%',
@@ -61,7 +61,7 @@ function MinimalApp() {
             }}
             onError={(e) => {
               // Fallback to the other logo if this one fails
-              e.target.src = afriRideLogo;
+              e.target.src = logoImage;
             }}
           />
         </div>
