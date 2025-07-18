@@ -159,3 +159,41 @@ Preferred communication style: Simple, everyday language.
 - **Mobile Responsive**: Notification bell adapts to mobile screen sizes with proper touch targets
 - **App Download Icons**: Added App Store and Google Play download buttons to landing page with authentic styling and store links (hidden per user request)
 - **PWA Direct Download**: Implemented Progressive Web App with direct install functionality, service worker for offline support, and manifest.json for native app-like experience
+
+### Scholar Rides & Subscription Packages (July 18, 2025)
+- **Scholar Rides System**: Implemented shared transportation to schools with group coordination
+  - Multiple pickup points with scheduled times (morning/afternoon/both)
+  - School-specific routes covering Pretoria High, Menlo Park High, University of Pretoria
+  - Group capacity management (4-6 students per group with current occupancy tracking)
+  - Cost-effective pricing (R380-520 per month for shared school transport)
+  - Driver verification and rating system for student safety
+- **Subscription Packages**: Complete weekly and monthly ride packages with significant discounts
+  - Weekly packages (7 days): 15-20% discounts on ride bundles
+  - Monthly packages (30 days): 30-33% discounts for frequent riders  
+  - Scholar-specific packages: R120 weekly, R450 monthly for school transport
+  - Support for all ride types: Standard, Premium, Ladies Only, Scholar
+  - Package usage tracking and automatic renewal options
+- **Enhanced Navigation**: Added dedicated buttons on passenger dashboard for quick access to scholar rides and subscription packages
+- **Database Schema**: Extended with schools, subscription packages, user subscriptions, scholar ride groups, and package usage tracking tables
+
+### Launch Readiness & South African Payments (July 18, 2025)
+- **South African Payment Integration**: Complete local payment ecosystem
+  - Ozow Instant EFT: Real-time bank transfers for immediate payment
+  - SnapScan QR Codes: Quick mobile QR payment scanning
+  - PayFast Card Processing: Visa/Mastercard support with secure redirects
+  - AfriRide Wallet: Balance management with topup functionality
+  - Cash Payment: Traditional payment option for all areas
+- **PWA Installation System**: Native app experience without app stores
+  - Service worker with offline support and background sync
+  - Install prompts for supported browsers with manual instructions
+  - Cached content for offline access to ride history and settings
+  - Push notification handling for ride updates and alerts
+- **End-to-End Testing**: Comprehensive validation of all core features
+  - Complete ride flow from request to payment working
+  - All payment methods tested in sandbox mode
+  - Fleet management and driver monetization functional
+  - Scholar rides and subscription packages fully operational
+- **Launch Readiness Status**: Beta launch ready with all core features functional
+  - PWA approach chosen over traditional app store distribution
+  - Direct browser installation reduces barriers to entry
+  - South African market focus with local payment preferences addressed

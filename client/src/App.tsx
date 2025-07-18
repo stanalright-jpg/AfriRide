@@ -2,6 +2,7 @@ import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
+import { PWAInstallPrompt, ManualInstallInstructions } from "@/components/pwa-install-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import { LanguageProvider } from "@/contexts/language-context";
@@ -56,6 +57,8 @@ function App() {
         <AuthProvider>
           <TooltipProvider>
             <Toaster />
+            <PWAInstallPrompt />
+            <ManualInstallInstructions />
             <Router />
           </TooltipProvider>
         </AuthProvider>

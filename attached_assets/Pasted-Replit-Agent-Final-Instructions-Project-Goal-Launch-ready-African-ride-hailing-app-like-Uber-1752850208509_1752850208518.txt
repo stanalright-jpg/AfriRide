@@ -1,0 +1,91 @@
+Replit Agent: Final Instructions
+
+**Project Goal:** Launch-ready African ride-hailing app (like Uber/Bolt) with driver/fleet monetisation and South African payment methods.
+
+---
+
+### 🔧 1. **Test the App End-to-End**
+
+```plaintext
+- Run a full simulation of ride request flow:
+   1. Rider requests a ride.
+   2. Driver accepts ride.
+   3. Ride completes.
+   4. Rider pays using one of the integrated payment methods.
+   5. Driver receives funds in their wallet.
+- Test account creation (rider, driver, fleet owner).
+- Verify all onboarding documents upload properly.
+- Ensure all dashboards work for: admin, driver, rider, fleet.
+```
+
+---
+
+### 💳 2. **Integrate South African Payment Methods**
+
+```plaintext
+- Integrate the following options:
+   - Instant EFT using Ozow or Stitch API
+   - Card payments (Visa/Mastercard) using Peach Payments or Paystack
+   - SnapScan QR for cashless rides
+   - Add wallet system for topping up balance
+   - Optional: Voucher-based top-ups (1Voucher or Flash)
+
+- Provide fallback: Allow Cash payment option for areas with low digital use.
+- Test each payment method in sandbox mode and confirm successful transactions.
+```
+
+---
+
+### 💼 3. **Fleet Owners & Driver Monetisation**
+
+```plaintext
+- Ensure fleet owners can:
+   - Add multiple vehicles and assign drivers
+   - Track earnings per vehicle and total payouts
+   - Set commission/percentage splits
+
+- Drivers should be able to:
+   - View trip history and payouts
+   - Withdraw funds (Instant EFT, card, or wallet)
+   - Upload verification docs (driver’s license, PDP, police clearance)
+
+- Notify admin on new vehicle or driver addition.
+```
+
+---
+
+### 📱 4. **Make App Installable**
+
+```plaintext
+- Wrap the frontend as a PWA (Progressive Web App) for Android/iOS install.
+- OR use CapacitorJS or Expo (if using React Native) to build APK/IPA.
+- Generate signed APK for Android.
+- Add app icons (use provided African-inspired icon).
+- Test installation and push notifications.
+```
+
+---
+
+### 🌍 5. **SEO + App Store Optimization**
+
+```plaintext
+- Add metadata and SEO tags for web version:
+   - Title: AfriRide – African Rides, Local Prices
+   - Description: Safe, verified rides in your city. Instant booking. Pay via card, EFT, or SnapScan.
+   - Keywords: ride-hailing, South Africa, taxis, Bolt alternative, safe rides
+
+- Prepare app descriptions for Play Store and App Store:
+   - Include screenshots
+   - Features list (fleet support, wallet, SA payments)
+   - Safety focus (driver verification, criminal check)
+```
+
+---
+
+### 🚀 6. **Final Deployment**
+
+```plaintext
+- Deploy backend on Replit, Render, or Fly.io with a connected database (PostgreSQL/Mongo).
+- Point domain to deployed frontend.
+- Create admin credentials and test full access control.
+- Mark app “Ready for Beta” and allow limited user signup for testing phase.

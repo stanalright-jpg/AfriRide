@@ -1,178 +1,227 @@
-// Service Worker for AfriRide Push Notifications
-const CACHE_NAME = 'afriride-v1';
+// AfriRide Service Worker - PWA Support
+const CACHE_NAME = 'afriride-v1.0.0';
+const OFFLINE_URL = '/offline.html';
+
+// Resources to cache for offline functionality
 const urlsToCache = [
   '/',
-  '/icon-192x192.png',
-  '/icon-512x512.png',
-  '/manifest.json'
+  '/offline.html',
+  '/manifest.json',
+  '/icons/icon-192x192.png',
+  '/icons/icon-512x512.png',
+  // Core app routes
+  '/passenger-dashboard',
+  '/driver-dashboard',
+  '/auth',
+  '/ride-request',
+  '/scholar-rides',
+  '/subscription-packages',
+  // Critical API endpoints for offline fallback
+  '/api/auth/me',
+  '/api/payment/methods'
 ];
 
-// Install event
-self.addEventListener('install', (event) => {
+// Install event - cache resources
+self.addEventListener('install', event => {
+  console.log('[SW] Installing service worker...');
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(urlsToCache))
-      .then(() => self.skipWaiting())
+      .then(cache => {
+        console.log('[SW] Caching app shell');
+        return cache.addAll(urlsToCache);
+      })
+      .then(() => {
+        console.log('[SW] Service worker installed successfully');
+        self.skipWaiting();
+      })
   );
 });
 
-// Activate event
-self.addEventListener('activate', (event) => {
+// Activate event - clean up old caches
+self.addEventListener('activate', event => {
+  console.log('[SW] Activating service worker...');
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
+    caches.keys().then(cacheNames => {
       return Promise.all(
-        cacheNames.map((cacheName) => {
+        cacheNames.map(cacheName => {
           if (cacheName !== CACHE_NAME) {
+            console.log('[SW] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
-    }).then(() => self.clients.claim())
-  );
-});
-
-// Fetch event
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request)
-      .then((response) => {
-        if (response) {
-          return response;
-        }
-        return fetch(event.request);
-      }
-    )
-  );
-});
-
-// Push event
-self.addEventListener('push', (event) => {
-  if (!event.data) return;
-
-  const data = event.data.json();
-  
-  const options = {
-    body: data.body,
-    icon: data.icon || '/icon-192x192.png',
-    badge: '/icon-96x96.png',
-    tag: data.tag,
-    data: data.data,
-    actions: data.actions || [],
-    requireInteraction: true,
-    vibrate: [200, 100, 200],
-    sound: '/notification-sound.mp3'
-  };
-
-  event.waitUntil(
-    self.registration.showNotification(data.title, options)
-  );
-});
-
-// Notification click event
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-
-  const action = event.action;
-  const data = event.notification.data;
-
-  let url = '/';
-  
-  // Handle different notification actions
-  switch (action) {
-    case 'view':
-      url = data.type === 'ride_request' ? '/ride-requests' : '/active-ride';
-      break;
-    case 'accept':
-      // Handle ride acceptance
-      url = '/ride-requests';
-      break;
-    case 'decline':
-      // Handle ride decline
-      url = '/driver-dashboard';
-      break;
-    case 'call':
-      // Handle calling driver
-      if (data.driverPhone) {
-        url = `tel:${data.driverPhone}`;
-      }
-      break;
-    case 'rate':
-      url = '/rate-trip';
-      break;
-    case 'receipt':
-      url = '/ride-history';
-      break;
-    default:
-      // Default click behavior
-      switch (data?.type) {
-        case 'driver_found':
-        case 'driver_arrived':
-        case 'trip_started':
-          url = '/active-ride';
-          break;
-        case 'trip_completed':
-          url = '/ride-history';
-          break;
-        case 'ride_request':
-          url = '/ride-requests';
-          break;
-        case 'payment_received':
-          url = '/driver-earnings';
-          break;
-        default:
-          url = '/';
-      }
-  }
-
-  event.waitUntil(
-    clients.matchAll({ type: 'window' }).then((clientList) => {
-      // Check if app is already open
-      for (const client of clientList) {
-        if (client.url.includes(url) && 'focus' in client) {
-          return client.focus();
-        }
-      }
-      
-      // Open new window/tab
-      if (clients.openWindow) {
-        return clients.openWindow(url);
-      }
+    }).then(() => {
+      console.log('[SW] Service worker activated');
+      self.clients.claim();
     })
   );
 });
 
-// Background sync for offline actions
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'ride-status-sync') {
-    event.waitUntil(syncRideStatus());
+// Fetch event - serve cached content when offline
+self.addEventListener('fetch', event => {
+  // Skip cross-origin requests
+  if (!event.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
+  // Handle navigation requests
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .catch(() => {
+          return caches.open(CACHE_NAME)
+            .then(cache => cache.match(OFFLINE_URL));
+        })
+    );
+    return;
+  }
+
+  // Handle other requests with cache-first strategy
+  event.respondWith(
+    caches.match(event.request)
+      .then(response => {
+        // Return cached version or fetch from network
+        return response || fetch(event.request)
+          .then(response => {
+            // Don't cache non-successful responses
+            if (!response || response.status !== 200 || response.type !== 'basic') {
+              return response;
+            }
+
+            // Clone the response
+            const responseToCache = response.clone();
+
+            // Cache the fetched response
+            caches.open(CACHE_NAME)
+              .then(cache => {
+                cache.put(event.request, responseToCache);
+              });
+
+            return response;
+          })
+          .catch(() => {
+            // If both cache and network fail, show offline page for navigation requests
+            if (event.request.destination === 'document') {
+              return caches.match(OFFLINE_URL);
+            }
+          });
+      })
+  );
+});
+
+// Background sync for ride requests when back online
+self.addEventListener('sync', event => {
+  console.log('[SW] Background sync triggered:', event.tag);
+  
+  if (event.tag === 'background-ride-sync') {
+    event.waitUntil(
+      syncRideRequests()
+    );
   }
 });
 
-async function syncRideStatus() {
+// Push notification handling
+self.addEventListener('push', event => {
+  console.log('[SW] Push notification received');
+  
+  const options = {
+    body: event.data ? event.data.text() : 'New ride notification',
+    icon: '/icons/icon-192x192.png',
+    badge: '/icons/badge-72x72.png',
+    vibrate: [100, 50, 100],
+    data: {
+      dateOfArrival: Date.now(),
+      primaryKey: 1
+    },
+    actions: [
+      {
+        action: 'explore',
+        title: 'View Details',
+        icon: '/icons/action-view.png'
+      },
+      {
+        action: 'close',
+        title: 'Close',
+        icon: '/icons/action-close.png'
+      }
+    ]
+  };
+
+  event.waitUntil(
+    self.registration.showNotification('AfriRide', options)
+  );
+});
+
+// Notification click handling
+self.addEventListener('notificationclick', event => {
+  console.log('[SW] Notification clicked:', event.action);
+  
+  event.notification.close();
+
+  if (event.action === 'explore') {
+    // Open the app to the appropriate page
+    event.waitUntil(
+      clients.openWindow('/passenger-dashboard')
+    );
+  } else if (event.action === 'close') {
+    // Just close the notification
+    console.log('[SW] Notification dismissed');
+  } else {
+    // Default action - open the app
+    event.waitUntil(
+      clients.openWindow('/')
+    );
+  }
+});
+
+// Helper function to sync ride requests when back online
+async function syncRideRequests() {
   try {
-    // Sync pending ride status updates when back online
-    const pendingUpdates = await getStoredRideUpdates();
+    // Get any pending ride requests from IndexedDB
+    const pendingRequests = await getPendingRideRequests();
     
-    for (const update of pendingUpdates) {
-      await fetch('/api/rides/' + update.rideId, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(update.data)
-      });
+    for (const request of pendingRequests) {
+      try {
+        const response = await fetch('/api/rides/request', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(request.data)
+        });
+        
+        if (response.ok) {
+          // Remove from pending requests
+          await removePendingRideRequest(request.id);
+          console.log('[SW] Synced ride request:', request.id);
+        }
+      } catch (error) {
+        console.error('[SW] Failed to sync ride request:', error);
+      }
     }
-    
-    // Clear stored updates after successful sync
-    await clearStoredRideUpdates();
   } catch (error) {
-    console.error('Background sync failed:', error);
+    console.error('[SW] Background sync failed:', error);
   }
 }
 
-async function getStoredRideUpdates() {
-  // Implementation would depend on IndexedDB or other storage
+// IndexedDB helpers for offline storage
+async function getPendingRideRequests() {
+  // Simplified implementation - in real app, use IndexedDB
   return [];
 }
 
-async function clearStoredRideUpdates() {
-  // Clear stored updates
+async function removePendingRideRequest(id) {
+  // Simplified implementation - in real app, remove from IndexedDB
+  console.log('[SW] Would remove pending request:', id);
 }
+
+// Error handling
+self.addEventListener('error', event => {
+  console.error('[SW] Service worker error:', event.error);
+});
+
+self.addEventListener('unhandledrejection', event => {
+  console.error('[SW] Unhandled promise rejection:', event.reason);
+});
+
+console.log('[SW] Service worker script loaded');

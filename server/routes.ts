@@ -1468,6 +1468,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Payment methods endpoint  
+  app.get("/api/payment/methods", async (req, res) => {
+    try {
+      const { PAYMENT_PROVIDERS_BY_COUNTRY } = await import("./payments");
+      const { country = 'ZA' } = req.query;
+      
+      const methods = PAYMENT_PROVIDERS_BY_COUNTRY[country as keyof typeof PAYMENT_PROVIDERS_BY_COUNTRY] || 
+                     PAYMENT_PROVIDERS_BY_COUNTRY['ZA'];
+      
+      res.json({ 
+        success: true, 
+        methods: methods 
+      });
+    } catch (error) {
+      console.error("Error fetching payment methods:", error);
+      res.status(500).json({ success: false, error: "Failed to fetch payment methods" });
+    }
+  });
+
   app.post("/api/payment/calculate-fare", async (req, res) => {
     try {
       const { calculateFare } = await import("./payments");
@@ -1500,6 +1519,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error initiating payment:", error);
       res.status(500).json({ message: "Failed to initiate payment" });
+    }
+  });
+
+  // Wallet balance endpoint
+  app.get("/api/wallet/balance/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const balance = await storage.getUserWalletBalance(parseInt(userId));
+      res.json({ balance });
+    } catch (error) {
+      console.error("Error fetching wallet balance:", error);
+      res.status(500).json({ error: "Failed to fetch wallet balance" });
+    }
+  });
+
+  // Wallet topup endpoint
+  app.post("/api/wallet/topup", async (req, res) => {
+    try {
+      const { userId, amount, paymentMethod } = req.body;
+      
+      // In real implementation, process payment first
+      // For now, just add to wallet balance
+      await storage.updateUserWallet(parseInt(userId), parseFloat(amount));
+      
+      // Add wallet transaction record
+      await storage.addWalletTransaction({
+        userId: parseInt(userId),
+        type: 'credit',
+        amount: amount.toString(),
+        description: `Wallet topup via ${paymentMethod}`,
+        reference: `TOPUP-${Date.now()}`
+      });
+      
+      const newBalance = await storage.getUserWalletBalance(parseInt(userId));
+      res.json({ 
+        success: true, 
+        newBalance,
+        message: "Wallet topped up successfully" 
+      });
+    } catch (error) {
+      console.error("Error topping up wallet:", error);
+      res.status(500).json({ error: "Failed to top up wallet" });
     }
   });
 

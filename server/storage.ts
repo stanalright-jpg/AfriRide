@@ -138,6 +138,11 @@ export interface IStorage {
   createUserSubscription(subscription: any): Promise<any>;
   getUserSubscriptions(userId: number): Promise<any[]>;
   getActiveUserSubscriptions(userId: number): Promise<any[]>;
+  
+  // Wallet operations
+  getUserWalletBalance(userId: number): Promise<number>;
+  updateUserWallet(userId: number, amount: number): Promise<void>;
+  getUserById(userId: number): Promise<User | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -1864,6 +1869,23 @@ export class MemStorage implements IStorage {
   async getActiveUserSubscriptions(userId: number): Promise<any[]> {
     // Mock implementation - return empty array for now
     return [];
+  }
+
+  async getUserWalletBalance(userId: number): Promise<number> {
+    const user = this.users.get(userId);
+    return user?.walletBalance || 0;
+  }
+
+  async updateUserWallet(userId: number, amount: number): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      user.walletBalance = (user.walletBalance || 0) + amount;
+      this.users.set(userId, user);
+    }
+  }
+
+  async getUserById(userId: number): Promise<User | undefined> {
+    return this.users.get(userId);
   }
 }
 
