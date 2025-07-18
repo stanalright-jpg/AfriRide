@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import { LanguageProvider } from "@/contexts/language-context";
+import { BottomNavigation } from "@/components/bottom-navigation";
 import Welcome from "@/pages/welcome";
 import Auth from "@/pages/auth";
 import QuickLogin from "@/components/quick-login";
@@ -21,6 +22,10 @@ import { LiveChat } from "./pages/live-chat";
 import PaymentSelection from "./pages/payment-selection";
 import RideHistory from "./pages/ride-history";
 import Profile from "./pages/profile";
+import ServiceSelection from "./pages/service-selection";
+import FoodDelivery from "./pages/food-delivery";
+import ParcelDelivery from "./pages/parcel-delivery";
+import LargeDelivery from "./pages/large-delivery";
 
 function Router() {
   return (
@@ -32,7 +37,11 @@ function Router() {
       <Route path="/driver-earnings" component={DriverEarnings} />
       <Route path="/passenger" component={PassengerDashboard} />
       <Route path="/driver" component={DriverDashboard} />
+      <Route path="/service-selection" component={ServiceSelection} />
       <Route path="/ride-request" component={RideRequest} />
+      <Route path="/food-delivery" component={FoodDelivery} />
+      <Route path="/parcel-delivery" component={ParcelDelivery} />
+      <Route path="/large-delivery" component={LargeDelivery} />
       <Route path="/active-ride" component={ActiveRide} />
       <Route path="/superadmin" component={SuperAdminDashboard} />
       <Route path="/driver-training" component={DriverTraining} />
@@ -53,6 +62,7 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <Router />
+            <BottomNavigation />
           </TooltipProvider>
         </AuthProvider>
       </LanguageProvider>
