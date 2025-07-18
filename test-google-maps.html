@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Google Maps API Test</title>
+    <script>
+        function initMap() {
+            const map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 13,
+                center: { lat: -25.7461, lng: 28.1881 }, // Pretoria
+            });
+            
+            new google.maps.Marker({
+                position: { lat: -25.7461, lng: 28.1881 },
+                map: map,
+                title: "Pretoria Test Location"
+            });
+            
+            console.log("Google Maps loaded successfully!");
+        }
+        
+        function handleError() {
+            console.error("Google Maps failed to load");
+            document.getElementById("status").innerHTML = "❌ Google Maps API Error - Check console for details";
+        }
+    </script>
+</head>
+<body>
+    <h1>Google Maps API Test</h1>
+    <div id="status">⏳ Loading Google Maps...</div>
+    <div id="map" style="height: 400px; width: 100%; margin: 20px 0;"></div>
+    
+    <script async defer 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvlPwDrCij7DI0N6tV-SncSZL8GyZKBNw&callback=initMap&libraries=places"
+        onerror="handleError()">
+    </script>
+    
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (typeof google !== 'undefined' && google.maps) {
+                    document.getElementById("status").innerHTML = "✅ Google Maps API loaded successfully";
+                } else {
+                    document.getElementById("status").innerHTML = "❌ Google Maps API failed to load";
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
