@@ -1,8 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema } from "@shared/schema";
+import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertDriverTrainingProgressSchema } from "@shared/schema";
 import { sendEmail, emailTemplates } from "./email";
+import { mpesaService } from "./mpesa";
+import { notificationService } from "./notifications";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -43,7 +45,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           vehicleColor: req.body.vehicleColor || "",
           licenseNumber: req.body.licenseNumber || "",
         });
-        await storage.createDriver(driverData);
+        const driver = await storage.createDriver(driverData);
+        
+        // Initialize verification workflow for new drivers
+        await storage.initializeVerificationWorkflow(driver.id);
       }
       
       res.json({ user: { ...user, password: undefined } });
@@ -966,6 +971,348 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       console.error("Error suspending user:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Training routes
+  app.get("/api/training/modules", async (req, res) => {
+    try {
+      const modules = await storage.getTrainingModules();
+      res.json(modules);
+    } catch (error) {
+      console.error("Error fetching training modules:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/training/progress/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const progress = await storage.getDriverTrainingProgress(driverId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching training progress:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/training/start", async (req, res) => {
+    try {
+      const { driverId, moduleId } = req.body;
+      
+      const progressData = insertDriverTrainingProgressSchema.parse({
+        driverId: parseInt(driverId),
+        moduleId: parseInt(moduleId),
+        status: "in_progress",
+        videoWatched: false,
+        quizScore: null,
+        quizAttempts: 0
+      });
+
+      const progress = await storage.createDriverTrainingProgress(progressData);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error starting training:", error);
+      res.status(500).json({ error: "Failed to start training" });
+    }
+  });
+
+  app.post("/api/training/complete", async (req, res) => {
+    try {
+      const { progressId, quizScore, videoWatched } = req.body;
+      
+      const updates = {
+        status: quizScore >= 80 ? "completed" : "failed",
+        quizScore: parseInt(quizScore),
+        videoWatched: Boolean(videoWatched),
+        quizAttempts: 1
+      };
+
+      const progress = await storage.updateDriverTrainingProgress(parseInt(progressId), updates);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error completing training:", error);
+      res.status(500).json({ error: "Failed to complete training" });
+    }
+  });
+
+  // M-Pesa payment routes
+  app.post("/api/mpesa/initiate", async (req, res) => {
+    try {
+      const { phoneNumber, amount, rideId, userId } = req.body;
+      
+      const result = await mpesaService.initiateSTKPush(
+        phoneNumber,
+        parseFloat(amount),
+        rideId ? parseInt(rideId) : undefined,
+        parseInt(userId)
+      );
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error initiating M-Pesa payment:", error);
+      res.status(500).json({ error: "Failed to initiate payment" });
+    }
+  });
+
+  app.post("/api/mpesa/callback", async (req, res) => {
+    try {
+      await mpesaService.handleCallback(req.body);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error handling M-Pesa callback:", error);
+      res.status(500).json({ error: "Callback processing failed" });
+    }
+  });
+
+  // Push notification routes
+  app.post("/api/notifications/register-token", async (req, res) => {
+    try {
+      const { userId, token, platform } = req.body;
+      
+      await notificationService.registerPushToken(
+        parseInt(userId),
+        token,
+        platform
+      );
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error registering push token:", error);
+      res.status(500).json({ error: "Failed to register token" });
+    }
+  });
+
+  // Chat routes
+  app.post("/api/chat/session", async (req, res) => {
+    try {
+      const { userId, category, priority } = req.body;
+      
+      const sessionData = insertChatSessionSchema.parse({
+        userId: parseInt(userId),
+        adminId: null,
+        status: "open",
+        priority: priority || "normal",
+        category: category || "general"
+      });
+
+      const session = await storage.createChatSession(sessionData);
+      res.json(session);
+    } catch (error) {
+      console.error("Error creating chat session:", error);
+      res.status(500).json({ error: "Failed to create chat session" });
+    }
+  });
+
+  app.post("/api/chat/message", async (req, res) => {
+    try {
+      const { sessionId, senderId, message, messageType, isBot } = req.body;
+      
+      const messageData = insertChatMessageSchema.parse({
+        sessionId: parseInt(sessionId),
+        senderId: parseInt(senderId),
+        message,
+        messageType: messageType || "text",
+        isBot: Boolean(isBot)
+      });
+
+      const chatMessage = await storage.createChatMessage(messageData);
+      
+      // Auto-respond for demo purposes
+      if (!isBot) {
+        setTimeout(async () => {
+          await storage.createChatMessage({
+            sessionId: parseInt(sessionId),
+            senderId: 1, // Admin user
+            message: "Thank you for contacting AfriRide support. An agent will be with you shortly.",
+            messageType: "text",
+            isBot: true
+          });
+        }, 1000);
+      }
+      
+      res.json(chatMessage);
+    } catch (error) {
+      console.error("Error sending chat message:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  app.get("/api/chat/messages/:sessionId", async (req, res) => {
+    try {
+      const sessionId = parseInt(req.params.sessionId);
+      const messages = await storage.getChatMessages(sessionId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching chat messages:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Driver Verification Routes
+  app.get("/api/driver/verification/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const verificationData = await storage.getDriverVerificationProgress(driverId);
+      
+      if (!verificationData) {
+        return res.status(404).json({ message: "Driver not found" });
+      }
+      
+      res.json(verificationData);
+    } catch (error) {
+      console.error("Error fetching verification data:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/driver/documents/upload", async (req, res) => {
+    try {
+      const { driverId, documentType, documentUrl, documentNumber, expiryDate } = req.body;
+      
+      const documentData = insertDriverDocumentSchema.parse({
+        driverId: parseInt(driverId),
+        documentType,
+        documentUrl,
+        documentNumber,
+        expiryDate: expiryDate ? new Date(expiryDate) : undefined,
+      });
+
+      const document = await storage.createDriverDocument(documentData);
+      res.json(document);
+    } catch (error) {
+      console.error("Error uploading document:", error);
+      res.status(500).json({ error: "Failed to upload document" });
+    }
+  });
+
+  app.get("/api/driver/documents/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const documents = await storage.getDriverDocuments(driverId);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.put("/api/driver/documents/:documentId", async (req, res) => {
+    try {
+      const documentId = parseInt(req.params.documentId);
+      const updates = req.body;
+      
+      const document = await storage.updateDriverDocument(documentId, updates);
+      if (!document) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+      
+      res.json(document);
+    } catch (error) {
+      console.error("Error updating document:", error);
+      res.status(500).json({ error: "Failed to update document" });
+    }
+  });
+
+  app.post("/api/driver/background-check", async (req, res) => {
+    try {
+      const { driverId, checkType, provider } = req.body;
+      
+      // Create background check request
+      const backgroundCheck = await storage.createBackgroundCheckResult({
+        driverId: parseInt(driverId),
+        checkType,
+        provider: provider || 'internal',
+        status: 'pending',
+      });
+
+      // In a real implementation, this would integrate with external services
+      // For demo, we'll simulate different results based on checkType
+      setTimeout(async () => {
+        let result = 'clear';
+        let score = 95;
+        let details: any = {};
+
+        if (checkType === 'criminal') {
+          details = {
+            criminalRecord: false,
+            convictions: [],
+            warrants: false,
+            checkedDatabases: ['SAPS', 'DCS', 'SANCTION']
+          };
+        } else if (checkType === 'driving_record') {
+          details = {
+            licenseValid: true,
+            violations: [],
+            suspensions: false,
+            points: 0,
+            yearsLicensed: 5
+          };
+        } else if (checkType === 'identity') {
+          details = {
+            identityVerified: true,
+            documentAuthentic: true,
+            addressVerified: true,
+            phoneVerified: true
+          };
+        }
+
+        await storage.updateBackgroundCheckResult(backgroundCheck.id, {
+          status: 'completed',
+          result,
+          score,
+          details: JSON.stringify(details),
+          completedAt: new Date(),
+        });
+      }, 2000); // Simulate 2-second processing time
+
+      res.json(backgroundCheck);
+    } catch (error) {
+      console.error("Error initiating background check:", error);
+      res.status(500).json({ error: "Failed to initiate background check" });
+    }
+  });
+
+  app.get("/api/driver/background-checks/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const backgroundChecks = await storage.getBackgroundCheckResults(driverId);
+      res.json(backgroundChecks);
+    } catch (error) {
+      console.error("Error fetching background checks:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/driver/verification/initialize", async (req, res) => {
+    try {
+      const { driverId } = req.body;
+      await storage.initializeDriverVerificationWorkflow(parseInt(driverId));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error initializing verification:", error);
+      res.status(500).json({ error: "Failed to initialize verification workflow" });
+    }
+  });
+
+  app.put("/api/driver/verification/status", async (req, res) => {
+    try {
+      const { driverId, status, notes } = req.body;
+      await storage.updateDriverVerificationStatus(parseInt(driverId), status, notes);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating verification status:", error);
+      res.status(500).json({ error: "Failed to update verification status" });
+    }
+  });
+
+  app.get("/api/admin/pending-verifications", async (req, res) => {
+    try {
+      const pendingDrivers = await storage.getPendingDriverVerifications();
+      res.json(pendingDrivers);
+    } catch (error) {
+      console.error("Error fetching pending verifications:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

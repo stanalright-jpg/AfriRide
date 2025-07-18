@@ -219,6 +219,26 @@ export default function DriverDashboard() {
 
       {/* Quick Actions */}
       <div className="px-6 py-4 pb-24">
+        <div className="grid grid-cols-2 gap-4 mb-4">
+          <Button 
+            onClick={() => setLocation('/driver-training')} 
+            className="bg-blue-500 text-white p-4 rounded-xl text-center shadow-lg hover:bg-blue-600 transition-colors h-auto"
+          >
+            <div>
+              <UserIcon className="w-8 h-8 mx-auto mb-2" />
+              <span className="text-sm font-medium">Training</span>
+            </div>
+          </Button>
+          <Button 
+            onClick={() => setLocation('/live-chat')} 
+            className="bg-green-500 text-white p-4 rounded-xl text-center shadow-lg hover:bg-green-600 transition-colors h-auto"
+          >
+            <div>
+              <Settings className="w-8 h-8 mx-auto mb-2" />
+              <span className="text-sm font-medium">Support</span>
+            </div>
+          </Button>
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <Button className="bg-orange-500 text-white p-4 rounded-xl text-center shadow-lg hover:bg-orange-600 transition-colors h-auto">
             <div>

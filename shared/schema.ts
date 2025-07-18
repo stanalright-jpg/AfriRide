@@ -27,6 +27,61 @@ export const drivers = pgTable("drivers", {
   currentLocation: jsonb("current_location"), // {lat: number, lng: number}
   totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0.00"),
   totalTrips: integer("total_trips").default(0),
+  // Verification fields
+  verificationStatus: text("verification_status").default("pending"), // pending, in_review, approved, rejected, suspended
+  verificationSubmittedAt: timestamp("verification_submitted_at"),
+  verificationCompletedAt: timestamp("verification_completed_at"),
+  verificationNotes: text("verification_notes"),
+  backgroundCheckStatus: text("background_check_status").default("pending"), // pending, clear, flagged, failed
+  backgroundCheckProvider: text("background_check_provider"),
+  backgroundCheckId: text("background_check_id"),
+  backgroundCheckCompletedAt: timestamp("background_check_completed_at"),
+  verificationScore: integer("verification_score").default(0), // 0-100 score
+  riskLevel: text("risk_level").default("unknown"), // low, medium, high, unknown
+});
+
+// Driver verification documents table
+export const driverDocuments = pgTable("driver_documents", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").references(() => drivers.id).notNull(),
+  documentType: text("document_type").notNull(), // id_document, drivers_license, vehicle_registration, etc.
+  documentUrl: text("document_url").notNull(),
+  documentNumber: text("document_number"),
+  expiryDate: timestamp("expiry_date"),
+  verificationStatus: text("verification_status").default("pending"), // pending, approved, rejected, expired
+  verificationNotes: text("verification_notes"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+  verifiedAt: timestamp("verified_at"),
+  verifiedBy: integer("verified_by").references(() => users.id),
+});
+
+// Driver verification steps table
+export const driverVerificationSteps = pgTable("driver_verification_steps", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").references(() => drivers.id).notNull(),
+  stepName: text("step_name").notNull(), // document_upload, identity_check, background_check, driving_record, vehicle_inspection
+  stepStatus: text("step_status").default("pending"), // pending, in_progress, completed, failed
+  stepOrder: integer("step_order").notNull(),
+  requirements: text("requirements").notNull(),
+  completedAt: timestamp("completed_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Background check results table
+export const backgroundCheckResults = pgTable("background_check_results", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").references(() => drivers.id).notNull(),
+  checkType: text("check_type").notNull(), // criminal, driving_record, identity, employment
+  provider: text("provider").notNull(), // internal, third_party_service
+  externalId: text("external_id"),
+  status: text("status").default("pending"), // pending, completed, failed, expired
+  result: text("result"), // clear, flagged, fail
+  score: integer("score"), // 0-100
+  details: jsonb("details"), // Detailed results from background check
+  requestedAt: timestamp("requested_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  expiresAt: timestamp("expires_at"),
 });
 
 export const rides = pgTable("rides", {
@@ -55,6 +110,8 @@ export const ratings = pgTable("ratings", {
   comment: text("comment"),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+// Remove duplicate - tables are already defined below
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -88,6 +145,8 @@ export const insertRatingSchema = createInsertSchema(ratings).omit({
   id: true,
   createdAt: true,
 });
+
+// Remove duplicate - schemas are already defined below
 
 // Monetization and rates tables
 export const appSettings = pgTable("app_settings", {
@@ -180,6 +239,12 @@ export type CommissionSettings = typeof commissionSettings.$inferSelect;
 export type InsertCommissionSettings = z.infer<typeof insertCommissionSettingsSchema>;
 export type PromotionCodes = typeof promotionCodes.$inferSelect;
 export type InsertPromotionCodes = z.infer<typeof insertPromotionCodesSchema>;
+export type DriverDocument = typeof driverDocuments.$inferSelect;
+export type InsertDriverDocument = z.infer<typeof insertDriverDocumentSchema>;
+export type BackgroundCheck = typeof backgroundChecks.$inferSelect;
+export type InsertBackgroundCheck = z.infer<typeof insertBackgroundCheckSchema>;
+export type VerificationStep = typeof verificationSteps.$inferSelect;
+export type InsertVerificationStep = z.infer<typeof insertVerificationStepSchema>;
 
 // Extended types for API responses
 export type UserWithDriver = User & {
@@ -189,6 +254,31 @@ export type UserWithDriver = User & {
 export type RideWithDetails = Ride & {
   passenger: User;
   driver?: User & { driver?: Driver };
+};
+
+export type DriverWithVerification = Driver & {
+  documents?: DriverDocument[];
+  backgroundChecks?: BackgroundCheck[];
+  verificationSteps?: VerificationStep[];
+};
+
+// Additional types for new features
+export type TrainingModule = typeof trainingModules.$inferSelect;
+export type InsertTrainingModule = z.infer<typeof insertTrainingModuleSchema>;
+export type DriverTrainingProgress = typeof driverTrainingProgress.$inferSelect;
+export type InsertDriverTrainingProgress = z.infer<typeof insertDriverTrainingProgressSchema>;
+export type MpesaTransaction = typeof mpesaTransactions.$inferSelect;
+export type InsertMpesaTransaction = z.infer<typeof insertMpesaTransactionSchema>;
+export type PushToken = typeof pushTokens.$inferSelect;
+export type InsertPushToken = z.infer<typeof insertPushTokenSchema>;
+export type ChatSession = typeof chatSessions.$inferSelect;
+export type InsertChatSession = z.infer<typeof insertChatSessionSchema>;
+export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+
+export type DriverWithTraining = Driver & {
+  trainingProgress?: DriverTrainingProgress[];
+  trainingModules?: TrainingModule[];
 };
 
 // Wallet transactions table
@@ -271,78 +361,139 @@ export const insertSosIncidentSchema = createInsertSchema(sosIncidents).omit({
   createdAt: true,
 });
 
-// Driver verification documents
-export const driverDocuments = pgTable("driver_documents", {
-  id: serial("id").primaryKey(),
-  driverId: integer("driver_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
-  documentType: text("document_type").notNull(), // 'national_id', 'drivers_license', 'pdp', 'police_clearance'
-  documentUrl: text("document_url").notNull(),
-  documentNumber: text("document_number"),
-  expiryDate: timestamp("expiry_date"),
-  verificationStatus: text("verification_status").notNull().default("pending"), // 'pending', 'approved', 'rejected'
-  rejectionReason: text("rejection_reason"),
-  uploadedAt: timestamp("uploaded_at").defaultNow(),
-  verifiedAt: timestamp("verified_at"),
-  verifiedBy: integer("verified_by"), // admin user id
-});
-
-// Vehicle verification documents  
-export const vehicleDocuments = pgTable("vehicle_documents", {
-  id: serial("id").primaryKey(),
-  vehicleId: integer("vehicle_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
-  documentType: text("document_type").notNull(), // 'registration', 'roadworthy', 'insurance'
-  documentUrl: text("document_url").notNull(),
-  documentNumber: text("document_number"),
-  expiryDate: timestamp("expiry_date"),
-  verificationStatus: text("verification_status").notNull().default("pending"),
-  rejectionReason: text("rejection_reason"),
-  uploadedAt: timestamp("uploaded_at").defaultNow(),
-  verifiedAt: timestamp("verified_at"),
-  verifiedBy: integer("verified_by"),
-});
-
-// Vehicle photos
-export const vehiclePhotos = pgTable("vehicle_photos", {
-  id: serial("id").primaryKey(),
-  vehicleId: integer("vehicle_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
-  photoType: text("photo_type").notNull(), // 'front', 'back', 'left_side', 'right_side', 'interior'
-  photoUrl: text("photo_url").notNull(),
-  verificationStatus: text("verification_status").notNull().default("pending"),
-  uploadedAt: timestamp("uploaded_at").defaultNow(),
-});
-
-// Background check results
-export const backgroundChecks = pgTable("background_checks", {
-  id: serial("id").primaryKey(),
-  driverId: integer("driver_id").notNull().references(() => drivers.id, { onDelete: "cascade" }),
-  checkType: text("check_type").notNull(), // 'criminal', 'traffic_violations', 'identity'
-  status: text("status").notNull().default("pending"), // 'pending', 'clear', 'flagged', 'failed'
-  providerId: text("provider_id"), // external service reference
-  results: text("results"), // JSON string of results
-  checkedAt: timestamp("checked_at").defaultNow(),
-  expiresAt: timestamp("expires_at"),
-});
-
+// Insert schemas for verification tables
 export const insertDriverDocumentSchema = createInsertSchema(driverDocuments).omit({
   id: true,
   uploadedAt: true,
   verifiedAt: true,
 });
 
-export const insertVehicleDocumentSchema = createInsertSchema(vehicleDocuments).omit({
+export const insertDriverVerificationStepSchema = createInsertSchema(driverVerificationSteps).omit({
   id: true,
-  uploadedAt: true,
-  verifiedAt: true,
+  createdAt: true,
 });
 
-export const insertVehiclePhotoSchema = createInsertSchema(vehiclePhotos).omit({
+export const insertBackgroundCheckResultSchema = createInsertSchema(backgroundCheckResults).omit({
   id: true,
-  uploadedAt: true,
+  requestedAt: true,
 });
 
-export const insertBackgroundCheckSchema = createInsertSchema(backgroundChecks).omit({
+// Export types for verification tables
+export type DriverDocument = typeof driverDocuments.$inferSelect;
+export type InsertDriverDocument = z.infer<typeof insertDriverDocumentSchema>;
+export type DriverVerificationStep = typeof driverVerificationSteps.$inferSelect;
+export type InsertDriverVerificationStep = z.infer<typeof insertDriverVerificationStepSchema>;
+export type BackgroundCheckResult = typeof backgroundCheckResults.$inferSelect;
+export type InsertBackgroundCheckResult = z.infer<typeof insertBackgroundCheckResultSchema>;
+
+// Driver training modules
+export const trainingModules = pgTable("training_modules", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  videoUrl: text("video_url"),
+  quizQuestions: text("quiz_questions"), // JSON array of questions
+  isRequired: boolean("is_required").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Driver training progress
+export const driverTrainingProgress = pgTable("driver_training_progress", {
+  id: serial("id").primaryKey(),
+  driverId: integer("driver_id").notNull().references(() => drivers.id),
+  moduleId: integer("module_id").notNull().references(() => trainingModules.id),
+  status: text("status").default("not_started"), // not_started, in_progress, completed, failed
+  videoWatched: boolean("video_watched").default(false),
+  quizScore: integer("quiz_score"),
+  quizAttempts: integer("quiz_attempts").default(0),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// M-Pesa transactions
+export const mpesaTransactions = pgTable("mpesa_transactions", {
+  id: serial("id").primaryKey(),
+  rideId: integer("ride_id").references(() => rides.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  merchantRequestId: text("merchant_request_id"),
+  checkoutRequestId: text("checkout_request_id"),
+  phoneNumber: text("phone_number").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").default("pending"), // pending, success, failed, cancelled
+  mpesaReceiptNumber: text("mpesa_receipt_number"),
+  transactionDate: timestamp("transaction_date"),
+  errorCode: text("error_code"),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Push notification tokens
+export const pushTokens = pgTable("push_tokens", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  token: text("token").notNull(),
+  platform: text("platform").notNull(), // ios, android, web
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Live chat sessions
+export const chatSessions = pgTable("chat_sessions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  adminId: integer("admin_id").references(() => users.id),
+  status: text("status").default("open"), // open, closed, transferred
+  priority: text("priority").default("normal"), // low, normal, high, urgent
+  category: text("category"), // technical, payment, ride_issue, other
+  createdAt: timestamp("created_at").defaultNow(),
+  closedAt: timestamp("closed_at"),
+});
+
+// Chat messages
+export const chatMessages = pgTable("chat_messages", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull().references(() => chatSessions.id),
+  senderId: integer("sender_id").notNull().references(() => users.id),
+  message: text("message").notNull(),
+  messageType: text("message_type").default("text"), // text, image, file, system
+  isBot: boolean("is_bot").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertTrainingModuleSchema = createInsertSchema(trainingModules).omit({
   id: true,
-  checkedAt: true,
+  createdAt: true,
+});
+
+export const insertDriverTrainingProgressSchema = createInsertSchema(driverTrainingProgress).omit({
+  id: true,
+  createdAt: true,
+  completedAt: true,
+});
+
+export const insertMpesaTransactionSchema = createInsertSchema(mpesaTransactions).omit({
+  id: true,
+  createdAt: true,
+  transactionDate: true,
+});
+
+export const insertPushTokenSchema = createInsertSchema(pushTokens).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({
+  id: true,
+  createdAt: true,
+  closedAt: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Verification types

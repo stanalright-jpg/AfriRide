@@ -16,6 +16,8 @@ import RideRequest from "@/pages/ride-request";
 import ActiveRide from "@/pages/active-ride";
 import NotFound from "@/pages/not-found";
 import SuperAdminDashboard from "./pages/superadmin-dashboard";
+import { DriverTraining } from "./pages/driver-training";
+import { LiveChat } from "./pages/live-chat";
 
 function Router() {
   return (
@@ -30,6 +32,8 @@ function Router() {
       <Route path="/ride-request" component={RideRequest} />
       <Route path="/active-ride" component={ActiveRide} />
       <Route path="/superadmin" component={SuperAdminDashboard} />
+      <Route path="/driver-training" component={DriverTraining} />
+      <Route path="/live-chat" component={LiveChat} />
       <Route component={NotFound} />
     </Switch>
   );

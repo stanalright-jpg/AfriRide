@@ -69,12 +69,13 @@ export default function PassengerDashboard() {
             </div>
           </Button>
           <Button 
+            onClick={() => setLocation("/live-chat")}
             variant="outline"
             className="bg-white text-orange-500 p-4 rounded-xl text-center shadow-lg border-2 border-orange-500 hover:bg-orange-50 transition-colors h-auto"
           >
             <div>
-              <Clock className="w-8 h-8 mx-auto mb-2" />
-              <p className="font-semibold">{t("schedule")}</p>
+              <Settings className="w-8 h-8 mx-auto mb-2" />
+              <p className="font-semibold">Support</p>
             </div>
           </Button>
         </div>

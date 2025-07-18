@@ -1,11 +1,17 @@
 import { 
   users, drivers, rides, ratings, walletTransactions, notifications, 
-  emergencyContacts, driverBadges, sosIncidents,
+  emergencyContacts, driverBadges, sosIncidents, driverDocuments, driverVerificationSteps, backgroundCheckResults,
+  trainingModules, driverTrainingProgress, mpesaTransactions, pushTokens, chatSessions, chatMessages,
   type User, type InsertUser, type Driver, type InsertDriver, type Ride, type InsertRide, 
   type Rating, type InsertRating, type UserWithDriver, type RideWithDetails,
   type WalletTransaction, type InsertWalletTransaction, type Notification, type InsertNotification,
   type EmergencyContact, type InsertEmergencyContact, type DriverBadge, type InsertDriverBadge,
-  type SosIncident, type InsertSosIncident
+  type SosIncident, type InsertSosIncident, type DriverDocument, type InsertDriverDocument,
+  type DriverVerificationStep, type InsertDriverVerificationStep, type BackgroundCheckResult, type InsertBackgroundCheckResult,
+  type TrainingModule, type InsertTrainingModule,
+  type DriverTrainingProgress, type InsertDriverTrainingProgress, type MpesaTransaction, type InsertMpesaTransaction,
+  type PushToken, type InsertPushToken, type ChatSession, type InsertChatSession,
+  type ChatMessage, type InsertChatMessage, type DriverWithTraining
 } from "@shared/schema";
 
 export interface IStorage {
@@ -55,6 +61,68 @@ export interface IStorage {
   createDriverBadge(badge: InsertDriverBadge): Promise<DriverBadge>;
   getDriverBadges(driverId: number): Promise<DriverBadge[]>;
   checkAndAwardBadges(driverId: number): Promise<void>;
+  
+  // Driver verification operations
+  createDriverDocument(document: InsertDriverDocument): Promise<DriverDocument>;
+  getDriverDocuments(driverId: number): Promise<DriverDocument[]>;
+  updateDriverDocument(id: number, updates: Partial<DriverDocument>): Promise<DriverDocument | undefined>;
+  deleteDriverDocument(id: number): Promise<void>;
+  
+  // Background check operations
+  createBackgroundCheckResult(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult>;
+  getBackgroundCheckResults(driverId: number): Promise<BackgroundCheckResult[]>;
+  updateBackgroundCheckResult(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined>;
+  
+  // Verification workflow operations
+  createDriverVerificationStep(step: InsertDriverVerificationStep): Promise<DriverVerificationStep>;
+  getDriverVerificationSteps(driverId: number): Promise<DriverVerificationStep[]>;
+  updateDriverVerificationStep(id: number, updates: Partial<DriverVerificationStep>): Promise<DriverVerificationStep | undefined>;
+  initializeDriverVerificationWorkflow(driverId: number): Promise<void>;
+  
+  // Driver verification status
+  updateDriverVerificationStatus(driverId: number, status: string, notes?: string): Promise<void>;
+  getDriverVerificationProgress(driverId: number): Promise<{
+    driver: Driver;
+    documents: DriverDocument[];
+    verificationSteps: DriverVerificationStep[];
+    backgroundChecks: BackgroundCheckResult[];
+  } | undefined>;
+  getPendingDriverVerifications(): Promise<Driver[]>;
+  
+  // Training module operations
+  createTrainingModule(module: InsertTrainingModule): Promise<TrainingModule>;
+  getTrainingModules(): Promise<TrainingModule[]>;
+  updateTrainingModule(id: number, updates: Partial<TrainingModule>): Promise<TrainingModule | undefined>;
+  
+  // Driver training progress operations
+  createDriverTrainingProgress(progress: InsertDriverTrainingProgress): Promise<DriverTrainingProgress>;
+  getDriverTrainingProgress(driverId: number): Promise<DriverTrainingProgress[]>;
+  updateDriverTrainingProgress(id: number, updates: Partial<DriverTrainingProgress>): Promise<DriverTrainingProgress | undefined>;
+  getDriverWithTraining(driverId: number): Promise<DriverWithTraining | undefined>;
+  checkDriverTrainingCompletion(driverId: number): Promise<boolean>;
+  
+  // M-Pesa transaction operations
+  createMpesaTransaction(transaction: InsertMpesaTransaction): Promise<MpesaTransaction>;
+  getMpesaTransactionByCheckoutId(checkoutRequestId: string): Promise<MpesaTransaction | undefined>;
+  updateMpesaTransaction(checkoutRequestId: string, updates: Partial<MpesaTransaction>): Promise<void>;
+  getMpesaTransactions(userId: number): Promise<MpesaTransaction[]>;
+  
+  // Push notification operations
+  createPushToken(token: InsertPushToken): Promise<PushToken>;
+  getActivePushTokens(userId: number): Promise<PushToken[]>;
+  deactivatePushTokens(userId: number, platform: string): Promise<void>;
+  deactivatePushToken(tokenId: number): Promise<void>;
+  
+  // Chat operations
+  createChatSession(session: InsertChatSession): Promise<ChatSession>;
+  getChatSessions(userId: number): Promise<ChatSession[]>;
+  updateChatSession(id: number, updates: Partial<ChatSession>): Promise<ChatSession | undefined>;
+  createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
+  getChatMessages(sessionId: number): Promise<ChatMessage[]>;
+  
+  // Driver rating penalty system
+  checkDriverRatingPenalty(driverId: number): Promise<boolean>;
+  suspendDriverForLowRating(driverId: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -67,6 +135,15 @@ export class MemStorage implements IStorage {
   private emergencyContacts: Map<number, EmergencyContact>;
   private driverBadges: Map<number, DriverBadge>;
   private sosIncidents: Map<number, SosIncident>;
+  private driverDocuments: Map<number, DriverDocument>;
+  private backgroundChecks: Map<number, BackgroundCheck>;
+  private verificationSteps: Map<number, VerificationStep>;
+  private trainingModules: Map<number, TrainingModule>;
+  private driverTrainingProgress: Map<number, DriverTrainingProgress>;
+  private mpesaTransactions: Map<number, MpesaTransaction>;
+  private pushTokens: Map<number, PushToken>;
+  private chatSessions: Map<number, ChatSession>;
+  private chatMessages: Map<number, ChatMessage>;
   private currentUserId: number;
   private currentDriverId: number;
   private currentRideId: number;
@@ -76,6 +153,15 @@ export class MemStorage implements IStorage {
   private currentContactId: number;
   private currentBadgeId: number;
   private currentSOSId: number;
+  private currentDocumentId: number;
+  private currentBackgroundCheckId: number;
+  private currentVerificationStepId: number;
+  private currentTrainingModuleId: number;
+  private currentTrainingProgressId: number;
+  private currentMpesaTransactionId: number;
+  private currentPushTokenId: number;
+  private currentChatSessionId: number;
+  private currentChatMessageId: number;
 
   constructor() {
     this.users = new Map();
@@ -87,6 +173,15 @@ export class MemStorage implements IStorage {
     this.emergencyContacts = new Map();
     this.driverBadges = new Map();
     this.sosIncidents = new Map();
+    this.driverDocuments = new Map();
+    this.driverVerificationSteps = new Map();
+    this.backgroundCheckResults = new Map();
+    this.trainingModules = new Map();
+    this.driverTrainingProgress = new Map();
+    this.mpesaTransactions = new Map();
+    this.pushTokens = new Map();
+    this.chatSessions = new Map();
+    this.chatMessages = new Map();
     this.currentUserId = 1;
     this.currentDriverId = 1;
     this.currentRideId = 1;
@@ -96,9 +191,19 @@ export class MemStorage implements IStorage {
     this.currentContactId = 1;
     this.currentBadgeId = 1;
     this.currentSOSId = 1;
+    this.currentDocumentId = 1;
+    this.currentBackgroundCheckId = 1;
+    this.currentVerificationStepId = 1;
+    this.currentTrainingModuleId = 1;
+    this.currentTrainingProgressId = 1;
+    this.currentMpesaTransactionId = 1;
+    this.currentPushTokenId = 1;
+    this.currentChatSessionId = 1;
+    this.currentChatMessageId = 1;
     
     // Seed initial data
     this.seedData();
+    this.seedTrainingModules();
   }
 
   private seedData() {
@@ -803,6 +908,679 @@ export class MemStorage implements IStorage {
     settings.forEach(setting => {
       this.appSettings.set(setting.id, setting);
     });
+  }
+
+  // Driver verification operations
+  async createDriverDocument(document: InsertDriverDocument): Promise<DriverDocument> {
+    const id = this.currentDocumentId++;
+    const newDocument: DriverDocument = {
+      id,
+      ...document,
+      uploadedAt: new Date(),
+      verificationStatus: "pending",
+      verifiedAt: null,
+      verifiedBy: null,
+      verificationNotes: null,
+    };
+    this.driverDocuments.set(id, newDocument);
+    return newDocument;
+  }
+
+  async getDriverDocuments(driverId: number): Promise<DriverDocument[]> {
+    return Array.from(this.driverDocuments.values())
+      .filter(doc => doc.driverId === driverId)
+      .sort((a, b) => (b.uploadedAt || new Date()).getTime() - (a.uploadedAt || new Date()).getTime());
+  }
+
+  async updateDriverDocument(id: number, updates: Partial<DriverDocument>): Promise<DriverDocument | undefined> {
+    const document = this.driverDocuments.get(id);
+    if (document) {
+      const updatedDocument = { ...document, ...updates };
+      if (updates.verificationStatus && updates.verificationStatus !== "pending") {
+        updatedDocument.verifiedAt = new Date();
+      }
+      this.driverDocuments.set(id, updatedDocument);
+      return updatedDocument;
+    }
+    return undefined;
+  }
+
+  async deleteDriverDocument(id: number): Promise<void> {
+    this.driverDocuments.delete(id);
+  }
+
+  // Background check operations
+  async createBackgroundCheck(check: InsertBackgroundCheck): Promise<BackgroundCheck> {
+    const id = this.currentBackgroundCheckId++;
+    const newCheck: BackgroundCheck = {
+      id,
+      ...check,
+      status: "pending",
+      result: null,
+      resultData: null,
+      initiatedAt: new Date(),
+      completedAt: null,
+      expiresAt: null,
+    };
+    this.backgroundChecks.set(id, newCheck);
+    return newCheck;
+  }
+
+  async getBackgroundChecks(driverId: number): Promise<BackgroundCheck[]> {
+    return Array.from(this.backgroundChecks.values())
+      .filter(check => check.driverId === driverId)
+      .sort((a, b) => (b.initiatedAt || new Date()).getTime() - (a.initiatedAt || new Date()).getTime());
+  }
+
+  async updateBackgroundCheck(id: number, updates: Partial<BackgroundCheck>): Promise<BackgroundCheck | undefined> {
+    const check = this.backgroundChecks.get(id);
+    if (check) {
+      const updatedCheck = { ...check, ...updates };
+      if (updates.status === "completed") {
+        updatedCheck.completedAt = new Date();
+      }
+      this.backgroundChecks.set(id, updatedCheck);
+      return updatedCheck;
+    }
+    return undefined;
+  }
+
+  // Verification workflow operations
+  async createVerificationStep(step: InsertVerificationStep): Promise<VerificationStep> {
+    const id = this.currentVerificationStepId++;
+    const newStep: VerificationStep = {
+      id,
+      ...step,
+      stepStatus: "pending",
+      completedAt: null,
+      notes: null,
+    };
+    this.verificationSteps.set(id, newStep);
+    return newStep;
+  }
+
+  async getVerificationSteps(driverId: number): Promise<VerificationStep[]> {
+    return Array.from(this.verificationSteps.values())
+      .filter(step => step.driverId === driverId)
+      .sort((a, b) => a.stepOrder - b.stepOrder);
+  }
+
+  async updateVerificationStep(id: number, updates: Partial<VerificationStep>): Promise<VerificationStep | undefined> {
+    const step = this.verificationSteps.get(id);
+    if (step) {
+      const updatedStep = { ...step, ...updates };
+      if (updates.stepStatus === "completed") {
+        updatedStep.completedAt = new Date();
+      }
+      this.verificationSteps.set(id, updatedStep);
+      return updatedStep;
+    }
+    return undefined;
+  }
+
+  async initializeVerificationWorkflow(driverId: number): Promise<void> {
+    const steps = [
+      { stepName: "document_upload", stepOrder: 1, requirements: JSON.stringify({
+        documents: ["id_document", "drivers_license", "vehicle_registration", "vehicle_insurance"]
+      })},
+      { stepName: "identity_check", stepOrder: 2, requirements: JSON.stringify({
+        checkType: "identity_verification"
+      })},
+      { stepName: "background_check", stepOrder: 3, requirements: JSON.stringify({
+        checkTypes: ["criminal", "driving_record"]
+      })},
+      { stepName: "interview", stepOrder: 4, requirements: JSON.stringify({
+        interviewType: "video_call"
+      })},
+      { stepName: "final_approval", stepOrder: 5, requirements: JSON.stringify({
+        approvalLevel: "admin"
+      })}
+    ];
+
+    for (const stepData of steps) {
+      await this.createVerificationStep({
+        driverId,
+        ...stepData
+      });
+    }
+  }
+
+  // Driver verification status
+  async updateDriverVerificationStatus(driverId: number, status: string, notes?: string): Promise<void> {
+    const driver = this.drivers.get(driverId);
+    if (driver) {
+      const updatedDriver = {
+        ...driver,
+        verificationStatus: status,
+        verificationNotes: notes || driver.verificationNotes,
+        verificationCompletedAt: status === "approved" ? new Date() : driver.verificationCompletedAt,
+        isVerified: status === "approved"
+      };
+      this.drivers.set(driverId, updatedDriver);
+    }
+  }
+
+  async getDriverWithVerification(driverId: number): Promise<DriverWithVerification | undefined> {
+    const driver = this.drivers.get(driverId);
+    if (!driver) return undefined;
+
+    const documents = await this.getDriverDocuments(driverId);
+    const backgroundChecks = await this.getBackgroundChecks(driverId);
+    const verificationSteps = await this.getVerificationSteps(driverId);
+
+    return {
+      ...driver,
+      documents,
+      backgroundChecks,
+      verificationSteps
+    };
+  }
+
+  async getPendingVerifications(): Promise<DriverWithVerification[]> {
+    const pendingDrivers: DriverWithVerification[] = [];
+    
+    for (const driver of this.drivers.values()) {
+      if (driver.verificationStatus === "pending" || driver.verificationStatus === "in_review") {
+        const driverWithVerification = await this.getDriverWithVerification(driver.id);
+        if (driverWithVerification) {
+          pendingDrivers.push(driverWithVerification);
+        }
+      }
+    }
+    
+    return pendingDrivers.sort((a, b) => 
+      (b.verificationSubmittedAt || new Date()).getTime() - 
+      (a.verificationSubmittedAt || new Date()).getTime()
+    );
+  }
+
+  // Training module operations
+  async createTrainingModule(module: InsertTrainingModule): Promise<TrainingModule> {
+    const id = this.currentTrainingModuleId++;
+    const newModule: TrainingModule = {
+      id,
+      ...module,
+      createdAt: new Date(),
+    };
+    this.trainingModules.set(id, newModule);
+    return newModule;
+  }
+
+  async getTrainingModules(): Promise<TrainingModule[]> {
+    return Array.from(this.trainingModules.values())
+      .sort((a, b) => (a.createdAt || new Date()).getTime() - (b.createdAt || new Date()).getTime());
+  }
+
+  async updateTrainingModule(id: number, updates: Partial<TrainingModule>): Promise<TrainingModule | undefined> {
+    const module = this.trainingModules.get(id);
+    if (module) {
+      const updatedModule = { ...module, ...updates };
+      this.trainingModules.set(id, updatedModule);
+      return updatedModule;
+    }
+    return undefined;
+  }
+
+  // Driver training progress operations
+  async createDriverTrainingProgress(progress: InsertDriverTrainingProgress): Promise<DriverTrainingProgress> {
+    const id = this.currentTrainingProgressId++;
+    const newProgress: DriverTrainingProgress = {
+      id,
+      ...progress,
+      createdAt: new Date(),
+      completedAt: null,
+    };
+    this.driverTrainingProgress.set(id, newProgress);
+    return newProgress;
+  }
+
+  async getDriverTrainingProgress(driverId: number): Promise<DriverTrainingProgress[]> {
+    return Array.from(this.driverTrainingProgress.values())
+      .filter(progress => progress.driverId === driverId);
+  }
+
+  async updateDriverTrainingProgress(id: number, updates: Partial<DriverTrainingProgress>): Promise<DriverTrainingProgress | undefined> {
+    const progress = this.driverTrainingProgress.get(id);
+    if (progress) {
+      const updatedProgress = { ...progress, ...updates };
+      if (updates.status === "completed") {
+        updatedProgress.completedAt = new Date();
+      }
+      this.driverTrainingProgress.set(id, updatedProgress);
+      return updatedProgress;
+    }
+    return undefined;
+  }
+
+  async getDriverWithTraining(driverId: number): Promise<DriverWithTraining | undefined> {
+    const driver = this.drivers.get(driverId);
+    if (!driver) return undefined;
+
+    const trainingProgress = await this.getDriverTrainingProgress(driverId);
+    const trainingModules = await this.getTrainingModules();
+
+    return {
+      ...driver,
+      trainingProgress,
+      trainingModules
+    };
+  }
+
+  async checkDriverTrainingCompletion(driverId: number): Promise<boolean> {
+    const requiredModules = await this.getTrainingModules();
+    const driverProgress = await this.getDriverTrainingProgress(driverId);
+    
+    const completedModuleIds = driverProgress
+      .filter(p => p.status === "completed")
+      .map(p => p.moduleId);
+
+    const requiredModuleIds = requiredModules
+      .filter(m => m.isRequired)
+      .map(m => m.id);
+
+    return requiredModuleIds.every(id => completedModuleIds.includes(id));
+  }
+
+  // M-Pesa transaction operations
+  async createMpesaTransaction(transaction: InsertMpesaTransaction): Promise<MpesaTransaction> {
+    const id = this.currentMpesaTransactionId++;
+    const newTransaction: MpesaTransaction = {
+      id,
+      ...transaction,
+      createdAt: new Date(),
+      transactionDate: null,
+    };
+    this.mpesaTransactions.set(id, newTransaction);
+    return newTransaction;
+  }
+
+  async getMpesaTransactionByCheckoutId(checkoutRequestId: string): Promise<MpesaTransaction | undefined> {
+    return Array.from(this.mpesaTransactions.values())
+      .find(transaction => transaction.checkoutRequestId === checkoutRequestId);
+  }
+
+  async updateMpesaTransaction(checkoutRequestId: string, updates: Partial<MpesaTransaction>): Promise<void> {
+    const transaction = await this.getMpesaTransactionByCheckoutId(checkoutRequestId);
+    if (transaction) {
+      const updatedTransaction = { ...transaction, ...updates };
+      this.mpesaTransactions.set(transaction.id, updatedTransaction);
+    }
+  }
+
+  async getMpesaTransactions(userId: number): Promise<MpesaTransaction[]> {
+    return Array.from(this.mpesaTransactions.values())
+      .filter(transaction => transaction.userId === userId)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  // Push notification operations
+  async createPushToken(token: InsertPushToken): Promise<PushToken> {
+    const id = this.currentPushTokenId++;
+    const newToken: PushToken = {
+      id,
+      ...token,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.pushTokens.set(id, newToken);
+    return newToken;
+  }
+
+  async getActivePushTokens(userId: number): Promise<PushToken[]> {
+    return Array.from(this.pushTokens.values())
+      .filter(token => token.userId === userId && token.isActive);
+  }
+
+  async deactivatePushTokens(userId: number, platform: string): Promise<void> {
+    for (const token of this.pushTokens.values()) {
+      if (token.userId === userId && token.platform === platform) {
+        token.isActive = false;
+        token.updatedAt = new Date();
+        this.pushTokens.set(token.id, token);
+      }
+    }
+  }
+
+  async deactivatePushToken(tokenId: number): Promise<void> {
+    const token = this.pushTokens.get(tokenId);
+    if (token) {
+      token.isActive = false;
+      token.updatedAt = new Date();
+      this.pushTokens.set(tokenId, token);
+    }
+  }
+
+  // Chat operations
+  async createChatSession(session: InsertChatSession): Promise<ChatSession> {
+    const id = this.currentChatSessionId++;
+    const newSession: ChatSession = {
+      id,
+      ...session,
+      createdAt: new Date(),
+      closedAt: null,
+    };
+    this.chatSessions.set(id, newSession);
+    return newSession;
+  }
+
+  async getChatSessions(userId: number): Promise<ChatSession[]> {
+    return Array.from(this.chatSessions.values())
+      .filter(session => session.userId === userId)
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+  }
+
+  async updateChatSession(id: number, updates: Partial<ChatSession>): Promise<ChatSession | undefined> {
+    const session = this.chatSessions.get(id);
+    if (session) {
+      const updatedSession = { ...session, ...updates };
+      if (updates.status === "closed") {
+        updatedSession.closedAt = new Date();
+      }
+      this.chatSessions.set(id, updatedSession);
+      return updatedSession;
+    }
+    return undefined;
+  }
+
+  async createChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
+    const id = this.currentChatMessageId++;
+    const newMessage: ChatMessage = {
+      id,
+      ...message,
+      createdAt: new Date(),
+    };
+    this.chatMessages.set(id, newMessage);
+    return newMessage;
+  }
+
+  async getChatMessages(sessionId: number): Promise<ChatMessage[]> {
+    return Array.from(this.chatMessages.values())
+      .filter(message => message.sessionId === sessionId)
+      .sort((a, b) => (a.createdAt || new Date()).getTime() - (b.createdAt || new Date()).getTime());
+  }
+
+  // Driver rating penalty system
+  async checkDriverRatingPenalty(driverId: number): Promise<boolean> {
+    const driver = this.drivers.get(driverId);
+    if (!driver) return false;
+
+    // Get ratings from last 30 days
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const recentRatings = Array.from(this.ratings.values())
+      .filter(rating => 
+        rating.ratedId === driver.userId && 
+        (rating.createdAt || new Date()) >= thirtyDaysAgo
+      );
+
+    if (recentRatings.length < 10) return false; // Need at least 10 ratings
+
+    const averageRating = recentRatings.reduce((sum, rating) => sum + rating.rating, 0) / recentRatings.length;
+    
+    return averageRating < 3.5; // Suspend if below 3.5 stars
+  }
+
+  async suspendDriverForLowRating(driverId: number): Promise<void> {
+    const driver = this.drivers.get(driverId);
+    if (driver) {
+      const updatedDriver = {
+        ...driver,
+        verificationStatus: "suspended",
+        verificationNotes: "Suspended due to low rating (below 3.5 stars over 30 days)",
+        isVerified: false
+      };
+      this.drivers.set(driverId, updatedDriver);
+
+      // Update user status
+      const user = this.users.get(driver.userId);
+      if (user) {
+        user.isOnline = false;
+        this.users.set(driver.userId, user);
+      }
+    }
+  }
+
+  // Driver verification operations
+  async createDriverDocument(document: InsertDriverDocument): Promise<DriverDocument> {
+    const id = this.currentDocumentId++;
+    const newDocument: DriverDocument = {
+      id,
+      ...document,
+      uploadedAt: new Date(),
+    };
+    this.driverDocuments.set(id, newDocument);
+    return newDocument;
+  }
+
+  async getDriverDocuments(driverId: number): Promise<DriverDocument[]> {
+    return Array.from(this.driverDocuments.values())
+      .filter(doc => doc.driverId === driverId)
+      .sort((a, b) => (b.uploadedAt || new Date()).getTime() - (a.uploadedAt || new Date()).getTime());
+  }
+
+  async updateDriverDocument(id: number, updates: Partial<DriverDocument>): Promise<DriverDocument | undefined> {
+    const document = this.driverDocuments.get(id);
+    if (document) {
+      const updatedDocument = { ...document, ...updates };
+      if (updates.verificationStatus && updates.verificationStatus !== 'pending') {
+        updatedDocument.verifiedAt = new Date();
+      }
+      this.driverDocuments.set(id, updatedDocument);
+      return updatedDocument;
+    }
+    return undefined;
+  }
+
+  async deleteDriverDocument(id: number): Promise<void> {
+    this.driverDocuments.delete(id);
+  }
+
+  // Background check operations
+  async createBackgroundCheckResult(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult> {
+    const id = this.currentBackgroundCheckId++;
+    const newCheck: BackgroundCheckResult = {
+      id,
+      ...check,
+      requestedAt: new Date(),
+    };
+    this.backgroundCheckResults.set(id, newCheck);
+    return newCheck;
+  }
+
+  async getBackgroundCheckResults(driverId: number): Promise<BackgroundCheckResult[]> {
+    return Array.from(this.backgroundCheckResults.values())
+      .filter(check => check.driverId === driverId)
+      .sort((a, b) => (b.requestedAt || new Date()).getTime() - (a.requestedAt || new Date()).getTime());
+  }
+
+  async updateBackgroundCheckResult(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined> {
+    const check = this.backgroundCheckResults.get(id);
+    if (check) {
+      const updatedCheck = { ...check, ...updates };
+      if (updates.status === 'completed') {
+        updatedCheck.completedAt = new Date();
+      }
+      this.backgroundCheckResults.set(id, updatedCheck);
+      return updatedCheck;
+    }
+    return undefined;
+  }
+
+  // Verification workflow operations
+  async createDriverVerificationStep(step: InsertDriverVerificationStep): Promise<DriverVerificationStep> {
+    const id = this.currentVerificationStepId++;
+    const newStep: DriverVerificationStep = {
+      id,
+      ...step,
+      createdAt: new Date(),
+    };
+    this.driverVerificationSteps.set(id, newStep);
+    return newStep;
+  }
+
+  async getDriverVerificationSteps(driverId: number): Promise<DriverVerificationStep[]> {
+    return Array.from(this.driverVerificationSteps.values())
+      .filter(step => step.driverId === driverId)
+      .sort((a, b) => step.stepOrder - step.stepOrder);
+  }
+
+  async updateDriverVerificationStep(id: number, updates: Partial<DriverVerificationStep>): Promise<DriverVerificationStep | undefined> {
+    const step = this.driverVerificationSteps.get(id);
+    if (step) {
+      const updatedStep = { ...step, ...updates };
+      if (updates.stepStatus === 'completed') {
+        updatedStep.completedAt = new Date();
+      }
+      this.driverVerificationSteps.set(id, updatedStep);
+      return updatedStep;
+    }
+    return undefined;
+  }
+
+  async initializeDriverVerificationWorkflow(driverId: number): Promise<void> {
+    const verificationSteps = [
+      {
+        driverId,
+        stepName: "document_upload",
+        stepOrder: 1,
+        requirements: "Upload ID document, driver's license, vehicle registration, and insurance documents",
+      },
+      {
+        driverId,
+        stepName: "identity_verification",
+        stepOrder: 2,
+        requirements: "Verify identity documents and personal information",
+      },
+      {
+        driverId,
+        stepName: "background_check",
+        stepOrder: 3,
+        requirements: "Complete criminal background check and driving record verification",
+      },
+      {
+        driverId,
+        stepName: "vehicle_inspection",
+        stepOrder: 4,
+        requirements: "Submit vehicle photos and complete safety inspection",
+      },
+      {
+        driverId,
+        stepName: "final_approval",
+        stepOrder: 5,
+        requirements: "Admin review and final approval for driver activation",
+      },
+    ];
+
+    for (const step of verificationSteps) {
+      await this.createDriverVerificationStep(step);
+    }
+  }
+
+  // Driver verification status
+  async updateDriverVerificationStatus(driverId: number, status: string, notes?: string): Promise<void> {
+    const driver = this.drivers.get(driverId);
+    if (driver) {
+      const updatedDriver = {
+        ...driver,
+        verificationStatus: status,
+        verificationNotes: notes,
+        isVerified: status === 'approved',
+      };
+      
+      if (status === 'approved') {
+        updatedDriver.verificationCompletedAt = new Date();
+      }
+      
+      this.drivers.set(driverId, updatedDriver);
+    }
+  }
+
+  async getDriverVerificationProgress(driverId: number): Promise<{
+    driver: Driver;
+    documents: DriverDocument[];
+    verificationSteps: DriverVerificationStep[];
+    backgroundChecks: BackgroundCheckResult[];
+  } | undefined> {
+    const driver = this.drivers.get(driverId);
+    if (!driver) return undefined;
+
+    const documents = await this.getDriverDocuments(driverId);
+    const verificationSteps = await this.getDriverVerificationSteps(driverId);
+    const backgroundChecks = await this.getBackgroundCheckResults(driverId);
+
+    return {
+      driver,
+      documents,
+      verificationSteps,
+      backgroundChecks,
+    };
+  }
+
+  async getPendingDriverVerifications(): Promise<Driver[]> {
+    return Array.from(this.drivers.values())
+      .filter(driver => driver.verificationStatus === 'pending' || driver.verificationStatus === 'in_review');
+  }
+
+  private seedTrainingModules() {
+    const modules = [
+      {
+        id: 1,
+        title: "Driver Safety and Road Rules",
+        description: "Essential safety protocols and traffic regulations for professional drivers",
+        videoUrl: "https://example.com/training/safety.mp4",
+        quizQuestions: JSON.stringify([
+          {
+            question: "What should you do if a passenger appears intoxicated?",
+            options: ["Refuse the ride", "Take the ride but be cautious", "Ask them to sit in front", "Ignore it"],
+            correct: 0
+          },
+          {
+            question: "How often should you check your vehicle before driving?",
+            options: ["Weekly", "Monthly", "Before every shift", "Only when something feels wrong"],
+            correct: 2
+          }
+        ]),
+        isRequired: true,
+        createdAt: new Date()
+      },
+      {
+        id: 2,
+        title: "Customer Service Excellence",
+        description: "Providing exceptional service to ensure 5-star ratings",
+        videoUrl: "https://example.com/training/service.mp4",
+        quizQuestions: JSON.stringify([
+          {
+            question: "What's the best way to greet a passenger?",
+            options: ["Just start driving", "Say hello and confirm their destination", "Ask about their day", "Play loud music"],
+            correct: 1
+          }
+        ]),
+        isRequired: true,
+        createdAt: new Date()
+      },
+      {
+        id: 3,
+        title: "AfriRide App Navigation",
+        description: "Master the driver app features and functions",
+        videoUrl: "https://example.com/training/app.mp4",
+        quizQuestions: JSON.stringify([
+          {
+            question: "How do you go online to accept rides?",
+            options: ["Open the app", "Tap 'Go Online' button", "Wait for a ride", "Both A and B"],
+            correct: 3
+          }
+        ]),
+        isRequired: true,
+        createdAt: new Date()
+      }
+    ];
+
+    modules.forEach(module => {
+      this.trainingModules.set(module.id, module);
+    });
+    
+    this.currentTrainingModuleId = modules.length + 1;
   }
 }
 
