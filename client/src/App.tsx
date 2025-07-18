@@ -61,17 +61,15 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <AuthProvider>
-          <TooltipProvider>
-            <div>
-              <Toaster />
-              <Router />
-              <BottomNavigation />
-            </div>
-          </TooltipProvider>
-        </AuthProvider>
-      </LanguageProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <div>
+            <Toaster />
+            <Router />
+            <BottomNavigation />
+          </div>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
