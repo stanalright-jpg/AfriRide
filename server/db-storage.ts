@@ -729,30 +729,35 @@ export class DatabaseStorage implements IStorage {
 
   // Female-only ride support
   async getFemaleDrivers(): Promise<any[]> {
-    const result = await db
-      .select()
-      .from(drivers)
-      .innerJoin(users, eq(drivers.userId, users.id))
-      .where(
-        and(
-          eq(users.gender, 'female'),
-          eq(drivers.femaleOnlyRides, true),
-          eq(drivers.status, 'available')
-        )
-      );
+    try {
+      const result = await db
+        .select()
+        .from(drivers)
+        .innerJoin(users, eq(drivers.userId, users.id))
+        .where(
+          and(
+            eq(users.gender, 'female'),
+            eq(drivers.femaleOnlyRides, true)
+          )
+        );
 
-    return result.map(row => ({
-      ...row.drivers,
-      user: {
-        name: row.users.name || '',
-        rating: row.users.rating || '4.8',
-        totalRatings: row.users.totalRatings || 127,
-        phone: row.users.phone || ''
-      },
-      currentLocation: row.drivers.currentLocation || { lat: -25.7479, lng: 28.2293 },
-      distance: Math.floor(Math.random() * 10) + 1,
-      estimatedArrival: Math.floor(Math.random() * 15) + 3
-    }));
+      return result.map(row => ({
+        ...row.drivers,
+        user: {
+          name: row.users.name || '',
+          rating: row.users.rating || '4.8',
+          totalRatings: row.users.totalRatings || 127,
+          phone: row.users.phone || ''
+        },
+        currentLocation: row.drivers.currentLocation || { lat: -25.7479, lng: 28.2293 },
+        distance: Math.floor(Math.random() * 10) + 1,
+        estimatedArrival: Math.floor(Math.random() * 15) + 3
+      }));
+    } catch (error) {
+      console.error('Database error in getFemaleDrivers:', error);
+      // Return empty array if no female drivers available or database error
+      return [];
+    }
   }
 
   // Stub methods for interface compatibility
