@@ -1533,5 +1533,162 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // Restaurant endpoints for food delivery service
+  app.get("/api/restaurants", async (req, res) => {
+    try {
+      // Mock restaurants for now - will be replaced with database call
+      const mockRestaurants = [
+        {
+          id: 1,
+          name: "Mama's Kitchen",
+          description: "Authentic South African cuisine",
+          address: "123 Main Street, Johannesburg",
+          location: { lat: -26.2041, lng: 28.0473 },
+          phone: "+27 11 123 4567",
+          email: "info@mamaskitchen.co.za",
+          imageUrl: "/api/placeholder/300/200",
+          isActive: true,
+          deliveryFee: "15.00",
+          minimumOrder: "50.00",
+          estimatedDeliveryTime: 30,
+          rating: "4.5",
+          totalOrders: 1250,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 2,
+          name: "Pizza Palace",
+          description: "Fresh wood-fired pizzas",
+          address: "456 Oak Avenue, Pretoria",
+          location: { lat: -25.7479, lng: 28.2293 },
+          phone: "+27 12 987 6543",
+          email: "orders@pizzapalace.co.za",
+          imageUrl: "/api/placeholder/300/200",
+          isActive: true,
+          deliveryFee: "12.00",
+          minimumOrder: "80.00",
+          estimatedDeliveryTime: 25,
+          rating: "4.2",
+          totalOrders: 890,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 3,
+          name: "Burger Junction",
+          description: "Gourmet burgers and fries",
+          address: "789 Park Road, Cape Town",
+          location: { lat: -33.9249, lng: 18.4241 },
+          phone: "+27 21 555 0123",
+          email: "hello@burgerjunction.co.za",
+          imageUrl: "/api/placeholder/300/200",
+          isActive: true,
+          deliveryFee: "18.00",
+          minimumOrder: "60.00",
+          estimatedDeliveryTime: 20,
+          rating: "4.7",
+          totalOrders: 2100,
+          createdAt: new Date().toISOString()
+        }
+      ];
+      res.json(mockRestaurants);
+    } catch (error) {
+      console.error("Error fetching restaurants:", error);
+      res.status(500).json({ error: "Failed to fetch restaurants" });
+    }
+  });
+
+  app.get("/api/restaurants/:id/menu", async (req, res) => {
+    try {
+      const restaurantId = parseInt(req.params.id);
+      // Mock menu items for now
+      const mockMenuItems = [
+        {
+          id: 1,
+          restaurantId: 1,
+          name: "Boerewors & Pap",
+          description: "Traditional South African sausage with maize meal",
+          price: "85.00",
+          category: "Main Course",
+          imageUrl: "/api/placeholder/200/150",
+          isAvailable: true,
+          preparationTime: 20
+        },
+        {
+          id: 2,
+          restaurantId: 1,
+          name: "Bunny Chow",
+          description: "Curry served in a hollowed-out bread loaf",
+          price: "65.00",
+          category: "Main Course",
+          imageUrl: "/api/placeholder/200/150",
+          isAvailable: true,
+          preparationTime: 15
+        },
+        {
+          id: 3,
+          restaurantId: 2,
+          name: "Margherita Pizza",
+          description: "Fresh mozzarella, tomato sauce, and basil",
+          price: "120.00",
+          category: "Pizza",
+          imageUrl: "/api/placeholder/200/150",
+          isAvailable: true,
+          preparationTime: 18
+        },
+        {
+          id: 4,
+          restaurantId: 3,
+          name: "Classic Beef Burger",
+          description: "Juicy beef patty with lettuce, tomato, and cheese",
+          price: "95.00",
+          category: "Burger",
+          imageUrl: "/api/placeholder/200/150",
+          isAvailable: true,
+          preparationTime: 12
+        }
+      ];
+      
+      const filteredItems = mockMenuItems.filter(item => item.restaurantId === restaurantId);
+      res.json(filteredItems);
+    } catch (error) {
+      console.error("Error fetching menu items:", error);
+      res.status(500).json({ error: "Failed to fetch menu items" });
+    }
+  });
+
+  // Food order endpoints
+  app.post("/api/food-orders", async (req, res) => {
+    try {
+      const { userId, restaurantId, items, deliveryAddress, paymentMethod, specialInstructions } = req.body;
+      
+      // Calculate totals
+      const subtotal = items.reduce((sum: number, item: any) => sum + (parseFloat(item.price) * item.quantity), 0);
+      const deliveryFee = 15.00; // Default delivery fee
+      const total = subtotal + deliveryFee;
+      
+      // Create food order (mock for now)
+      const newOrder = {
+        id: Date.now(),
+        userId,
+        restaurantId,
+        items,
+        subtotal: subtotal.toFixed(2),
+        deliveryFee: deliveryFee.toFixed(2),
+        total: total.toFixed(2),
+        status: "pending",
+        paymentMethod,
+        paymentStatus: "pending",
+        specialInstructions,
+        estimatedDeliveryTime: new Date(Date.now() + 30 * 60 * 1000).toISOString(), // 30 minutes from now
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newOrder);
+    } catch (error) {
+      console.error("Error creating food order:", error);
+      res.status(500).json({ error: "Failed to create food order" });
+    }
+  });
+
   return httpServer;
 }
