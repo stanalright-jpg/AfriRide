@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Car, Clock, MapPin, Star } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/simple-context";
-import { useLanguage } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
 import { useQuery } from "@tanstack/react-query";
 
 export default function RideHistory() {

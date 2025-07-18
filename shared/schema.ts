@@ -9,7 +9,6 @@ export const users = pgTable("users", {
   phone: text("phone").notNull().unique(),
   password: text("password").notNull(),
   userType: text("user_type").notNull(), // 'passenger' | 'driver' | 'admin' | 'superadmin'
-  gender: text("gender"), // 'male' | 'female' | 'other' | 'prefer_not_to_say'
   isOnline: boolean("is_online").default(false),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalRatings: integer("total_ratings").default(0),
@@ -27,7 +26,6 @@ export const drivers = pgTable("drivers", {
   licenseNumber: text("license_number"),
   supportedServices: text("supported_services").array().default(['ride']), // Services this driver can handle
   isVerified: boolean("is_verified").default(false),
-  femaleOnlyRides: boolean("female_only_rides").default(false), // Available for female-only rides
   currentLocation: jsonb("current_location"), // {lat: number, lng: number}
   totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0.00"),
   totalTrips: integer("total_trips").default(0),
@@ -101,8 +99,7 @@ export const rides = pgTable("rides", {
   status: text("status").notNull().default("requested"), // 'requested' | 'accepted' | 'picked_up' | 'in_progress' | 'completed' | 'cancelled'
   paymentMethod: text("payment_method").notNull(), // 'cash' | 'mpesa'
   paymentStatus: text("payment_status").default("pending"), // 'pending' | 'completed'
-  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'bike' | 'car' | 'truck' | 'bakkie' | 'female_only'
-  femaleOnlyRide: boolean("female_only_ride").default(false), // Whether this is a female-only ride
+  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'bike' | 'car' | 'truck' | 'bakkie'
   specialInstructions: text("special_instructions"), // For courier/delivery specific notes
   scheduledTime: timestamp("scheduled_time"), // For scheduled deliveries
   requiresHelpers: boolean("requires_helpers").default(false), // For furniture delivery

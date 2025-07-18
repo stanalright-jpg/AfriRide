@@ -6,8 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { UserCircle, User, Car } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
-import { useAuth } from "@/contexts/simple-context";
-import { useLanguage } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
@@ -28,12 +28,10 @@ export default function Auth() {
     email: "",
     phone: "",
     password: "",
-    gender: "",
     vehicleRegistration: "",
     vehicleModel: "",
     vehicleColor: "",
     licenseNumber: "",
-    femaleOnlyRides: false,
   });
 
   const loginMutation = useMutation({
@@ -130,7 +128,6 @@ export default function Auth() {
         phone: formData.phone,
         password: formData.password,
         userType,
-        gender: formData.gender,
         ...(userType === "driver" && {
           vehicleRegistration: formData.vehicleRegistration,
           vehicleModel: formData.vehicleModel,
@@ -143,11 +140,7 @@ export default function Auth() {
   };
 
   const handleInputChange = (field: string, value: string) => {
-    if (field === "femaleOnlyRides") {
-      setFormData(prev => ({ ...prev, [field]: value === "true" }));
-    } else {
-      setFormData(prev => ({ ...prev, [field]: value }));
-    }
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -246,41 +239,20 @@ export default function Auth() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {authMode === "register" && (
-                  <>
-                    <div>
-                      <Label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                        {t("fullName")}
-                      </Label>
-                      <Input
-                        id="name"
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) => handleInputChange("name", e.target.value)}
-                        placeholder="Enter full name"
-                        required
-                        className="w-full"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-2">
-                        Gender
-                      </Label>
-                      <select 
-                        id="gender"
-                        className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-                        value={formData.gender}
-                        onChange={(e) => handleInputChange("gender", e.target.value)}
-                        required
-                      >
-                        <option value="">Select Gender</option>
-                        <option value="female">Female</option>
-                        <option value="male">Male</option>
-                        <option value="other">Other</option>
-                        <option value="prefer_not_to_say">Prefer not to say</option>
-                      </select>
-                    </div>
-                  </>
+                  <div>
+                    <Label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                      {t("fullName")}
+                    </Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => handleInputChange("name", e.target.value)}
+                      placeholder="Enter full name"
+                      required
+                      className="w-full"
+                    />
+                  </div>
                 )}
 
                 <div>
@@ -379,29 +351,6 @@ export default function Auth() {
                         required
                       />
                     </div>
-
-                    {/* Female-Only Rides Option for Female Drivers */}
-                    {formData.gender === "female" && (
-                      <div className="bg-pink-50 border border-pink-200 rounded-lg p-4">
-                        <div className="flex items-start space-x-3">
-                          <input
-                            type="checkbox"
-                            id="femaleOnlyRides"
-                            checked={formData.femaleOnlyRides}
-                            onChange={(e) => handleInputChange("femaleOnlyRides", e.target.checked.toString())}
-                            className="mt-1 h-4 w-4 text-pink-600 focus:ring-pink-500 border-gray-300 rounded"
-                          />
-                          <div className="flex-1">
-                            <Label htmlFor="femaleOnlyRides" className="text-sm font-medium text-gray-900 cursor-pointer">
-                              🚺 Offer Female-Only Rides
-                            </Label>
-                            <p className="text-xs text-gray-600 mt-1">
-                              Enable this to accept ride requests from female passengers only. This provides a safer and more comfortable experience for women.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
                   </>
                 )}
 

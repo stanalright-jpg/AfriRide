@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Car, UtensilsCrossed, Package, Truck } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/simple-context";
-import { useLanguage } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
 
 export default function ServiceSelection() {
   const [, setLocation] = useLocation();

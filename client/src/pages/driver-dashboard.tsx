@@ -4,8 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { NotificationBell } from "@/components/notification-bell";
 import { UserCheck, Settings, Car, Star, BarChart3, Wallet, Gauge, History, UserIcon } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/simple-context";
-import { useLanguage } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 

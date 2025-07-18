@@ -69,19 +69,9 @@ export interface IStorage {
   deleteDriverDocument(id: number): Promise<void>;
   
   // Background check operations
-  createBackgroundCheck(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult>;
-  getBackgroundChecks(driverId: number): Promise<BackgroundCheckResult[]>;
-  updateBackgroundCheck(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined>;
-  
-  // Driver verification step operations
-  getDriverVerificationSteps(driverId: number): Promise<DriverVerificationStep[]>;
-  updateVerificationStep(driverId: number, stepName: string, updates: Partial<DriverVerificationStep>): Promise<void>;
-  initializeVerificationWorkflow(driverId: number): Promise<void>;
-  
-  // Admin verification operations
-  getPendingVerifications(): Promise<(Driver & { user: User })[]>;
-  getUserByDriverId(driverId: number): Promise<User | undefined>;
-  getDriver(driverId: number): Promise<Driver | undefined>;
+  createBackgroundCheckResult(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult>;
+  getBackgroundCheckResults(driverId: number): Promise<BackgroundCheckResult[]>;
+  updateBackgroundCheckResult(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined>;
   
   // Verification workflow operations
   createDriverVerificationStep(step: InsertDriverVerificationStep): Promise<DriverVerificationStep>;
@@ -138,9 +128,6 @@ export interface IStorage {
   // Driver rating penalty system
   checkDriverRatingPenalty(driverId: number): Promise<boolean>;
   suspendDriverForLowRating(driverId: number): Promise<void>;
-  
-  // Female-only ride support
-  getFemaleDrivers(): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -287,41 +274,8 @@ export class MemStorage implements IStorage {
     };
     this.drivers.set(1, driverProfile);
 
-    // Create test female driver for female-only rides
-    const femaleDriverUser: User = {
-      id: 4,
-      name: "Lerato Ntuli",
-      email: "lerato@example.com",
-      phone: "+27823456789",
-      password: "password123",
-      userType: "driver",
-      gender: "female",
-      isOnline: true,
-      rating: "4.9",
-      totalRatings: 150,
-      isSuperAdmin: false,
-      createdAt: new Date(),
-    };
-    this.users.set(4, femaleDriverUser);
-
-    const femaleDriverProfile: Driver = {
-      id: 2,
-      userId: 4,
-      vehicleRegistration: "GP 456 DEF",
-      vehicleModel: "Honda Civic",
-      vehicleColor: "White",
-      licenseNumber: "DL789012",
-      isVerified: true,
-      femaleOnlyRides: true,
-      status: "available",
-      currentLocation: { lat: -25.7461, lng: 28.1881 },
-      totalEarnings: "8750.00",
-      totalTrips: 62,
-    };
-    this.drivers.set(2, femaleDriverProfile);
-
-    this.currentUserId = 5;
-    this.currentDriverId = 3;
+    this.currentUserId = 4;
+    this.currentDriverId = 2;
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -357,30 +311,6 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...updates };
     this.users.set(id, updatedUser);
     return updatedUser;
-  }
-
-  // Get available female drivers for female-only rides
-  async getFemaleDrivers(): Promise<any[]> {
-    const femaleDrivers = Array.from(this.drivers.values()).filter(driver => {
-      const user = this.users.get(driver.userId);
-      return user?.gender === 'female' && driver.femaleOnlyRides && driver.status === 'available';
-    });
-
-    return femaleDrivers.map(driver => {
-      const user = this.users.get(driver.userId);
-      return {
-        ...driver,
-        user: {
-          name: user?.name || '',
-          rating: user?.rating || '4.8',
-          totalRatings: user?.totalRatings || 127,
-          phone: user?.phone || ''
-        },
-        currentLocation: driver.currentLocation || { lat: -25.7479, lng: 28.2293 },
-        distance: Math.floor(Math.random() * 10) + 1,
-        estimatedArrival: Math.floor(Math.random() * 15) + 3
-      };
-    });
   }
 
   async createDriver(insertDriver: InsertDriver): Promise<Driver> {

@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/simple-context';
+import { useAuth } from '@/contexts/auth-context';
 import { Send, MessageCircle, User, Bot, Phone, Mail, Clock, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 

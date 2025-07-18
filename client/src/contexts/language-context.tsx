@@ -1,22 +1,34 @@
-// Simple fallback implementation to prevent runtime errors
-export type Language = "en" | "sw" | "st";
+import { createContext, useContext, useState, ReactNode } from "react";
+import { translations } from "@/lib/translations";
 
-export interface LanguageContextType {
+type Language = "en" | "sw" | "st";
+
+interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
 }
 
-// Fallback implementation that works without React context
-export function useLanguage(): LanguageContextType {
-  return {
-    language: "en" as Language,
-    setLanguage: () => {},
-    t: (key: string) => key
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguage] = useState<Language>("en");
+
+  const t = (key: string): string => {
+    return translations[language][key as keyof typeof translations.en] || key;
   };
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
-// Dummy export to satisfy import requirements
-export function LanguageProvider({ children }: { children: any }) {
-  return children;
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (context === undefined) {
+    throw new Error("useLanguage must be used within a LanguageProvider");
+  }
+  return context;
 }

@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Search, Star, Clock, Plus, Minus, ShoppingCart } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/simple-context";
-import { useLanguage } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
 
 // Mock data for restaurants
 const mockRestaurants = [

@@ -1,4 +1,4 @@
-// Simplified auth context to prevent React runtime errors
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import type { UserWithDriver } from "@shared/schema";
 
 interface AuthContextType {
@@ -7,23 +7,28 @@ interface AuthContextType {
   isLoading: boolean;
 }
 
-// Fallback implementation that works without React context
-let currentUser: UserWithDriver | null = null;
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Check localStorage on module load
-try {
-  const savedUser = localStorage.getItem("afriride_user");
-  if (savedUser) {
-    currentUser = JSON.parse(savedUser);
-  }
-} catch (error) {
-  console.error("Error parsing saved user:", error);
-  localStorage.removeItem("afriride_user");
-}
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<UserWithDriver | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-export function useAuth(): AuthContextType {
+  useEffect(() => {
+    // Check for saved user in localStorage
+    const savedUser = localStorage.getItem("afriride_user");
+    if (savedUser) {
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch (error) {
+        console.error("Error parsing saved user:", error);
+        localStorage.removeItem("afriride_user");
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
   const handleSetUser = (newUser: UserWithDriver | null) => {
-    currentUser = newUser;
+    setUser(newUser);
     if (newUser) {
       localStorage.setItem("afriride_user", JSON.stringify(newUser));
     } else {
@@ -31,14 +36,17 @@ export function useAuth(): AuthContextType {
     }
   };
 
-  return {
-    user: currentUser,
-    setUser: handleSetUser,
-    isLoading: false
-  };
+  return (
+    <AuthContext.Provider value={{ user, setUser: handleSetUser, isLoading }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
-// Dummy provider to satisfy component requirements
-export function AuthProvider({ children }: { children: any }) {
-  return children;
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 }

@@ -8,9 +8,9 @@ import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { 
   Upload, CheckCircle, Clock, XCircle, FileText, Shield, 
-  User, CreditCard, Car, AlertTriangle, RefreshCw, Eye
+  User, CreditCard, Car, AlertTriangle, RefreshCw
 } from "lucide-react";
-import { useAuth } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -57,16 +57,9 @@ interface BackgroundCheck {
   status: string;
   result?: string;
   score?: number;
-  details?: any;
+  details?: string;
   requestedAt: string;
   completedAt?: string;
-}
-
-interface VerificationData {
-  driver: any;
-  verificationSteps: VerificationStep[];
-  documents: DriverDocument[];
-  backgroundChecks: BackgroundCheck[];
 }
 
 export default function DriverVerification() {
@@ -78,25 +71,35 @@ export default function DriverVerification() {
   const [expiryDates, setExpiryDates] = useState<Record<string, string>>({});
 
   // Fetch verification data
-  const { data: verificationData, isLoading } = useQuery<VerificationData>({
+  const { data: verificationData, isLoading } = useQuery({
     queryKey: ['/api/driver/verification', user?.driver?.id],
-    queryFn: () => apiRequest(`/api/driver/verification/${user?.driver?.id}`),
-    enabled: !!user?.driver?.id
+    enabled: !!user?.driver?.id,
+  });
+
+  // Fetch documents
+  const { data: documents = [] } = useQuery({
+    queryKey: ['/api/driver/documents', user?.driver?.id],
+    enabled: !!user?.driver?.id,
+  });
+
+  // Fetch background checks
+  const { data: backgroundChecks = [] } = useQuery({
+    queryKey: ['/api/driver/background-checks', user?.driver?.id],
+    enabled: !!user?.driver?.id,
   });
 
   // Initialize verification workflow on first load
   useEffect(() => {
     if (user?.driver?.id && verificationData?.verificationSteps?.length === 0) {
-      initializeVerificationMutation.mutate();
+      initializeVerificationMutation.mutate({ driverId: user.driver.id });
     }
   }, [user?.driver?.id, verificationData]);
 
   // Initialize verification workflow
   const initializeVerificationMutation = useMutation({
-    mutationFn: async () => {
-      return apiRequest(`/api/driver/verification/${user?.driver?.id}/initialize`, {
-        method: 'POST',
-      });
+    mutationFn: async (data: { driverId: number }) => {
+      const response = await apiRequest("POST", "/api/driver/verification/initialize", data);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/driver/verification'] });
@@ -112,20 +115,16 @@ export default function DriverVerification() {
       documentNumber?: string;
       expiryDate?: string;
     }) => {
-      return apiRequest("/api/driver/documents", {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest("POST", "/api/driver/documents/upload", data);
+      return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Document uploaded successfully",
         description: "Your document is now under review.",
       });
+      queryClient.invalidateQueries({ queryKey: ['/api/driver/documents'] });
       queryClient.invalidateQueries({ queryKey: ['/api/driver/verification'] });
-      setSelectedFiles({});
-      setDocumentNumbers({});
-      setExpiryDates({});
     },
     onError: (error: any) => {
       toast({
@@ -139,20 +138,19 @@ export default function DriverVerification() {
   // Start background check mutation
   const startBackgroundCheckMutation = useMutation({
     mutationFn: async (checkType: string) => {
-      return apiRequest("/api/driver/background-check", {
-        method: 'POST',
-        body: JSON.stringify({
-          driverId: user?.driver?.id,
-          checkType,
-        }),
+      const response = await apiRequest("POST", "/api/driver/background-check", {
+        driverId: user?.driver?.id,
+        checkType,
+        provider: 'internal'
       });
+      return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast({
         title: "Background check initiated",
-        description: data.message || "Your background check is being processed.",
+        description: "Your background check is now in progress.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/driver/verification'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/driver/background-checks'] });
     },
     onError: (error: any) => {
       toast({
@@ -164,385 +162,417 @@ export default function DriverVerification() {
   });
 
   const handleFileSelect = (documentType: string, file: File) => {
+    if (file.size > 10 * 1024 * 1024) { // 10MB limit
+      toast({
+        title: "File too large",
+        description: "Please select a file smaller than 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSelectedFiles(prev => ({ ...prev, [documentType]: file }));
   };
 
-  const handleDocumentUpload = async (documentType: string) => {
+  const handleUploadDocument = async (documentType: string) => {
     const file = selectedFiles[documentType];
     if (!file || !user?.driver?.id) return;
 
-    // In a real app, you'd upload to cloud storage (Firebase, AWS S3, etc.)
-    // For demo purposes, we'll use a placeholder URL
-    const documentUrl = `https://demo-storage.afriride.com/documents/${user.driver.id}/${documentType}/${file.name}`;
+    // For demo purposes, we'll use a simulated upload URL
+    const documentUrl = `https://afriride.online/uploads/${documentType}_${user.driver.id}_${Date.now()}.${file.name.split('.').pop()}`;
 
-    uploadDocumentMutation.mutate({
+    const uploadData = {
       driverId: user.driver.id,
       documentType,
       documentUrl,
-      documentNumber: documentNumbers[documentType],
+      documentNumber: documentNumbers[documentType] || undefined,
       expiryDate: expiryDates[documentType] || undefined,
+    };
+
+    await uploadDocumentMutation.mutateAsync(uploadData);
+    
+    // Clear the selected file after upload
+    setSelectedFiles(prev => {
+      const updated = { ...prev };
+      delete updated[documentType];
+      return updated;
     });
   };
 
-  const getStepStatus = (stepName: string) => {
-    const step = verificationData?.verificationSteps?.find(s => s.stepName === stepName);
-    return step?.stepStatus || 'pending';
+  const getDocumentStatus = (documentType: string) => {
+    const doc = documents?.find((d: DriverDocument) => d.documentType === documentType);
+    return doc?.verificationStatus || 'not_uploaded';
   };
 
-  const getStepIcon = (status: string) => {
+  const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle className="h-5 w-5 text-green-500" />;
-      case 'in_progress': return <RefreshCw className="h-5 w-5 text-blue-500 animate-spin" />;
-      case 'failed': return <XCircle className="h-5 w-5 text-red-500" />;
-      default: return <Clock className="h-5 w-5 text-gray-400" />;
+      case 'approved': return <CheckCircle className="w-5 h-5 text-green-500" />;
+      case 'pending': return <Clock className="w-5 h-5 text-yellow-500" />;
+      case 'rejected': return <XCircle className="w-5 h-5 text-red-500" />;
+      default: return <Upload className="w-5 h-5 text-gray-400" />;
     }
   };
 
   const getStatusBadge = (status: string) => {
-    const statusConfig = {
-      pending: { variant: "secondary" as const, label: "Pending" },
-      in_progress: { variant: "default" as const, label: "In Progress" },
-      completed: { variant: "default" as const, label: "Completed", className: "bg-green-500" },
-      failed: { variant: "destructive" as const, label: "Failed" },
-      approved: { variant: "default" as const, label: "Approved", className: "bg-green-500" },
-      rejected: { variant: "destructive" as const, label: "Rejected" },
-    };
-
-    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
+    const variants = {
+      approved: "default",
+      pending: "secondary", 
+      rejected: "destructive",
+      not_uploaded: "outline"
+    } as const;
+    
     return (
-      <Badge 
-        variant={config.variant} 
-        className={config.className}
-      >
-        {config.label}
+      <Badge variant={variants[status as keyof typeof variants] || "outline"}>
+        {status.replace('_', ' ').toUpperCase()}
       </Badge>
     );
   };
 
   const calculateProgress = () => {
     if (!verificationData?.verificationSteps) return 0;
-    const completedSteps = verificationData.verificationSteps.filter(step => step.stepStatus === 'completed').length;
+    const completedSteps = verificationData.verificationSteps.filter((step: VerificationStep) => 
+      step.stepStatus === 'completed'
+    ).length;
     return (completedSteps / verificationData.verificationSteps.length) * 100;
-  };
-
-  const getDocumentForType = (documentType: string) => {
-    return verificationData?.documents?.find(doc => doc.documentType === documentType);
-  };
-
-  const getBackgroundCheckForType = (checkType: string) => {
-    return verificationData?.backgroundChecks?.find(check => check.checkType === checkType);
   };
 
   if (isLoading) {
     return (
-      <div className="container mx-auto p-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-center">
-              <RefreshCw className="h-6 w-6 animate-spin mr-2" />
-              Loading verification data...
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  if (!user?.driver) {
-    return (
-      <div className="container mx-auto p-4">
-        <Alert>
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>
-            You need to be registered as a driver to access verification.
-          </AlertDescription>
-        </Alert>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading verification status...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-4 space-y-6">
-      {/* Header */}
-      <div className="text-center">
-        <h1 className="text-3xl font-bold mb-2">Driver Verification</h1>
-        <p className="text-gray-600">Complete your verification to start accepting rides</p>
-      </div>
+    <div className="min-h-screen bg-gray-50 p-4">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Driver Verification</h1>
+          <p className="text-gray-600">Complete your verification to start earning with AfriRide</p>
+        </div>
 
-      {/* Progress Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            Verification Progress
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div>
-              <div className="flex justify-between text-sm mb-2">
-                <span>Overall Progress</span>
-                <span>{Math.round(calculateProgress())}%</span>
-              </div>
-              <Progress value={calculateProgress()} className="h-2" />
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              {verificationData?.verificationSteps?.map((step) => (
-                <div key={step.id} className="flex items-center gap-2 p-3 border rounded-lg">
-                  {getStepIcon(step.stepStatus)}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {step.stepName.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                    </p>
-                    {getStatusBadge(step.stepStatus)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Document Upload Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Document Upload
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {DOCUMENT_TYPES.map((docType) => {
-              const Icon = docType.icon;
-              const existingDoc = getDocumentForType(docType.key);
-              const selectedFile = selectedFiles[docType.key];
-              
-              return (
-                <div key={docType.key} className="border rounded-lg p-4">
-                  <div className="flex items-start gap-3">
-                    <Icon className="h-5 w-5 mt-1 text-blue-500" />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-medium">{docType.label}</h3>
-                        {docType.required && (
-                          <Badge variant="outline" className="text-xs">Required</Badge>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600 mb-3">{docType.description}</p>
-                      
-                      {existingDoc ? (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm">Status:</span>
-                            {getStatusBadge(existingDoc.verificationStatus)}
-                          </div>
-                          {existingDoc.documentNumber && (
-                            <div className="text-sm">
-                              <span className="font-medium">Number:</span> {existingDoc.documentNumber}
-                            </div>
-                          )}
-                          {existingDoc.expiryDate && (
-                            <div className="text-sm">
-                              <span className="font-medium">Expires:</span> {new Date(existingDoc.expiryDate).toLocaleDateString()}
-                            </div>
-                          )}
-                          {existingDoc.verificationNotes && (
-                            <Alert>
-                              <AlertDescription className="text-sm">
-                                {existingDoc.verificationNotes}
-                              </AlertDescription>
-                            </Alert>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <div>
-                            <Label htmlFor={`file-${docType.key}`} className="text-sm font-medium">
-                              Upload Document
-                            </Label>
-                            <Input
-                              id={`file-${docType.key}`}
-                              type="file"
-                              accept="image/*,application/pdf"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) handleFileSelect(docType.key, file);
-                              }}
-                              className="mt-1"
-                            />
-                          </div>
-                          
-                          {(docType.key === 'drivers_license' || docType.key === 'id_document') && (
-                            <div>
-                              <Label htmlFor={`number-${docType.key}`} className="text-sm font-medium">
-                                Document Number
-                              </Label>
-                              <Input
-                                id={`number-${docType.key}`}
-                                placeholder="Enter document number"
-                                value={documentNumbers[docType.key] || ''}
-                                onChange={(e) => setDocumentNumbers(prev => ({
-                                  ...prev,
-                                  [docType.key]: e.target.value
-                                }))}
-                                className="mt-1"
-                              />
-                            </div>
-                          )}
-                          
-                          {docType.key !== 'id_document' && (
-                            <div>
-                              <Label htmlFor={`expiry-${docType.key}`} className="text-sm font-medium">
-                                Expiry Date (Optional)
-                              </Label>
-                              <Input
-                                id={`expiry-${docType.key}`}
-                                type="date"
-                                value={expiryDates[docType.key] || ''}
-                                onChange={(e) => setExpiryDates(prev => ({
-                                  ...prev,
-                                  [docType.key]: e.target.value
-                                }))}
-                                className="mt-1"
-                              />
-                            </div>
-                          )}
-                          
-                          <Button
-                            onClick={() => handleDocumentUpload(docType.key)}
-                            disabled={!selectedFile || uploadDocumentMutation.isPending}
-                            className="w-full"
-                          >
-                            {uploadDocumentMutation.isPending ? (
-                              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                            ) : (
-                              <Upload className="h-4 w-4 mr-2" />
-                            )}
-                            Upload {docType.label}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Background Checks Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            Background Checks
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {BACKGROUND_CHECK_TYPES.map((checkType) => {
-              const existingCheck = getBackgroundCheckForType(checkType.key);
-              
-              return (
-                <div key={checkType.key} className="border rounded-lg p-4">
-                  <h3 className="font-medium mb-2">{checkType.label}</h3>
-                  <p className="text-sm text-gray-600 mb-4">{checkType.description}</p>
-                  
-                  {existingCheck ? (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">Status:</span>
-                        {getStatusBadge(existingCheck.status)}
-                      </div>
-                      {existingCheck.result && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm">Result:</span>
-                          {getStatusBadge(existingCheck.result)}
-                        </div>
-                      )}
-                      {existingCheck.score && (
-                        <div className="text-sm">
-                          <span className="font-medium">Score:</span> {existingCheck.score}/100
-                        </div>
-                      )}
-                      {existingCheck.completedAt && (
-                        <div className="text-sm text-gray-500">
-                          Completed: {new Date(existingCheck.completedAt).toLocaleDateString()}
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <Button
-                      onClick={() => startBackgroundCheckMutation.mutate(checkType.key)}
-                      disabled={startBackgroundCheckMutation.isPending}
-                      className="w-full"
-                    >
-                      {startBackgroundCheckMutation.isPending ? (
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <Eye className="h-4 w-4 mr-2" />
-                      )}
-                      Start Check
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Current Status */}
-      {verificationData?.driver && (
-        <Card>
+        {/* Progress Overview */}
+        <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Verification Status</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5" />
+              Verification Progress
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-medium">Overall Status:</span>
-                {getStatusBadge(verificationData.driver.verificationStatus || 'pending')}
+              <div>
+                <div className="flex justify-between text-sm text-gray-600 mb-2">
+                  <span>Overall Progress</span>
+                  <span>{Math.round(calculateProgress())}%</span>
+                </div>
+                <Progress value={calculateProgress()} className="h-2" />
               </div>
               
-              {verificationData.driver.verificationScore && (
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">Verification Score:</span>
-                  <span className="text-lg font-bold">{verificationData.driver.verificationScore}/100</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                {verificationData?.verificationSteps?.map((step: VerificationStep) => (
+                  <div key={step.id} className="text-center">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2 ${
+                      step.stepStatus === 'completed' ? 'bg-green-100 text-green-600' :
+                      step.stepStatus === 'in_progress' ? 'bg-blue-100 text-blue-600' :
+                      'bg-gray-100 text-gray-400'
+                    }`}>
+                      {getStatusIcon(step.stepStatus)}
+                    </div>
+                    <p className="text-xs font-medium text-gray-900">
+                      {step.stepName.replace('_', ' ').toUpperCase()}
+                    </p>
+                    <p className="text-xs text-gray-500">{step.stepStatus}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Document Upload Section */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Document Upload
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {DOCUMENT_TYPES.map((docType) => {
+                const Icon = docType.icon;
+                const status = getDocumentStatus(docType.key);
+                const selectedFile = selectedFiles[docType.key];
+                
+                return (
+                  <div key={docType.key} className="border rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Icon className="w-5 h-5 text-gray-600" />
+                        <span className="font-medium">{docType.label}</span>
+                        {docType.required && <span className="text-red-500">*</span>}
+                      </div>
+                      {getStatusBadge(status)}
+                    </div>
+
+                    <p className="text-sm text-gray-600 mb-3">{docType.description}</p>
+
+                    {status === 'not_uploaded' && (
+                      <div className="space-y-3">
+                        <div>
+                          <Label htmlFor={`file-${docType.key}`} className="text-sm font-medium">
+                            Upload Document
+                          </Label>
+                          <Input
+                            id={`file-${docType.key}`}
+                            type="file"
+                            accept="image/*,.pdf"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleFileSelect(docType.key, file);
+                            }}
+                            className="mt-1"
+                          />
+                          {selectedFile && (
+                            <p className="text-sm text-green-600 mt-1">
+                              Selected: {selectedFile.name}
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <Label htmlFor={`number-${docType.key}`} className="text-sm font-medium">
+                            Document Number (Optional)
+                          </Label>
+                          <Input
+                            id={`number-${docType.key}`}
+                            value={documentNumbers[docType.key] || ''}
+                            onChange={(e) => setDocumentNumbers(prev => ({
+                              ...prev,
+                              [docType.key]: e.target.value
+                            }))}
+                            placeholder="Enter document number"
+                            className="mt-1"
+                          />
+                        </div>
+
+                        {(docType.key === 'drivers_license' || docType.key === 'vehicle_insurance') && (
+                          <div>
+                            <Label htmlFor={`expiry-${docType.key}`} className="text-sm font-medium">
+                              Expiry Date
+                            </Label>
+                            <Input
+                              id={`expiry-${docType.key}`}
+                              type="date"
+                              value={expiryDates[docType.key] || ''}
+                              onChange={(e) => setExpiryDates(prev => ({
+                                ...prev,
+                                [docType.key]: e.target.value
+                              }))}
+                              className="mt-1"
+                            />
+                          </div>
+                        )}
+
+                        <Button
+                          onClick={() => handleUploadDocument(docType.key)}
+                          disabled={!selectedFile || uploadDocumentMutation.isPending}
+                          className="w-full"
+                        >
+                          {uploadDocumentMutation.isPending ? (
+                            <>
+                              <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                              Uploading...
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="w-4 h-4 mr-2" />
+                              Upload Document
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    )}
+
+                    {status === 'pending' && (
+                      <Alert>
+                        <Clock className="h-4 w-4" />
+                        <AlertDescription>
+                          Your document is being reviewed. You'll be notified once it's approved.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {status === 'approved' && (
+                      <Alert className="border-green-200 bg-green-50">
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                        <AlertDescription className="text-green-800">
+                          Document verified successfully!
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {status === 'rejected' && (
+                      <Alert variant="destructive">
+                        <XCircle className="h-4 w-4" />
+                        <AlertDescription>
+                          Document was rejected. Please upload a new document.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Background Checks Section */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5" />
+              Background Checks
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {BACKGROUND_CHECK_TYPES.map((checkType) => {
+                const existingCheck = backgroundChecks.find((check: BackgroundCheck) => 
+                  check.checkType === checkType.key
+                );
+                
+                return (
+                  <div key={checkType.key} className="border rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="font-medium">{checkType.label}</h3>
+                      {existingCheck ? (
+                        <Badge variant={
+                          existingCheck.status === 'completed' ? 'default' :
+                          existingCheck.status === 'pending' ? 'secondary' : 'outline'
+                        }>
+                          {existingCheck.status.toUpperCase()}
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline">NOT STARTED</Badge>
+                      )}
+                    </div>
+
+                    <p className="text-sm text-gray-600 mb-4">{checkType.description}</p>
+
+                    {!existingCheck && (
+                      <Button
+                        onClick={() => startBackgroundCheckMutation.mutate(checkType.key)}
+                        disabled={startBackgroundCheckMutation.isPending}
+                        variant="outline"
+                        className="w-full"
+                      >
+                        {startBackgroundCheckMutation.isPending ? (
+                          <>
+                            <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                            Starting...
+                          </>
+                        ) : (
+                          "Start Check"
+                        )}
+                      </Button>
+                    )}
+
+                    {existingCheck?.status === 'pending' && (
+                      <Alert>
+                        <Clock className="h-4 w-4" />
+                        <AlertDescription>
+                          Background check in progress...
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {existingCheck?.status === 'completed' && (
+                      <Alert className="border-green-200 bg-green-50">
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                        <AlertDescription className="text-green-800">
+                          Check completed successfully
+                          {existingCheck.score && (
+                            <span className="ml-2 font-medium">Score: {existingCheck.score}/100</span>
+                          )}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {existingCheck?.result === 'flagged' && (
+                      <Alert variant="destructive">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertDescription>
+                          This check requires additional review. Please contact support.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Verification Status */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="w-5 h-5" />
+              Verification Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                  <h3 className="font-medium text-lg">Overall Status</h3>
+                  <p className="text-gray-600">Current verification status</p>
                 </div>
-              )}
-              
-              {verificationData.driver.riskLevel && (
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">Risk Level:</span>
-                  {getStatusBadge(verificationData.driver.riskLevel)}
-                </div>
-              )}
-              
-              {verificationData.driver.verificationNotes && (
+                <Badge variant={
+                  verificationData?.driver?.verificationStatus === 'approved' ? 'default' :
+                  verificationData?.driver?.verificationStatus === 'pending' ? 'secondary' :
+                  verificationData?.driver?.verificationStatus === 'in_review' ? 'secondary' :
+                  'outline'
+                } className="text-lg px-4 py-2">
+                  {verificationData?.driver?.verificationStatus?.toUpperCase() || 'NOT STARTED'}
+                </Badge>
+              </div>
+
+              {verificationData?.driver?.verificationNotes && (
                 <Alert>
-                  <AlertTriangle className="h-4 w-4" />
                   <AlertDescription>
-                    {verificationData.driver.verificationNotes}
+                    <strong>Admin Notes:</strong> {verificationData.driver.verificationNotes}
                   </AlertDescription>
                 </Alert>
               )}
-              
-              {verificationData.driver.verificationStatus === 'approved' && (
+
+              {verificationData?.driver?.verificationStatus === 'approved' && (
+                <Alert className="border-green-200 bg-green-50">
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <AlertDescription className="text-green-800">
+                    Congratulations! Your driver verification is complete. You can now start accepting rides.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {verificationData?.driver?.verificationStatus === 'pending' && (
                 <Alert>
-                  <CheckCircle className="h-4 w-4" />
-                  <AlertDescription className="text-green-700">
-                    Congratulations! Your verification is complete. You can now start accepting rides.
+                  <Clock className="h-4 w-4" />
+                  <AlertDescription>
+                    Your verification is being reviewed by our team. This usually takes 24-48 hours.
                   </AlertDescription>
                 </Alert>
               )}
             </div>
           </CardContent>
         </Card>
-      )}
+      </div>
     </div>
   );
 }

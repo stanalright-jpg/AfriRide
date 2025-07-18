@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, MapPin, Star, Car, Users, Crown, Smartphone } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/simple-context";
-import { useLanguage } from "@/contexts/simple-context";
+import { useAuth } from "@/contexts/auth-context";
+import { useLanguage } from "@/contexts/language-context";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,7 +23,6 @@ export default function RideRequest() {
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [selectedRideType, setSelectedRideType] = useState<RideType>("standard");
   const [paymentMethod, setPaymentMethod] = useState("mpesa");
-  const [femaleOnlyRide, setFemaleOnlyRide] = useState(false);
 
   const { data: fareEstimate } = useQuery({
     queryKey: ["/api/calculate-fare", { distance: 12.5, rideType: selectedRideType }],
@@ -83,7 +82,6 @@ export default function RideRequest() {
       fare: String(fareEstimate?.fare || 420),
       rideType: selectedRideType,
       paymentMethod,
-      femaleOnlyRide,
     };
 
     createRideMutation.mutate(rideData);

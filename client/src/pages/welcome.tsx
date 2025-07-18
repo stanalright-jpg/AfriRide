@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Car, User, Shield, Clock, DollarSign, Smartphone, Download } from "lucide-react";
 import { useLocation } from "wouter";
-import { useLanguage } from "@/contexts/simple-context";
-
+import { useLanguage } from "@/contexts/language-context";
+import { LanguageToggle } from "@/components/language-toggle";
 import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
 
 export default function Welcome() {
@@ -67,7 +67,7 @@ export default function Welcome() {
       
       {/* Language Toggle */}
       <div className="absolute top-6 right-4 z-10">
-        {/* <LanguageToggle /> */}
+        <LanguageToggle />
       </div>
 
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
