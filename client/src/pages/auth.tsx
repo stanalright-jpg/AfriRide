@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserCircle, User, Car } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
@@ -28,6 +29,7 @@ export default function Auth() {
     email: "",
     phone: "",
     password: "",
+    gender: "",
     vehicleRegistration: "",
     vehicleModel: "",
     vehicleColor: "",
@@ -128,6 +130,7 @@ export default function Auth() {
         phone: formData.phone,
         password: formData.password,
         userType,
+        gender: formData.gender,
         ...(userType === "driver" && {
           vehicleRegistration: formData.vehicleRegistration,
           vehicleModel: formData.vehicleModel,
@@ -276,19 +279,38 @@ export default function Auth() {
                 </div>
 
                 {authMode === "register" && (
-                  <div>
-                    <Label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                      {t("email")}
-                    </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => handleInputChange("email", e.target.value)}
-                      placeholder="Enter email address"
-                      required
-                    />
-                  </div>
+                  <>
+                    <div>
+                      <Label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                        {t("email")}
+                      </Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => handleInputChange("email", e.target.value)}
+                        placeholder="Enter email address"
+                        required
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-2">
+                        Gender (Required for safety features)
+                      </Label>
+                      <Select onValueChange={(value) => handleInputChange("gender", value)} required>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select gender" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="female">Female</SelectItem>
+                          <SelectItem value="male">Male</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </>
                 )}
 
                 {(authMode === "login" || authMode === "forgot-password") && (

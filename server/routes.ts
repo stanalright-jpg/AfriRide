@@ -166,6 +166,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/drivers/female", async (req, res) => {
+    try {
+      const femaleDrivers = await storage.getAvailableFemaleDrivers();
+      res.json(femaleDrivers);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Ride routes
   app.post("/api/rides", async (req, res) => {
     try {
@@ -175,7 +184,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(rideWithDetails);
     } catch (error) {
       console.error("Create ride error:", error);
-      res.status(400).json({ message: "Invalid ride data" });
+      if (error.message && error.message.includes("Ladies-only rides")) {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(400).json({ message: "Invalid ride data" });
+      }
     }
   });
 
@@ -274,6 +287,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (rideType === "premium") {
         baseFare = 50;
         perKmRate = 25; // Premium rates
+      } else if (rideType === "ladies_only") {
+        baseFare = 30; // Slightly higher base for safety features
+        perKmRate = 17; // Premium for female-only service
       }
       
       const fare = baseFare + (distance * perKmRate);

@@ -131,8 +131,22 @@ export default function Welcome() {
           </p>
         </div>
 
+        {/* Ladies-Only Ride Feature */}
+        <div className="mt-8 max-w-md bg-pink-500/20 border border-pink-300/30 rounded-xl p-4 backdrop-blur-sm">
+          <div className="flex items-center space-x-3 mb-2">
+            <div className="w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center">
+              <Shield className="text-white w-4 h-4" />
+            </div>
+            <h3 className="text-white font-semibold">NEW: Ladies-Only Rides</h3>
+          </div>
+          <p className="text-white/90 text-sm">
+            Enhanced safety with female-only driver matching for female passengers. 
+            Your security is our priority.
+          </p>
+        </div>
+
         {/* Features */}
-        <div className="grid grid-cols-3 gap-4 mt-12 max-w-md">
+        <div className="grid grid-cols-3 gap-4 mt-8 max-w-md">
           <div className="text-center">
             <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
               <Shield className="text-white w-6 h-6" />

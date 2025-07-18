@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, MapPin, Star, Car, Users, Crown, Smartphone } from "lucide-react";
+import { ArrowLeft, MapPin, Star, Car, Users, Crown, Smartphone, Shield } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
@@ -10,8 +10,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { MapContainer } from "@/components/map-container";
+import { LadiesOnlyInfo } from "@/components/ladies-only-info";
 
-type RideType = "standard" | "share" | "premium";
+type RideType = "standard" | "share" | "premium" | "ladies_only";
 
 export default function RideRequest() {
   const [, setLocation] = useLocation();
@@ -67,6 +68,16 @@ export default function RideRequest() {
       return;
     }
 
+    // Check if ladies-only ride is selected and user gender
+    if (selectedRideType === "ladies_only" && user?.gender !== "female") {
+      toast({
+        title: "Ladies Only Ride",
+        description: "This ride type is available only for verified female passengers",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const rideData = {
       passengerId: user!.id,
       pickupLocation: {
@@ -114,6 +125,15 @@ export default function RideRequest() {
       price: Math.round((fareEstimate?.fare || 420) * 1.5),
       time: "22 min",
       color: "bg-yellow-500",
+    },
+    {
+      type: "ladies_only" as RideType,
+      name: "AfriRide Ladies",
+      description: "Female drivers only • 4 min away",
+      icon: Shield,
+      price: Math.round((fareEstimate?.fare || 420) * 1.1),
+      time: "23 min",
+      color: "bg-pink-500",
     },
   ];
 
@@ -216,6 +236,13 @@ export default function RideRequest() {
             </Card>
           ))}
         </div>
+        
+        {/* Ladies-Only Information */}
+        {selectedRideType === "ladies_only" && (
+          <div className="mt-4">
+            <LadiesOnlyInfo />
+          </div>
+        )}
       </div>
 
       {/* Payment Method */}

@@ -77,6 +77,18 @@ export default function Profile() {
                 <p className="font-medium">{user?.phone || "+27 82 123 4567"}</p>
               </div>
             </div>
+            {user?.gender && (
+              <div className="flex items-center space-x-3">
+                <User className="w-5 h-5 text-gray-400" />
+                <div>
+                  <p className="text-sm text-gray-500">Gender</p>
+                  <p className="font-medium capitalize">{user.gender.replace('_', ' ')}</p>
+                  {user.gender === 'female' && user.userType === 'driver' && (
+                    <p className="text-xs text-pink-600">✓ Eligible for ladies-only rides</p>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="flex items-center space-x-3">
               <MapPin className="w-5 h-5 text-gray-400" />
               <div>

@@ -9,6 +9,10 @@ export const users = pgTable("users", {
   phone: text("phone").notNull().unique(),
   password: text("password").notNull(),
   userType: text("user_type").notNull(), // 'passenger' | 'driver' | 'admin' | 'superadmin'
+  gender: text("gender"), // 'male' | 'female' | 'other' | 'prefer_not_to_say'
+  dateOfBirth: timestamp("date_of_birth"),
+  isVerifiedFemale: boolean("is_verified_female").default(false), // For ladies-only rides
+  femaleVerificationDate: timestamp("female_verification_date"),
   isOnline: boolean("is_online").default(false),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalRatings: integer("total_ratings").default(0),
@@ -96,7 +100,7 @@ export const rides = pgTable("rides", {
   status: text("status").notNull().default("requested"), // 'requested' | 'accepted' | 'picked_up' | 'in_progress' | 'completed' | 'cancelled'
   paymentMethod: text("payment_method").notNull(), // 'cash' | 'mpesa'
   paymentStatus: text("payment_status").default("pending"), // 'pending' | 'completed'
-  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium'
+  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only'
   createdAt: timestamp("created_at").defaultNow(),
   completedAt: timestamp("completed_at"),
 });
@@ -161,7 +165,7 @@ export const appSettings = pgTable("app_settings", {
 
 export const rideRates = pgTable("ride_rates", {
   id: serial("id").primaryKey(),
-  rideType: text("ride_type").notNull(), // 'standard', 'share', 'premium'
+  rideType: text("ride_type").notNull(), // 'standard', 'share', 'premium', 'ladies_only'
   baseRate: decimal("base_rate", { precision: 8, scale: 2 }).notNull(),
   perKmRate: decimal("per_km_rate", { precision: 8, scale: 2 }).notNull(),
   perMinuteRate: decimal("per_minute_rate", { precision: 8, scale: 2 }).notNull(),

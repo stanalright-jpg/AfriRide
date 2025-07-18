@@ -236,6 +236,7 @@ export class MemStorage implements IStorage {
       phone: "+27831234567",
       password: "password123",
       userType: "passenger",
+      gender: "female",
       isOnline: false,
       rating: "4.9",
       totalRatings: 50,
@@ -244,7 +245,7 @@ export class MemStorage implements IStorage {
     };
     this.users.set(2, passenger);
 
-    // Create test driver
+    // Create test driver (male)
     const driverUser: User = {
       id: 3,
       name: "Thabo Mokoena",
@@ -252,6 +253,7 @@ export class MemStorage implements IStorage {
       phone: "+27827654321",
       password: "password123",
       userType: "driver",
+      gender: "male",
       isOnline: true,
       rating: "4.8",
       totalRatings: 200,
@@ -259,6 +261,23 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
     };
     this.users.set(3, driverUser);
+
+    // Create female driver for ladies-only rides
+    const femaleDriverUser: User = {
+      id: 4,
+      name: "Zanele Dlamini",
+      email: "zanele@example.com",
+      phone: "+27823456789",
+      password: "password123",
+      userType: "driver",
+      gender: "female",
+      isOnline: true,
+      rating: "4.9",
+      totalRatings: 150,
+      isSuperAdmin: false,
+      createdAt: new Date(),
+    };
+    this.users.set(4, femaleDriverUser);
 
     const driverProfile: Driver = {
       id: 1,
@@ -274,8 +293,23 @@ export class MemStorage implements IStorage {
     };
     this.drivers.set(1, driverProfile);
 
-    this.currentUserId = 4;
-    this.currentDriverId = 2;
+    // Female driver profile
+    const femaleDriverProfile: Driver = {
+      id: 2,
+      userId: 4,
+      vehicleRegistration: "GP 456 DEF",
+      vehicleModel: "Honda Civic",
+      vehicleColor: "White",
+      licenseNumber: "DL789012",
+      isVerified: true,
+      currentLocation: { lat: -25.7461, lng: 28.1881 }, // Pretoria
+      totalEarnings: "9800.00",
+      totalTrips: 62,
+    };
+    this.drivers.set(2, femaleDriverProfile);
+
+    this.currentUserId = 5;
+    this.currentDriverId = 3;
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -356,7 +390,30 @@ export class MemStorage implements IStorage {
     return driversWithUsers;
   }
 
+  async getAvailableFemaleDrivers(): Promise<(Driver & { user: User })[]> {
+    const onlineUsers = Array.from(this.users.values()).filter(user => 
+      user.userType === "driver" && user.isOnline && user.gender === "female"
+    );
+    
+    const driversWithUsers: (Driver & { user: User })[] = [];
+    for (const user of onlineUsers) {
+      const driver = await this.getDriverByUserId(user.id);
+      if (driver) {
+        driversWithUsers.push({ ...driver, user });
+      }
+    }
+    return driversWithUsers;
+  }
+
   async createRide(insertRide: InsertRide): Promise<Ride> {
+    // For ladies-only rides, validate that the passenger is female
+    if (insertRide.rideType === "ladies_only") {
+      const passenger = await this.getUser(insertRide.passengerId);
+      if (!passenger || passenger.gender !== "female") {
+        throw new Error("Ladies-only rides are available only for female passengers");
+      }
+    }
+
     const ride: Ride = {
       ...insertRide,
       id: this.currentRideId++,
