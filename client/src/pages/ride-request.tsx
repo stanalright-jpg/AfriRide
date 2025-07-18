@@ -79,7 +79,7 @@ export default function RideRequest() {
         lng: 28.0653,
         address: dropoffLocation,
       },
-      fare: fareEstimate?.fare || 420,
+      fare: String(fareEstimate?.fare || 420),
       rideType: selectedRideType,
       paymentMethod,
     };
