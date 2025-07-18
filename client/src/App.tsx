@@ -64,9 +64,11 @@ function App() {
       <LanguageProvider>
         <AuthProvider>
           <TooltipProvider>
-            <Toaster />
-            <Router />
-            <BottomNavigation />
+            <div>
+              <Toaster />
+              <Router />
+              <BottomNavigation />
+            </div>
           </TooltipProvider>
         </AuthProvider>
       </LanguageProvider>
