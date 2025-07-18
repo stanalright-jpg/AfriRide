@@ -204,8 +204,9 @@ export default function ActiveRide() {
           showRoute 
           height="h-64"
           markers={[
-            { lat: -1.2921, lng: 36.8219, type: "pickup" },
-            { lat: -1.3032, lng: 36.8856, type: "dropoff" }
+            { lat: -25.7461, lng: 28.1881, type: "pickup" },
+            { lat: -25.7520, lng: 28.2000, type: "dropoff" },
+            { lat: -25.7490, lng: 28.1940, type: "driver" }
           ]}
         />
         

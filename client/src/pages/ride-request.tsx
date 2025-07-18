@@ -171,7 +171,13 @@ export default function RideRequest() {
 
       {/* Map */}
       <div className="px-6 py-4">
-        <MapContainer showRoute={!!dropoffLocation} />
+        <MapContainer 
+          showRoute={!!dropoffLocation} 
+          markers={dropoffLocation ? [
+            { lat: -25.7461, lng: 28.1881, type: "pickup" },
+            { lat: -25.7520, lng: 28.2000, type: "dropoff" }
+          ] : []}
+        />
       </div>
 
       {/* Ride Options */}
