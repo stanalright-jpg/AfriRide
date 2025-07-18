@@ -1690,5 +1690,159 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Driver verification and background check endpoints
+  app.get("/api/driver/verification/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const verificationSteps = await storage.getDriverVerificationSteps(driverId);
+      const documents = await storage.getDriverDocuments(driverId);
+      const backgroundChecks = await storage.getBackgroundChecks(driverId);
+      const driver = await storage.getDriver(driverId);
+      
+      res.json({
+        driver,
+        verificationSteps,
+        documents,
+        backgroundChecks
+      });
+    } catch (error) {
+      console.error("Error fetching verification data:", error);
+      res.status(500).json({ error: "Failed to fetch verification data" });
+    }
+  });
+
+  app.post("/api/driver/documents", async (req, res) => {
+    try {
+      const document = await storage.createDriverDocument(req.body);
+      
+      // Check if this completes a verification step
+      await storage.updateVerificationStep(req.body.driverId, "document_upload", {
+        stepStatus: "completed",
+        completedAt: new Date(),
+        notes: `${req.body.documentType} uploaded successfully`
+      });
+      
+      res.json(document);
+    } catch (error) {
+      console.error("Error uploading document:", error);
+      res.status(400).json({ error: "Invalid document data" });
+    }
+  });
+
+  app.post("/api/driver/verification/:driverId/initialize", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      await storage.initializeVerificationWorkflow(driverId);
+      res.json({ success: true, message: "Verification workflow initialized" });
+    } catch (error) {
+      console.error("Error initializing verification workflow:", error);
+      res.status(500).json({ error: "Failed to initialize verification workflow" });
+    }
+  });
+
+  app.post("/api/driver/background-check", async (req, res) => {
+    try {
+      const { driverId, checkType } = req.body;
+      
+      // Simulate background check initiation
+      const backgroundCheck = await storage.createBackgroundCheck({
+        driverId,
+        checkType,
+        provider: "afriride_internal",
+        status: "pending",
+        requestedAt: new Date(),
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
+      });
+      
+      // For demo purposes, simulate an async background check process
+      setTimeout(async () => {
+        try {
+          // Simulate background check results
+          const mockResults = {
+            criminal: { result: "clear", score: 95, details: { offenses: 0, clean_record: true } },
+            driving_record: { result: "clear", score: 88, details: { violations: 1, points: 2, last_violation: "2022-03-15" } },
+            identity: { result: "clear", score: 100, details: { verified: true, confidence: "high" } }
+          };
+          
+          const result = mockResults[checkType as keyof typeof mockResults] || { result: "clear", score: 90, details: {} };
+          
+          await storage.updateBackgroundCheck(backgroundCheck.id, {
+            status: "completed",
+            result: result.result,
+            score: result.score,
+            details: result.details,
+            completedAt: new Date()
+          });
+          
+          // Update verification step
+          await storage.updateVerificationStep(driverId, "background_check", {
+            stepStatus: result.result === "clear" ? "completed" : "failed",
+            completedAt: new Date(),
+            notes: `${checkType} background check ${result.result}`
+          });
+          
+          console.log(`Background check ${backgroundCheck.id} completed: ${result.result}`);
+        } catch (error) {
+          console.error("Error completing background check:", error);
+        }
+      }, 5000); // 5 second delay for demo
+      
+      res.json({ 
+        success: true, 
+        backgroundCheckId: backgroundCheck.id,
+        message: "Background check initiated successfully"
+      });
+    } catch (error) {
+      console.error("Error initiating background check:", error);
+      res.status(500).json({ error: "Failed to initiate background check" });
+    }
+  });
+
+  app.patch("/api/driver/verification/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const { verificationStatus, verificationNotes, backgroundCheckStatus, verificationScore, riskLevel } = req.body;
+      
+      const driver = await storage.updateDriver(driverId, {
+        verificationStatus,
+        verificationNotes,
+        backgroundCheckStatus,
+        verificationScore,
+        riskLevel,
+        verificationCompletedAt: verificationStatus === "approved" ? new Date() : undefined,
+        isVerified: verificationStatus === "approved"
+      });
+      
+      // Create notification for driver
+      const driverUser = await storage.getUserByDriverId(driverId);
+      if (driverUser) {
+        await storage.createNotification({
+          userId: driverUser.id,
+          title: `Verification ${verificationStatus}`,
+          body: verificationStatus === "approved" 
+            ? "Congratulations! Your verification is complete. You can now start accepting rides."
+            : `Your verification status has been updated to: ${verificationStatus}`,
+          type: "verification",
+          data: { driverId, verificationStatus }
+        });
+      }
+      
+      res.json(driver);
+    } catch (error) {
+      console.error("Error updating verification status:", error);
+      res.status(500).json({ error: "Failed to update verification status" });
+    }
+  });
+
+  app.get("/api/admin/verification-queue", async (req, res) => {
+    try {
+      const pendingVerifications = await storage.getPendingVerifications();
+      res.json(pendingVerifications);
+    } catch (error) {
+      console.error("Error fetching verification queue:", error);
+      res.status(500).json({ error: "Failed to fetch verification queue" });
+    }
+  });
+
   return httpServer;
 }

@@ -553,8 +553,177 @@ export class DatabaseStorage implements IStorage {
     }).where(eq(drivers.id, driverId));
   }
 
-  // Missing methods to satisfy IStorage interface
+  // Background check operations
+  async createBackgroundCheck(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult> {
+    const [newCheck] = await db.insert(backgroundCheckResults).values(check).returning();
+    return newCheck;
+  }
+
+  async getBackgroundChecks(driverId: number): Promise<BackgroundCheckResult[]> {
+    return await db.select().from(backgroundCheckResults)
+      .where(eq(backgroundCheckResults.driverId, driverId))
+      .orderBy(desc(backgroundCheckResults.requestedAt));
+  }
+
+  async updateBackgroundCheck(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined> {
+    const [check] = await db.update(backgroundCheckResults).set(updates).where(eq(backgroundCheckResults.id, id)).returning();
+    return check || undefined;
+  }
+
+  // Driver verification step operations
+  async getDriverVerificationSteps(driverId: number): Promise<DriverVerificationStep[]> {
+    return await db.select().from(driverVerificationSteps)
+      .where(eq(driverVerificationSteps.driverId, driverId))
+      .orderBy(driverVerificationSteps.stepOrder);
+  }
+
+  async updateVerificationStep(driverId: number, stepName: string, updates: Partial<DriverVerificationStep>): Promise<void> {
+    await db.update(driverVerificationSteps).set(updates).where(
+      and(
+        eq(driverVerificationSteps.driverId, driverId),
+        eq(driverVerificationSteps.stepName, stepName)
+      )
+    );
+  }
+
   async initializeVerificationWorkflow(driverId: number): Promise<void> {
-    return this.initializeDriverVerificationWorkflow(driverId);
+    const verificationSteps = [
+      {
+        driverId,
+        stepName: "document_upload",
+        stepOrder: 1,
+        requirements: "Upload required documents (ID, License, Vehicle Registration, Insurance, PrDP)",
+        stepStatus: "pending" as const
+      },
+      {
+        driverId,
+        stepName: "identity_check",
+        stepOrder: 2,
+        requirements: "Verify identity against official records",
+        stepStatus: "pending" as const
+      },
+      {
+        driverId,
+        stepName: "background_check",
+        stepOrder: 3,
+        requirements: "Complete criminal and driving record checks",
+        stepStatus: "pending" as const
+      },
+      {
+        driverId,
+        stepName: "vehicle_inspection",
+        stepOrder: 4,
+        requirements: "Vehicle inspection and safety check",
+        stepStatus: "pending" as const
+      },
+      {
+        driverId,
+        stepName: "training_completion",
+        stepOrder: 5,
+        requirements: "Complete driver training modules",
+        stepStatus: "pending" as const
+      }
+    ];
+
+    await db.insert(driverVerificationSteps).values(verificationSteps);
+  }
+
+  // Admin verification operations
+  async getPendingVerifications(): Promise<(Driver & { user: User })[]> {
+    const result = await db
+      .select()
+      .from(drivers)
+      .innerJoin(users, eq(drivers.userId, users.id))
+      .where(or(
+        eq(drivers.verificationStatus, "pending"),
+        eq(drivers.verificationStatus, "in_review")
+      ));
+    
+    return result.map(row => ({
+      ...row.drivers,
+      user: row.users
+    }));
+  }
+
+  async getUserByDriverId(driverId: number): Promise<User | undefined> {
+    const [driver] = await db.select().from(drivers).where(eq(drivers.id, driverId));
+    if (!driver) return undefined;
+    
+    const [user] = await db.select().from(users).where(eq(users.id, driver.userId));
+    return user || undefined;
+  }
+
+  async getDriver(driverId: number): Promise<Driver | undefined> {
+    const [driver] = await db.select().from(drivers).where(eq(drivers.id, driverId));
+    return driver || undefined;
+  }
+
+  // Document operations with database
+  async createDriverDocument(document: InsertDriverDocument): Promise<DriverDocument> {
+    const [newDocument] = await db.insert(driverDocuments).values(document).returning();
+    return newDocument;
+  }
+
+  async getDriverDocuments(driverId: number): Promise<DriverDocument[]> {
+    return await db.select().from(driverDocuments)
+      .where(eq(driverDocuments.driverId, driverId))
+      .orderBy(desc(driverDocuments.uploadedAt));
+  }
+
+  async updateDriverDocument(id: number, updates: Partial<DriverDocument>): Promise<DriverDocument | undefined> {
+    const [document] = await db.update(driverDocuments).set(updates).where(eq(driverDocuments.id, id)).returning();
+    return document || undefined;
+  }
+
+  async deleteDriverDocument(id: number): Promise<void> {
+    await db.delete(driverDocuments).where(eq(driverDocuments.id, id));
+  }
+
+  // Background check results (legacy compatibility)
+  async createBackgroundCheckResult(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult> {
+    return this.createBackgroundCheck(check);
+  }
+
+  async getBackgroundCheckResults(driverId: number): Promise<BackgroundCheckResult[]> {
+    return this.getBackgroundChecks(driverId);
+  }
+
+  async updateBackgroundCheckResult(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined> {
+    return this.updateBackgroundCheck(id, updates);
+  }
+
+  // Verification workflow operations
+  async createDriverVerificationStep(step: InsertDriverVerificationStep): Promise<DriverVerificationStep> {
+    const [newStep] = await db.insert(driverVerificationSteps).values(step).returning();
+    return newStep;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  async getAllDrivers(): Promise<Driver[]> {
+    return await db.select().from(drivers);
+  }
+
+  async getChatMessagesBetween(userId1: number, userId2: number): Promise<ChatMessage[]> {
+    return await db.select().from(chatMessages).where(
+      or(
+        and(eq(chatMessages.senderId, userId1), eq(chatMessages.receiverId, userId2)),
+        and(eq(chatMessages.senderId, userId2), eq(chatMessages.receiverId, userId1))
+      )
+    ).orderBy(chatMessages.sentAt);
+  }
+
+  async markChatMessagesAsRead(sessionId: number, userId: number): Promise<void> {
+    await db.update(chatMessages).set({ 
+      isRead: true, 
+      readAt: new Date() 
+    }).where(
+      and(
+        eq(chatMessages.sessionId, sessionId),
+        eq(chatMessages.receiverId, userId)
+      )
+    );
   }
 }

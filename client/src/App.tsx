@@ -17,6 +17,7 @@ import RideRequest from "@/pages/ride-request";
 import ActiveRide from "@/pages/active-ride";
 import NotFound from "@/pages/not-found";
 import SuperAdminDashboard from "./pages/superadmin-dashboard";
+import AdminVerificationQueue from "./pages/admin-verification-queue";
 import { DriverTraining } from "./pages/driver-training";
 import { LiveChat } from "./pages/live-chat";
 import PaymentSelection from "./pages/payment-selection";
@@ -44,6 +45,7 @@ function Router() {
       <Route path="/large-delivery" component={LargeDelivery} />
       <Route path="/active-ride" component={ActiveRide} />
       <Route path="/superadmin" component={SuperAdminDashboard} />
+      <Route path="/admin/verification-queue" component={AdminVerificationQueue} />
       <Route path="/driver-training" component={DriverTraining} />
       <Route path="/live-chat" component={LiveChat} />
       <Route path="/payment" component={PaymentSelection} />

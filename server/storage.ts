@@ -69,9 +69,19 @@ export interface IStorage {
   deleteDriverDocument(id: number): Promise<void>;
   
   // Background check operations
-  createBackgroundCheckResult(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult>;
-  getBackgroundCheckResults(driverId: number): Promise<BackgroundCheckResult[]>;
-  updateBackgroundCheckResult(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined>;
+  createBackgroundCheck(check: InsertBackgroundCheckResult): Promise<BackgroundCheckResult>;
+  getBackgroundChecks(driverId: number): Promise<BackgroundCheckResult[]>;
+  updateBackgroundCheck(id: number, updates: Partial<BackgroundCheckResult>): Promise<BackgroundCheckResult | undefined>;
+  
+  // Driver verification step operations
+  getDriverVerificationSteps(driverId: number): Promise<DriverVerificationStep[]>;
+  updateVerificationStep(driverId: number, stepName: string, updates: Partial<DriverVerificationStep>): Promise<void>;
+  initializeVerificationWorkflow(driverId: number): Promise<void>;
+  
+  // Admin verification operations
+  getPendingVerifications(): Promise<(Driver & { user: User })[]>;
+  getUserByDriverId(driverId: number): Promise<User | undefined>;
+  getDriver(driverId: number): Promise<Driver | undefined>;
   
   // Verification workflow operations
   createDriverVerificationStep(step: InsertDriverVerificationStep): Promise<DriverVerificationStep>;
