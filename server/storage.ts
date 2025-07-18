@@ -138,6 +138,9 @@ export interface IStorage {
   // Driver rating penalty system
   checkDriverRatingPenalty(driverId: number): Promise<boolean>;
   suspendDriverForLowRating(driverId: number): Promise<void>;
+  
+  // Female-only ride support
+  getFemaleDrivers(): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
