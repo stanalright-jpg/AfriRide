@@ -1317,6 +1317,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Payment routes
+  app.get("/api/payment/methods", async (req, res) => {
+    try {
+      const { PAYMENT_PROVIDERS_BY_COUNTRY, SA_PAYMENT_PROVIDERS } = await import("./payments");
+      const countryCode = req.query.country as string || 'ZA';
+      const paymentMethods = PAYMENT_PROVIDERS_BY_COUNTRY[countryCode as keyof typeof PAYMENT_PROVIDERS_BY_COUNTRY] || SA_PAYMENT_PROVIDERS;
+      res.json({ paymentMethods, countryCode });
+    } catch (error) {
+      console.error("Error loading payment methods:", error);
+      res.status(500).json({ message: "Failed to load payment methods" });
+    }
+  });
+
+  app.post("/api/payment/calculate-fare", async (req, res) => {
+    try {
+      const { calculateFare } = await import("./payments");
+      const { distance, duration, rideType, isRushHour, countryCode } = req.body;
+      const fare = calculateFare(
+        distance || 5, 
+        duration || 15, 
+        rideType || 'standard', 
+        isRushHour || false, 
+        countryCode || 'ZA'
+      );
+      res.json(fare);
+    } catch (error) {
+      console.error("Error calculating fare:", error);
+      res.status(500).json({ message: "Failed to calculate fare" });
+    }
+  });
+
+  app.post("/api/payment/initiate", async (req, res) => {
+    try {
+      const { processPayment } = await import("./payments");
+      const { paymentMethod, amount, reference, customerData } = req.body;
+      
+      if (!paymentMethod || !amount || !reference || !customerData) {
+        return res.status(400).json({ message: "Missing required payment data" });
+      }
+
+      const result = await processPayment(paymentMethod, amount, reference, customerData);
+      res.json(result);
+    } catch (error) {
+      console.error("Error initiating payment:", error);
+      res.status(500).json({ message: "Failed to initiate payment" });
+    }
+  });
+
+  // Payment webhooks
+  app.post("/api/payment/ozow/notify", async (req, res) => {
+    try {
+      const { handleOzowNotification } = await import("./payments");
+      handleOzowNotification(req, res);
+    } catch (error) {
+      console.error("Error handling Ozow notification:", error);
+      res.status(500).send('Error');
+    }
+  });
+
+  app.post("/api/payment/payfast/notify", async (req, res) => {
+    try {
+      const { handlePayFastNotification } = await import("./payments");
+      handlePayFastNotification(req, res);
+    } catch (error) {
+      console.error("Error handling PayFast notification:", error);
+      res.status(500).send('Error');
+    }
+  });
+
+  // Wallet routes
+  app.get("/api/wallet/balance/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const balance = await storage.getWalletBalance(userId);
+      res.json({ balance: balance || 0 });
+    } catch (error) {
+      console.error("Error getting wallet balance:", error);
+      res.status(500).json({ message: "Failed to get wallet balance" });
+    }
+  });
+
+  app.post("/api/wallet/topup", async (req, res) => {
+    try {
+      const { userId, amount, paymentMethod } = req.body;
+      // Process topup payment and add to wallet
+      const result = await storage.addWalletFunds(userId, amount);
+      res.json(result);
+    } catch (error) {
+      console.error("Error topping up wallet:", error);
+      res.status(500).json({ message: "Failed to top up wallet" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

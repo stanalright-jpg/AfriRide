@@ -45,12 +45,8 @@ export default function QuickLogin() {
   // Quick login mutation
   const quickLoginMutation = useMutation({
     mutationFn: async (userId: number) => {
-      const response = await apiRequest('/api/auth/quick-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId })
-      });
-      return response;
+      const response = await apiRequest('POST', '/api/auth/quick-login', { userId });
+      return response.json();
     },
     onSuccess: (data) => {
       setUser(data.user);

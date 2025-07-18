@@ -56,7 +56,7 @@ export default function DriverDashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pb-16 sm:pb-20">
       {/* Header */}
       <div className="bg-amber-800 text-white px-6 py-4 shadow-lg">
         <div className="flex items-center justify-between">
@@ -259,24 +259,26 @@ export default function DriverDashboard() {
       </div>
 
       {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-4">
-        <div className="flex justify-around">
-          <Button variant="ghost" className="text-amber-800 flex flex-col items-center space-y-1">
-            <Gauge className="w-5 h-5" />
-            <span className="text-xs">{t("dashboard")}</span>
-          </Button>
-          <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1">
-            <History className="w-5 h-5" />
-            <span className="text-xs">{t("history")}</span>
-          </Button>
-          <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1">
-            <BarChart3 className="w-5 h-5" />
-            <span className="text-xs">{t("earnings")}</span>
-          </Button>
-          <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1">
-            <UserIcon className="w-5 h-5" />
-            <span className="text-xs">{t("profile")}</span>
-          </Button>
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 safe-area-inset-bottom z-50">
+        <div className="max-w-screen-sm mx-auto px-4 sm:px-6 py-2 sm:py-4">
+          <div className="flex justify-around items-center">
+            <Button variant="ghost" className="text-amber-800 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+              <Gauge className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-xs font-medium truncate">{t("dashboard")}</span>
+            </Button>
+            <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+              <History className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-xs font-medium truncate">{t("history")}</span>
+            </Button>
+            <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+              <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-xs font-medium truncate">{t("earnings")}</span>
+            </Button>
+            <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+              <UserIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-xs font-medium truncate">{t("profile")}</span>
+            </Button>
+          </div>
         </div>
       </div>
     </div>

@@ -410,6 +410,29 @@ export const driverTrainingProgress = pgTable("driver_training_progress", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Payment transactions table (South African payment methods)
+export const paymentTransactions = pgTable("payment_transactions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  rideId: integer("ride_id").references(() => rides.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").default("ZAR"),
+  paymentMethod: text("payment_method").notNull(),
+  paymentProvider: text("payment_provider"),
+  transactionReference: text("transaction_reference"),
+  externalTransactionId: text("external_transaction_id"),
+  status: text("status").default("pending"),
+  statusMessage: text("status_message"),
+  paymentUrl: text("payment_url"),
+  qrCode: text("qr_code"),
+  initiatedAt: timestamp("initiated_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  failedAt: timestamp("failed_at"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // M-Pesa transactions
 export const mpesaTransactions = pgTable("mpesa_transactions", {
   id: serial("id").primaryKey(),
@@ -471,6 +494,13 @@ export const insertDriverTrainingProgressSchema = createInsertSchema(driverTrain
   id: true,
   createdAt: true,
   completedAt: true,
+});
+
+export const insertPaymentTransactionSchema = createInsertSchema(paymentTransactions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  initiatedAt: true,
 });
 
 export const insertMpesaTransactionSchema = createInsertSchema(mpesaTransactions).omit({

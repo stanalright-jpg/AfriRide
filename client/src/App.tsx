@@ -18,6 +18,7 @@ import NotFound from "@/pages/not-found";
 import SuperAdminDashboard from "./pages/superadmin-dashboard";
 import { DriverTraining } from "./pages/driver-training";
 import { LiveChat } from "./pages/live-chat";
+import PaymentSelection from "./pages/payment-selection";
 
 function Router() {
   return (
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/superadmin" component={SuperAdminDashboard} />
       <Route path="/driver-training" component={DriverTraining} />
       <Route path="/live-chat" component={LiveChat} />
+      <Route path="/payment" component={PaymentSelection} />
       <Route component={NotFound} />
     </Switch>
   );
