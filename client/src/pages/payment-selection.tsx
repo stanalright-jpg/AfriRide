@@ -9,7 +9,7 @@ import {
   CreditCard, Wallet, QrCode, Banknote, Smartphone, 
   Shield, CheckCircle, Clock, ArrowLeft, ExternalLink
 } from "lucide-react";
-import { useAuth } from "@/contexts/auth-context";
+import { useAuth } from "@/contexts/simple-context";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";

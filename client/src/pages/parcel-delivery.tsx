@@ -7,8 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Package, Clock, MapPin } from "lucide-react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/auth-context";
-import { useLanguage } from "@/contexts/language-context";
+import { useAuth } from "@/contexts/simple-context";
+import { useLanguage } from "@/contexts/simple-context";
 
 export default function ParcelDelivery() {
   const [, setLocation] = useLocation();
