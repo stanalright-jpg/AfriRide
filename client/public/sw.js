@@ -1,9 +1,10 @@
-const CACHE_NAME = 'afriride-v1';
+const CACHE_NAME = 'afriride-v1.0.1';
 const urlsToCache = [
   '/',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
-  '/manifest.json'
+  '/manifest.json',
+  '/pwa-192x192.svg',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png'
 ];
 
 self.addEventListener('install', function(event) {

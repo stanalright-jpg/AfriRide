@@ -21,22 +21,43 @@ export default function Welcome() {
 
     window.addEventListener('beforeinstallprompt', handler);
 
+    // Check if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      setShowInstallPrompt(false);
+    }
+
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) {
-      // Fallback: Show instructions if PWA prompt not available
-      alert('To install AfriRide:\n\n1. On Android Chrome: Tap menu (⋮) > "Add to Home screen"\n2. On iPhone Safari: Tap share button > "Add to Home Screen"\n3. The app will appear on your home screen like a native app');
+      // Fallback: Show device-specific instructions
+      const userAgent = navigator.userAgent;
+      let instructions = '';
+      
+      if (/Android/i.test(userAgent)) {
+        instructions = 'To install AfriRide on Android:\n\n1. Tap Chrome menu (⋮) in top right\n2. Select "Add to Home screen"\n3. Tap "Add"\n4. AfriRide will appear on your home screen\n\nAfter installation, it works like a native app!';
+      } else if (/iPhone|iPad/i.test(userAgent)) {
+        instructions = 'To install AfriRide on iPhone/iPad:\n\n1. Tap the Share button (📤) in Safari\n2. Scroll down and select "Add to Home Screen"\n3. Tap "Add"\n\nAfriRide will appear on your home screen!';
+      } else {
+        instructions = 'To install AfriRide:\n\n1. Look for an install icon in your browser address bar\n2. Or check browser menu for "Install AfriRide"\n3. Click to install as an app\n\nIt will work like a native application!';
+      }
+      
+      alert(instructions);
       return;
     }
 
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    
-    if (outcome === 'accepted') {
-      setDeferredPrompt(null);
-      setShowInstallPrompt(false);
+    try {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+        setShowInstallPrompt(false);
+        alert('AfriRide installed successfully! You can now access it from your home screen.');
+      }
+    } catch (error) {
+      console.error('Installation failed:', error);
     }
   };
 
@@ -112,44 +133,29 @@ export default function Welcome() {
             Install AfriRide App
           </Button>
           
-          {/* Download Options */}
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              onClick={() => {
-                // For Android: Create downloadable APK
-                const link = document.createElement('a');
-                link.href = '/afriride.apk';
-                link.download = 'AfriRide.apk';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                
-                // Show success message
-                setTimeout(() => {
-                  alert('AfriRide APK downloaded! Check your downloads folder and enable "Install from unknown sources" in Android settings to install.');
-                }, 100);
-              }}
-              variant="outline"
-              className="bg-green-600/90 text-white border-green-400 hover:bg-green-700 py-2.5"
-              size="sm"
-            >
-              <Download className="mr-1 w-4 h-4" />
-              Android APK
-            </Button>
-            
-            <Button
-              onClick={() => {
-                // Show iOS installation guide
-                alert('For iPhone/iPad:\n\n1. Open this site in Safari\n2. Tap the Share button (📤)\n3. Select "Add to Home Screen"\n4. Tap "Add" to install\n\nThe app will appear on your home screen!');
-              }}
-              variant="outline" 
-              className="bg-blue-600/90 text-white border-blue-400 hover:bg-blue-700 py-2.5"
-              size="sm"
-            >
-              <Smartphone className="mr-1 w-4 h-4" />
-              iOS Install
-            </Button>
-          </div>
+          {/* PWA Installation Guide */}
+          <Button
+            onClick={() => {
+              const userAgent = navigator.userAgent;
+              let instructions = '';
+              
+              if (/Android/i.test(userAgent)) {
+                instructions = 'For Android:\n\n1. Open Chrome menu (⋮)\n2. Tap "Add to Home screen"\n3. Tap "Add"\n4. AfriRide will appear on your home screen\n\nOr use "Install AfriRide App" button above if available.';
+              } else if (/iPhone|iPad/i.test(userAgent)) {
+                instructions = 'For iPhone/iPad:\n\n1. Open this site in Safari\n2. Tap the Share button (📤)\n3. Select "Add to Home Screen"\n4. Tap "Add"\n\nThe app will appear on your home screen!';
+              } else {
+                instructions = 'To install AfriRide:\n\n• Chrome/Edge: Click install icon in address bar\n• Or use browser menu > "Install AfriRide"\n• The app will work like a native app';
+              }
+              
+              alert(instructions);
+            }}
+            variant="outline"
+            className="w-full bg-blue-600/90 text-white border-blue-400 hover:bg-blue-700 py-2.5"
+            size="sm"
+          >
+            <Smartphone className="mr-2 w-4 h-4" />
+            How to Install
+          </Button>
           
           <p className="text-white/80 text-center text-xs">
             Install directly to your device for offline access and native app experience
