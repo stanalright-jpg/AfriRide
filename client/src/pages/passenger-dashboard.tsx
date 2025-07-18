@@ -195,19 +195,35 @@ export default function PassengerDashboard() {
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 safe-area-inset-bottom z-50">
         <div className="max-w-screen-sm mx-auto px-4 sm:px-6 py-2 sm:py-4">
           <div className="flex justify-around items-center">
-            <Button variant="ghost" className="text-orange-500 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+            <Button 
+              variant="ghost" 
+              className="text-orange-500 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2"
+              onClick={() => setLocation("/passenger")}
+            >
               <Home className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-xs font-medium truncate">{t("home")}</span>
             </Button>
-            <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+            <Button 
+              variant="ghost" 
+              className="text-gray-400 hover:text-orange-500 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2"
+              onClick={() => setLocation("/ride-history")}
+            >
               <History className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-xs font-medium truncate">{t("history")}</span>
             </Button>
-            <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+            <Button 
+              variant="ghost" 
+              className="text-gray-400 hover:text-orange-500 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2"
+              onClick={() => setLocation("/profile")}
+            >
               <UserIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-xs font-medium truncate">{t("profile")}</span>
             </Button>
-            <Button variant="ghost" className="text-gray-400 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2">
+            <Button 
+              variant="ghost" 
+              className="text-gray-400 hover:text-orange-500 flex flex-col items-center space-y-1 min-w-0 flex-1 px-2 py-2"
+              onClick={() => setLocation("/live-chat")}
+            >
               <Headphones className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-xs font-medium truncate">{t("support")}</span>
             </Button>

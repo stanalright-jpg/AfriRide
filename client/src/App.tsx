@@ -19,6 +19,8 @@ import SuperAdminDashboard from "./pages/superadmin-dashboard";
 import { DriverTraining } from "./pages/driver-training";
 import { LiveChat } from "./pages/live-chat";
 import PaymentSelection from "./pages/payment-selection";
+import RideHistory from "./pages/ride-history";
+import Profile from "./pages/profile";
 
 function Router() {
   return (
@@ -36,6 +38,8 @@ function Router() {
       <Route path="/driver-training" component={DriverTraining} />
       <Route path="/live-chat" component={LiveChat} />
       <Route path="/payment" component={PaymentSelection} />
+      <Route path="/ride-history" component={RideHistory} />
+      <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );
