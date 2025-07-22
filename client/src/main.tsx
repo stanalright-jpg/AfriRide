@@ -120,6 +120,13 @@ if (rootElement) {
       </div>
     </div>
   `;
+
+  // Load React app immediately after showing static content
+  setTimeout(() => {
+    console.log('Loading React app...');
+    const root = createRoot(rootElement);
+    root.render(<App />);
+  }, 50);
 } else {
   console.error('Root element not found!');
 }
