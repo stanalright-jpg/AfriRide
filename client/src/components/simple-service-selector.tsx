@@ -1,4 +1,5 @@
 import React from 'react';
+// Use the logo from public directory for reliable loading
 
 // Simple, reliable service selector without complex dependencies
 export default function SimpleServiceSelector() {
@@ -21,19 +22,27 @@ export default function SimpleServiceSelector() {
         {/* Header with Logo */}
         <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-            <div style={{
-              background: 'rgba(255,255,255,0.2)',
-              backdropFilter: 'blur(10px)',
-              padding: '12px',
-              borderRadius: '50%',
-              marginRight: '1rem'
+            <img 
+              src="/afriride-logo.png" 
+              alt="AfriRide Logo" 
+              style={{
+                width: '80px',
+                height: '80px',
+                marginRight: '1rem',
+                filter: 'brightness(1.1)'
+              }}
+            />
+            <h1 style={{ 
+              fontSize: '2.5rem', 
+              fontWeight: 'bold', 
+              margin: 0,
+              background: 'linear-gradient(45deg, #10b981, #f59e0b)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text'
             }}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
-            </div>
-            <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', margin: 0 }}>AfriRide</h1>
+              AfriRide
+            </h1>
           </div>
           <p style={{ fontSize: '1.25rem', opacity: 0.9, marginBottom: '0.5rem' }}>Africa's Super App</p>
           <p style={{ fontSize: '1rem', opacity: 0.8 }}>Choose Your Service</p>
