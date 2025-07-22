@@ -9,6 +9,7 @@ import { CountryProvider } from "@/components/country-selector";
 import ServiceSelector from "@/components/service-selector";
 import SimpleServiceSelector from "@/components/simple-service-selector";
 import PersonalizedServiceRecommender from "@/components/personalized-service-recommender";
+import BrandedServiceSelector from "@/components/branded-service-selector";
 import Welcome from "@/pages/welcome";
 import SimpleWelcome from "@/pages/simple-welcome";
 import Auth from "@/pages/auth";
@@ -57,18 +58,26 @@ function TestApp() {
         <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
             <img 
-              src="/afriride-logo.png" 
+              src="/logo.png" 
               alt="AfriRide Logo" 
               style={{
                 width: '80px',
                 height: '80px',
                 marginRight: '1rem',
-                filter: 'brightness(1.1)'
+                filter: 'brightness(1.1) contrast(1.1)',
+                borderRadius: '8px'
               }}
               onError={(e) => {
-                // Fallback if logo doesn't load
+                // Show a location pin icon as fallback
+                const fallbackIcon = document.createElement('div');
+                fallbackIcon.innerHTML = `
+                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="margin-right: 1rem; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px;">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                `;
+                e.target.parentNode.insertBefore(fallbackIcon, e.target);
                 e.target.style.display = 'none';
-                e.target.nextSibling.style.marginLeft = '0';
               }}
             />
             <h1 style={{ 
@@ -171,7 +180,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={TestApp} />
+      <Route path="/" component={BrandedServiceSelector} />
       <Route path="/services" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />

@@ -33,7 +33,7 @@ if (rootElement) {
         <div style="max-width: 1024px; margin: 0 auto;">
           <div style="text-center; margin-bottom: 2rem; color: white;">
             <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
-              <img src="/afriride-logo.png" alt="AfriRide Logo" style="width: 80px; height: 80px; margin-right: 1rem; filter: brightness(1.1);" />
+              <img src="/logo.png" alt="AfriRide Logo" style="width: 80px; height: 80px; margin-right: 1rem; filter: brightness(1.1) contrast(1.1); border-radius: 8px;" onerror="this.style.display='none'; this.outerHTML = '<div style=\\"width: 80px; height: 80px; margin-right: 1rem; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;\\"><svg width=\\"40\\" height=\\"40\\" viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"white\\" stroke-width=\\"2\\"><path d=\\"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z\\"/><circle cx=\\"12\\" cy=\\"10\\" r=\\"3\\"/></svg></div>';" />
               <h1 style="font-size: 2.5rem; font-weight: bold; margin: 0; background: linear-gradient(45deg, #10b981, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AfriRide</h1>
             </div>
             <p style="font-size: 1.25rem; opacity: 0.9;">Africa's Super App</p>

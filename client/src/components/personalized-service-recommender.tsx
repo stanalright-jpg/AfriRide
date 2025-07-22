@@ -336,13 +336,14 @@ export default function PersonalizedServiceRecommender() {
         <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
             <img 
-              src="/afriride-logo.png" 
+              src="/logo.png" 
               alt="AfriRide Logo" 
               style={{
                 width: '80px',
                 height: '80px',
                 marginRight: '1rem',
-                filter: 'brightness(1.1)'
+                filter: 'brightness(1.1) contrast(1.1)',
+                borderRadius: '8px'
               }}
             />
             <h1 style={{ 
