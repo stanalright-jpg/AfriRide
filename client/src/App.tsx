@@ -102,7 +102,7 @@ function App() {
       </QueryClientProvider>
     );
   } catch (error) {
-    console.error('App error:', error);
+    console.error('App error in providers:', error);
     return <TestApp />;
   }
 }
