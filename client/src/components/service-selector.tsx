@@ -59,6 +59,14 @@ const services: ServiceType[] = [
     description: 'Manage your fleet of vehicles',
     route: '/fleet-dashboard',
     gradient: 'from-indigo-500 to-indigo-700'
+  },
+  {
+    id: 'heatmap',
+    name: 'City Heat Map',
+    icon: '🗺️',
+    description: 'Real-time demand visualization',
+    route: '/city-heat-map',
+    gradient: 'from-pink-500 to-pink-700'
   }
 ];
 

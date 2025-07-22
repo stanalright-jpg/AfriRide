@@ -30,6 +30,7 @@ import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
+import CityHeatMap from "./pages/city-heat-map";
 
 // Simple test component to verify rendering
 function TestApp() {
@@ -75,6 +76,7 @@ function Router() {
       <Route path="/parcel-delivery" component={ParcelDelivery} />
       <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
       <Route path="/ai-features" component={AIFeaturesPage} />
+      <Route path="/city-heat-map" component={CityHeatMap} />
       <Route path="/test" component={TestApp} />
       <Route component={NotFound} />
     </Switch>

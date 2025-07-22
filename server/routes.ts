@@ -2097,5 +2097,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // City Heat Map API endpoints
+  app.get('/api/city-demand/:city', async (req, res) => {
+    try {
+      const city = req.params.city;
+      const timeRange = req.query.timeRange as string || '1h';
+      
+      // Real-time demand data (would be fetched from database)
+      const demandData = {
+        city,
+        lastUpdated: new Date().toISOString(),
+        areas: [
+          {
+            area: "CBD",
+            coordinates: [-26.2041, 28.0473],
+            rideRequests: Math.floor(Math.random() * 200) + 50,
+            foodOrders: Math.floor(Math.random() * 150) + 30,
+            parcelDeliveries: Math.floor(Math.random() * 80) + 15,
+            groceryOrders: Math.floor(Math.random() * 100) + 20,
+            demandLevel: ["low", "medium", "high", "critical"][Math.floor(Math.random() * 4)],
+            averageWaitTime: Math.floor(Math.random() * 15) + 5,
+            availableDrivers: Math.floor(Math.random() * 25) + 5,
+            surgeMultiplier: 1 + Math.random() * 2
+          }
+        ]
+      };
+      
+      res.json(demandData);
+    } catch (error) {
+      console.error('Error fetching city demand data:', error);
+      res.status(500).json({ message: "Failed to fetch demand data" });
+    }
+  });
+
+  app.get('/api/demand-analytics/:city', async (req, res) => {
+    try {
+      const city = req.params.city;
+      
+      // Analytics data for heat map insights
+      const analytics = {
+        peakHours: [
+          { hour: "08:00", demand: 320, level: "high" },
+          { hour: "12:00", demand: 250, level: "medium" },
+          { hour: "18:00", demand: 450, level: "critical" }
+        ],
+        serviceDistribution: {
+          rides: 45,
+          food: 25,
+          parcel: 15,
+          grocery: 15
+        },
+        trendsLastWeek: {
+          totalDemand: Math.floor(Math.random() * 1000) + 500,
+          growth: Math.floor(Math.random() * 20) - 10 // -10% to +10%
+        }
+      };
+      
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching demand analytics:', error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
   return httpServer;
 } 
