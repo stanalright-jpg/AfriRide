@@ -25,16 +25,8 @@ if (rootElement) {
   // Clear the fallback HTML content first
   rootElement.innerHTML = '';
   
-  try {
-    console.log('Creating React root...');
-    const root = createRoot(rootElement);
-    console.log('Rendering App component...');
-    root.render(<App />);
-    console.log('App rendered successfully');
-  } catch (error) {
-    console.error('React render error:', error);
-    // Show a comprehensive fallback
-    rootElement.innerHTML = `
+  // Always show the fallback first, then let React take over
+  rootElement.innerHTML = `
       <div style="min-height: 100vh; background: linear-gradient(to-br, #10b981, #f59e0b, #ef4444); padding: 1.5rem;">
         <div style="max-width: 1024px; margin: 0 auto;">
           <div style="text-center; margin-bottom: 2rem; color: white;">
@@ -90,6 +82,20 @@ if (rootElement) {
         </div>
       </div>
     `;
+
+  // Try to render React app after fallback is shown
+  setTimeout(() => {
+    try {
+      console.log('Creating React root...');
+      const root = createRoot(rootElement);
+      console.log('Rendering App component...');
+      root.render(<App />);
+      console.log('App rendered successfully');
+    } catch (error) {
+      console.error('React render error:', error);
+      console.log('Fallback UI remains active');
+    }
+  }, 100);
   }
 } else {
   console.error('Root element not found!');

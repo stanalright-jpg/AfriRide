@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { LanguageProvider } from "@/contexts/language-context";
 import { CountryProvider } from "@/components/country-selector";
 import ServiceSelector from "@/components/service-selector";
+import SimpleServiceSelector from "@/components/simple-service-selector";
 import Welcome from "@/pages/welcome";
 import SimpleWelcome from "@/pages/simple-welcome";
 import Auth from "@/pages/auth";
@@ -55,7 +56,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={ServiceSelector} />
+      <Route path="/" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />
       <Route path="/auth" component={Auth} />

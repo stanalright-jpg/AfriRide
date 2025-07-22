@@ -1,0 +1,118 @@
+import React from 'react';
+
+// Simple, reliable service selector without complex dependencies
+export default function SimpleServiceSelector() {
+  const services = [
+    { id: 'city-heat-map', title: 'City Heat Map', emoji: '📊', desc: 'View real-time demand' },
+    { id: 'passenger', title: 'Book a Ride', emoji: '🚗', desc: 'Request rides from drivers' },
+    { id: 'food-delivery', title: 'Food Delivery', emoji: '🍕', desc: 'Order from restaurants' },
+    { id: 'grocery-delivery', title: 'Grocery Delivery', emoji: '🛒', desc: 'Shop from supermarkets' },
+    { id: 'parcel-delivery', title: 'Parcel Delivery', emoji: '📦', desc: 'Send packages' },
+    { id: 'driver', title: 'Drive & Earn', emoji: '💰', desc: 'Join as a driver' }
+  ];
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(to-br, #10b981, #f59e0b, #ef4444)',
+      padding: '1.5rem'
+    }}>
+      <div style={{ maxWidth: '1024px', margin: '0 auto' }}>
+        {/* Header with Logo */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <div style={{
+              background: 'rgba(255,255,255,0.2)',
+              backdropFilter: 'blur(10px)',
+              padding: '12px',
+              borderRadius: '50%',
+              marginRight: '1rem'
+            }}>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', margin: 0 }}>AfriRide</h1>
+          </div>
+          <p style={{ fontSize: '1.25rem', opacity: 0.9, marginBottom: '0.5rem' }}>Africa's Super App</p>
+          <p style={{ fontSize: '1rem', opacity: 0.8 }}>Choose Your Service</p>
+        </div>
+
+        {/* Services Grid */}
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+          gap: '1.5rem',
+          marginBottom: '3rem'
+        }}>
+          {services.map((service) => (
+            <div
+              key={service.id}
+              onClick={() => window.location.href = `/${service.id}`}
+              style={{
+                background: 'rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                textAlign: 'center',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                color: 'white'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              <div style={{
+                width: '4rem',
+                height: '4rem',
+                background: 'rgba(255,255,255,0.2)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1rem',
+                fontSize: '1.5rem'
+              }}>
+                {service.emoji}
+              </div>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>
+                {service.title}
+              </h3>
+              <p style={{ fontSize: '0.875rem', opacity: 0.8 }}>{service.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Stats */}
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(3, 1fr)', 
+          gap: '1rem', 
+          maxWidth: '24rem', 
+          margin: '0 auto' 
+        }}>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>10+</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>African Cities</div>
+          </div>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>50K+</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Active Users</div>
+          </div>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>5%</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Below Bolt</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
