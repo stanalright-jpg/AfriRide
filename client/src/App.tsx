@@ -35,20 +35,134 @@ import AIFeaturesPage from "./pages/AIFeaturesPage";
 import CityHeatMap from "./pages/city-heat-map";
 import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/contextual-help";
 
-// Simple test component to verify rendering
+// Working AfriRide main page component
 function TestApp() {
+  const services = [
+    { id: 'city-heat-map', title: 'City Heat Map', emoji: '📊', desc: 'View real-time demand', color: '#3b82f6' },
+    { id: 'passenger', title: 'Book a Ride', emoji: '🚗', desc: 'Request rides from drivers', color: '#10b981' },
+    { id: 'food-delivery', title: 'Food Delivery', emoji: '🍕', desc: 'Order from restaurants', color: '#f59e0b' },
+    { id: 'grocery-delivery', title: 'Grocery Delivery', emoji: '🛒', desc: 'Shop groceries', color: '#8b5cf6' },
+    { id: 'parcel-delivery', title: 'Parcel Delivery', emoji: '📦', desc: 'Send packages', color: '#ef4444' },
+    { id: 'driver', title: 'Drive & Earn', emoji: '💰', desc: 'Join as a driver', color: '#d97706' }
+  ];
+
   return (
-    <div style={{ 
-      padding: '20px', 
-      backgroundColor: '#f59e0b', 
-      color: 'white', 
+    <div style={{
       minHeight: '100vh',
-      fontFamily: 'Arial, sans-serif'
+      background: 'linear-gradient(to-br, #10b981, #f59e0b, #ef4444)',
+      padding: '1.5rem'
     }}>
-      <h1>🚀 AfriRide Test</h1>
-      <p>App is loading successfully!</p>
-      <p>Current time: {new Date().toLocaleString()}</p>
-      <button onClick={() => window.location.href = '/auth'}>Go to Auth</button>
+      <div style={{ maxWidth: '1024px', margin: '0 auto' }}>
+        {/* Header with Logo */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <img 
+              src="/afriride-logo.png" 
+              alt="AfriRide Logo" 
+              style={{
+                width: '80px',
+                height: '80px',
+                marginRight: '1rem',
+                filter: 'brightness(1.1)'
+              }}
+              onError={(e) => {
+                // Fallback if logo doesn't load
+                e.target.style.display = 'none';
+                e.target.nextSibling.style.marginLeft = '0';
+              }}
+            />
+            <h1 style={{ 
+              fontSize: '2.5rem', 
+              fontWeight: 'bold', 
+              margin: 0,
+              background: 'linear-gradient(45deg, #10b981, #f59e0b)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text'
+            }}>
+              AfriRide
+            </h1>
+          </div>
+          <p style={{ fontSize: '1.25rem', opacity: 0.9, marginBottom: '0.5rem' }}>Africa's Super App</p>
+          <p style={{ fontSize: '1rem', opacity: 0.8 }}>Choose Your Service</p>
+        </div>
+
+        {/* Services Grid */}
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+          gap: '1.5rem',
+          marginBottom: '3rem'
+        }}>
+          {services.map((service) => (
+            <div
+              key={service.id}
+              onClick={() => window.location.href = `/${service.id}`}
+              style={{
+                background: 'rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                textAlign: 'center',
+                cursor: 'pointer',
+                color: 'white',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              <div style={{
+                width: '4rem',
+                height: '4rem',
+                background: service.color,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1rem',
+                fontSize: '1.5rem'
+              }}>
+                {service.emoji}
+              </div>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>
+                {service.title}
+              </h3>
+              <p style={{ fontSize: '0.875rem', opacity: 0.8 }}>
+                {service.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Stats */}
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(3, 1fr)', 
+          gap: '1rem', 
+          maxWidth: '24rem', 
+          margin: '0 auto'
+        }}>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>10+</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>African Cities</div>
+          </div>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>50K+</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Active Users</div>
+          </div>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>5%</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Below Bolt</div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -57,7 +171,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={PersonalizedServiceRecommender} />
+      <Route path="/" component={TestApp} />
       <Route path="/services" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />
