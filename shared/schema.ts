@@ -100,7 +100,7 @@ export const rides = pgTable("rides", {
   status: text("status").notNull().default("requested"), // 'requested' | 'accepted' | 'picked_up' | 'in_progress' | 'completed' | 'cancelled'
   paymentMethod: text("payment_method").notNull(), // 'cash' | 'mpesa'
   paymentStatus: text("payment_status").default("pending"), // 'pending' | 'completed'
-  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only' | 'scholar' | 'food_delivery' | 'parcel_delivery' | 'large_delivery'
+  rideType: text("ride_type").notNull().default("standard"), // 'standard' | 'share' | 'premium' | 'ladies_only' | 'scholar' | 'food_delivery' | 'parcel_delivery' | 'large_delivery' | 'grocery_delivery'
   schoolId: integer("school_id").references(() => schools.id),
   packageId: integer("package_id").references(() => subscriptionPackages.id),
   createdAt: timestamp("created_at").defaultNow(),
@@ -568,6 +568,134 @@ export const foodOrders = pgTable("food_orders", {
   deliveredAt: timestamp("delivered_at"),
 });
 
+// Grocery delivery system tables
+export const groceryStores = pgTable("grocery_stores", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  address: text("address").notNull(),
+  location: jsonb("location").notNull(), // {lat: number, lng: number}
+  phone: text("phone").notNull(),
+  email: text("email"),
+  storeType: text("store_type").notNull(), // 'supermarket', 'convenience', 'organic', 'butchery', 'bakery', 'pharmacy'
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  totalRatings: integer("total_ratings").default(0),
+  isActive: boolean("is_active").default(true),
+  deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).default("30.00"),
+  minimumOrder: decimal("minimum_order", { precision: 8, scale: 2 }).default("100.00"),
+  estimatedDeliveryTime: integer("estimated_delivery_time").default(45), // in minutes
+  openingHours: jsonb("opening_hours").notNull(), // {monday: {open: "06:00", close: "22:00"}, ...}
+  imageUrl: text("image_url"),
+  freeDeliveryThreshold: decimal("free_delivery_threshold", { precision: 8, scale: 2 }).default("250.00"),
+  acceptsEBT: boolean("accepts_ebt").default(false), // Electronic Benefits Transfer
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const groceryCategories = pgTable("grocery_categories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  parentCategoryId: integer("parent_category_id"),
+  iconName: text("icon_name"), // Icon identifier for UI
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const groceryProducts = pgTable("grocery_products", {
+  id: serial("id").primaryKey(),
+  storeId: integer("store_id").references(() => groceryStores.id).notNull(),
+  categoryId: integer("category_id").references(() => groceryCategories.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: decimal("price", { precision: 8, scale: 2 }).notNull(),
+  originalPrice: decimal("original_price", { precision: 8, scale: 2 }), // For sale items
+  unit: text("unit").notNull(), // 'kg', 'g', 'L', 'ml', 'each', 'pack', 'dozen'
+  brand: text("brand"),
+  barcode: text("barcode"),
+  imageUrl: text("image_url"),
+  stockQuantity: integer("stock_quantity").default(0),
+  isAvailable: boolean("is_available").default(true),
+  isOrganic: boolean("is_organic").default(false),
+  isOnSale: boolean("is_on_sale").default(false),
+  saleEndDate: timestamp("sale_end_date"),
+  nutritionInfo: jsonb("nutrition_info"), // {calories, protein, carbs, fat, sodium, etc.}
+  allergens: text("allergens"), // comma-separated list
+  ingredients: text("ingredients"),
+  expiryDate: timestamp("expiry_date"),
+  minimumOrderQuantity: integer("minimum_order_quantity").default(1),
+  maximumOrderQuantity: integer("maximum_order_quantity"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const groceryOrders = pgTable("grocery_orders", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").references(() => users.id).notNull(),
+  storeId: integer("store_id").references(() => groceryStores.id).notNull(),
+  shopperId: integer("shopper_id").references(() => users.id), // Personal shopper/picker
+  driverId: integer("driver_id").references(() => users.id),
+  items: jsonb("items").notNull(), // Array of {productId, quantity, price, substitutions, notes}
+  subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
+  deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).notNull(),
+  serviceFee: decimal("service_fee", { precision: 8, scale: 2 }).default("15.00"),
+  tip: decimal("tip", { precision: 8, scale: 2 }).default("0.00"),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  deliveryAddress: jsonb("delivery_address").notNull(), // {lat, lng, address, deliveryInstructions}
+  storeAddress: jsonb("store_address").notNull(), // {lat, lng, address}
+  status: text("status").notNull().default("pending"), // 'pending', 'accepted', 'shopping', 'checkout', 'ready', 'picked_up', 'delivered', 'cancelled'
+  paymentMethod: text("payment_method").notNull(),
+  paymentStatus: text("payment_status").default("pending"),
+  deliveryType: text("delivery_type").notNull().default("standard"), // 'standard', 'express', 'scheduled'
+  deliveryWindow: jsonb("delivery_window"), // {start: "2024-01-01T09:00", end: "2024-01-01T11:00"}
+  shoppingInstructions: text("shopping_instructions"),
+  substitutionPreference: text("substitution_preference").default("allow"), // 'allow', 'contact', 'refund'
+  estimatedShoppingTime: integer("estimated_shopping_time").default(30), // minutes
+  estimatedDeliveryTime: integer("estimated_delivery_time").default(60), // minutes
+  orderNumber: text("order_number").notNull(),
+  receiptImageUrl: text("receipt_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  acceptedAt: timestamp("accepted_at"),
+  shoppingStartedAt: timestamp("shopping_started_at"),
+  checkedOutAt: timestamp("checked_out_at"),
+  readyAt: timestamp("ready_at"),
+  pickedUpAt: timestamp("picked_up_at"),
+  deliveredAt: timestamp("delivered_at"),
+});
+
+export const groceryShoppers = pgTable("grocery_shoppers", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  storeIds: integer("store_ids").array(), // Stores they're authorized to shop at
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  totalOrders: integer("total_orders").default(0),
+  totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0.00"),
+  isVerified: boolean("is_verified").default(false),
+  isOnline: boolean("is_online").default(false),
+  maxActiveOrders: integer("max_active_orders").default(3),
+  currentActiveOrders: integer("current_active_orders").default(0),
+  specializations: text("specializations").array(), // 'organic', 'bulk', 'pharmacy', 'alcohol'
+  languages: text("languages").array(), // languages spoken
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const groceryOrderSubstitutions = pgTable("grocery_order_substitutions", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id").references(() => groceryOrders.id).notNull(),
+  originalProductId: integer("original_product_id").references(() => groceryProducts.id).notNull(),
+  substituteProductId: integer("substitute_product_id").references(() => groceryProducts.id),
+  reason: text("reason").notNull(), // 'out_of_stock', 'damaged', 'expired', 'customer_request'
+  shopperId: integer("shopper_id").references(() => users.id).notNull(),
+  customerApproved: boolean("customer_approved"),
+  substituteQuantity: integer("substitute_quantity"),
+  originalPrice: decimal("original_price", { precision: 8, scale: 2 }).notNull(),
+  substitutePrice: decimal("substitute_price", { precision: 8, scale: 2 }),
+  refundAmount: decimal("refund_amount", { precision: 8, scale: 2 }).default("0.00"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  approvedAt: timestamp("approved_at"),
+});
+
 // Parcel delivery system tables
 export const parcelDeliveries = pgTable("parcel_deliveries", {
   id: serial("id").primaryKey(),
@@ -648,6 +776,44 @@ export const insertFoodOrderSchema = createInsertSchema(foodOrders).omit({
   deliveredAt: true,
 });
 
+export const insertGroceryStoreSchema = createInsertSchema(groceryStores).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertGroceryCategorySchema = createInsertSchema(groceryCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertGroceryProductSchema = createInsertSchema(groceryProducts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertGroceryOrderSchema = createInsertSchema(groceryOrders).omit({
+  id: true,
+  createdAt: true,
+  acceptedAt: true,
+  shoppingStartedAt: true,
+  checkedOutAt: true,
+  readyAt: true,
+  pickedUpAt: true,
+  deliveredAt: true,
+});
+
+export const insertGroceryShopperSchema = createInsertSchema(groceryShoppers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertGroceryOrderSubstitutionSchema = createInsertSchema(groceryOrderSubstitutions).omit({
+  id: true,
+  createdAt: true,
+  approvedAt: true,
+});
+
 export const insertParcelDeliverySchema = createInsertSchema(parcelDeliveries).omit({
   id: true,
   createdAt: true,
@@ -671,6 +837,18 @@ export type MenuItem = typeof menuItems.$inferSelect;
 export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;
 export type FoodOrder = typeof foodOrders.$inferSelect;
 export type InsertFoodOrder = z.infer<typeof insertFoodOrderSchema>;
+export type GroceryStore = typeof groceryStores.$inferSelect;
+export type InsertGroceryStore = z.infer<typeof insertGroceryStoreSchema>;
+export type GroceryCategory = typeof groceryCategories.$inferSelect;
+export type InsertGroceryCategory = z.infer<typeof insertGroceryCategorySchema>;
+export type GroceryProduct = typeof groceryProducts.$inferSelect;
+export type InsertGroceryProduct = z.infer<typeof insertGroceryProductSchema>;
+export type GroceryOrder = typeof groceryOrders.$inferSelect;
+export type InsertGroceryOrder = z.infer<typeof insertGroceryOrderSchema>;
+export type GroceryShopper = typeof groceryShoppers.$inferSelect;
+export type InsertGroceryShopper = z.infer<typeof insertGroceryShopperSchema>;
+export type GroceryOrderSubstitution = typeof groceryOrderSubstitutions.$inferSelect;
+export type InsertGroceryOrderSubstitution = z.infer<typeof insertGroceryOrderSubstitutionSchema>;
 export type ParcelDelivery = typeof parcelDeliveries.$inferSelect;
 export type InsertParcelDelivery = z.infer<typeof insertParcelDeliverySchema>;
 export type VehicleType = typeof vehicleTypes.$inferSelect;

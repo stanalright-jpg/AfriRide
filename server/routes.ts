@@ -1701,5 +1701,207 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Grocery delivery routes
+  app.get("/api/grocery/stores", async (req, res) => {
+    try {
+      // Sample grocery stores data
+      const stores = [
+        {
+          id: 1,
+          name: "Pick n Pay",
+          description: "South Africa's leading supermarket chain",
+          address: "123 Church Street, Pretoria Central",
+          location: { lat: -25.7479, lng: 28.2293 },
+          phone: "+27 12 123 4567",
+          email: "pretoria@picknpay.co.za",
+          storeType: "supermarket",
+          rating: "4.2",
+          totalRatings: 1245,
+          isActive: true,
+          deliveryFee: "35.00",
+          minimumOrder: "150.00",
+          estimatedDeliveryTime: 45,
+          openingHours: {
+            monday: { open: "07:00", close: "21:00" },
+            tuesday: { open: "07:00", close: "21:00" },
+            wednesday: { open: "07:00", close: "21:00" },
+            thursday: { open: "07:00", close: "21:00" },
+            friday: { open: "07:00", close: "21:00" },
+            saturday: { open: "07:00", close: "20:00" },
+            sunday: { open: "08:00", close: "18:00" }
+          },
+          freeDeliveryThreshold: "300.00",
+          acceptsEBT: false
+        },
+        {
+          id: 2,
+          name: "Checkers",
+          description: "Fresh food and groceries delivered fast",
+          address: "456 Pretorius Street, Arcadia",
+          location: { lat: -25.7545, lng: 28.2314 },
+          phone: "+27 12 234 5678",
+          email: "arcadia@checkers.co.za",
+          storeType: "supermarket",
+          rating: "4.0",
+          totalRatings: 890,
+          isActive: true,
+          deliveryFee: "30.00",
+          minimumOrder: "120.00",
+          estimatedDeliveryTime: 40,
+          openingHours: {
+            monday: { open: "07:00", close: "21:00" },
+            tuesday: { open: "07:00", close: "21:00" },
+            wednesday: { open: "07:00", close: "21:00" },
+            thursday: { open: "07:00", close: "21:00" },
+            friday: { open: "07:00", close: "22:00" },
+            saturday: { open: "07:00", close: "21:00" },
+            sunday: { open: "08:00", close: "19:00" }
+          },
+          freeDeliveryThreshold: "250.00",
+          acceptsEBT: false
+        },
+        {
+          id: 3,
+          name: "Woolworths Food",
+          description: "Premium quality food and fresh produce",
+          address: "789 Van der Walt Street, City Centre",
+          location: { lat: -25.7461, lng: 28.2348 },
+          phone: "+27 12 345 6789",
+          email: "pretoria@woolworths.co.za",
+          storeType: "supermarket",
+          rating: "4.5",
+          totalRatings: 567,
+          isActive: true,
+          deliveryFee: "40.00",
+          minimumOrder: "200.00",
+          estimatedDeliveryTime: 50,
+          openingHours: {
+            monday: { open: "08:00", close: "20:00" },
+            tuesday: { open: "08:00", close: "20:00" },
+            wednesday: { open: "08:00", close: "20:00" },
+            thursday: { open: "08:00", close: "20:00" },
+            friday: { open: "08:00", close: "20:00" },
+            saturday: { open: "08:00", close: "19:00" },
+            sunday: { open: "09:00", close: "17:00" }
+          },
+          freeDeliveryThreshold: "350.00",
+          acceptsEBT: false
+        }
+      ];
+      res.json(stores);
+    } catch (error) {
+      console.error("Error fetching grocery stores:", error);
+      res.status(500).json({ message: "Failed to fetch stores" });
+    }
+  });
+
+  app.get("/api/grocery/categories", async (req, res) => {
+    try {
+      const storeId = req.query.storeId;
+      // Sample categories
+      const categories = [
+        { id: 1, name: "Fresh Produce", description: "Fruits, vegetables, and herbs", iconName: "apple" },
+        { id: 2, name: "Meat & Seafood", description: "Fresh meat, poultry, and seafood", iconName: "fish" },
+        { id: 3, name: "Dairy & Eggs", description: "Milk, cheese, yogurt, and eggs", iconName: "milk" },
+        { id: 4, name: "Bakery", description: "Fresh bread, pastries, and baked goods", iconName: "bread" },
+        { id: 5, name: "Pantry", description: "Canned goods, pasta, rice, and condiments", iconName: "jar" },
+        { id: 6, name: "Beverages", description: "Water, juices, soft drinks, and tea", iconName: "coffee" },
+        { id: 7, name: "Frozen Foods", description: "Frozen vegetables, ice cream, and meals", iconName: "snowflake" },
+        { id: 8, name: "Health & Beauty", description: "Personal care and health products", iconName: "heart" },
+        { id: 9, name: "Household", description: "Cleaning supplies and household essentials", iconName: "home" },
+        { id: 10, name: "Baby & Kids", description: "Baby food, diapers, and children's products", iconName: "baby" }
+      ];
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching grocery categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  app.get("/api/grocery/products", async (req, res) => {
+    try {
+      const { storeId, categoryId, search } = req.query;
+      
+      // Sample products with South African brands and prices
+      const allProducts = [
+        // Fresh Produce
+        { id: 1, storeId: 1, categoryId: 1, name: "Bananas", description: "Fresh yellow bananas", price: "18.99", unit: "kg", brand: "Local Farm", stockQuantity: 50, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 2, storeId: 1, categoryId: 1, name: "Apples - Red Delicious", description: "Crisp red apples", price: "32.99", unit: "kg", brand: "Ceres", stockQuantity: 30, isAvailable: true, isOrganic: true, isOnSale: true, originalPrice: "39.99" },
+        { id: 3, storeId: 1, categoryId: 1, name: "Potatoes", description: "Fresh white potatoes", price: "25.50", unit: "2kg bag", brand: "Local Farm", stockQuantity: 25, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 4, storeId: 1, categoryId: 1, name: "Tomatoes", description: "Ripe red tomatoes", price: "45.00", unit: "kg", brand: "Local Farm", stockQuantity: 20, isAvailable: true, isOrganic: false, isOnSale: false },
+        
+        // Dairy & Eggs
+        { id: 5, storeId: 1, categoryId: 3, name: "Fresh Milk", description: "Full cream fresh milk", price: "19.99", unit: "1L", brand: "Clover", stockQuantity: 40, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 6, storeId: 1, categoryId: 3, name: "Cheese - Cheddar", description: "Mature cheddar cheese", price: "85.99", unit: "500g", brand: "Fairview", stockQuantity: 15, isAvailable: true, isOrganic: false, isOnSale: true, originalPrice: "95.99" },
+        { id: 7, storeId: 1, categoryId: 3, name: "Eggs", description: "Free range large eggs", price: "42.99", unit: "18 pack", brand: "Farmer Angus", stockQuantity: 30, isAvailable: true, isOrganic: true, isOnSale: false },
+        
+        // Meat & Seafood
+        { id: 8, storeId: 1, categoryId: 2, name: "Chicken Breast", description: "Fresh chicken breast fillets", price: "89.99", unit: "kg", brand: "Country Fair", stockQuantity: 12, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 9, storeId: 1, categoryId: 2, name: "Beef Mince", description: "Premium beef mince", price: "125.00", unit: "kg", brand: "Chalmar", stockQuantity: 8, isAvailable: true, isOrganic: false, isOnSale: false },
+        
+        // Bakery
+        { id: 10, storeId: 1, categoryId: 4, name: "White Bread", description: "Fresh white sliced bread", price: "16.99", unit: "700g loaf", brand: "Sasko", stockQuantity: 35, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 11, storeId: 1, categoryId: 4, name: "Croissants", description: "Butter croissants", price: "24.99", unit: "4 pack", brand: "Woolworths", stockQuantity: 20, isAvailable: true, isOrganic: false, isOnSale: true, originalPrice: "29.99" },
+        
+        // Pantry
+        { id: 12, storeId: 1, categoryId: 5, name: "Rice - Basmati", description: "Premium basmati rice", price: "65.99", unit: "2kg", brand: "Tastic", stockQuantity: 25, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 13, storeId: 1, categoryId: 5, name: "Pasta - Spaghetti", description: "Durum wheat spaghetti", price: "18.50", unit: "500g", brand: "Fatti's & Moni's", stockQuantity: 40, isAvailable: true, isOrganic: false, isOnSale: false },
+        
+        // Beverages
+        { id: 14, storeId: 1, categoryId: 6, name: "Coca Cola", description: "Classic Coca Cola", price: "19.99", unit: "2L", brand: "Coca Cola", stockQuantity: 50, isAvailable: true, isOrganic: false, isOnSale: false },
+        { id: 15, storeId: 1, categoryId: 6, name: "Orange Juice", description: "100% pure orange juice", price: "28.99", unit: "1L", brand: "Liqui Fruit", stockQuantity: 20, isAvailable: true, isOrganic: false, isOnSale: true, originalPrice: "32.99" }
+      ];
+
+      let filteredProducts = allProducts;
+
+      if (storeId) {
+        filteredProducts = filteredProducts.filter(p => p.storeId === parseInt(storeId));
+      }
+
+      if (categoryId) {
+        filteredProducts = filteredProducts.filter(p => p.categoryId === parseInt(categoryId));
+      }
+
+      if (search) {
+        const searchTerm = search.toLowerCase();
+        filteredProducts = filteredProducts.filter(p => 
+          p.name.toLowerCase().includes(searchTerm) || 
+          p.description.toLowerCase().includes(searchTerm) ||
+          p.brand.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      res.json(filteredProducts);
+    } catch (error) {
+      console.error("Error fetching grocery products:", error);
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
+  app.post("/api/grocery/orders", async (req, res) => {
+    try {
+      const orderData = req.body;
+      
+      // Generate a unique order number if not provided
+      if (!orderData.orderNumber) {
+        orderData.orderNumber = `GR${Date.now()}`;
+      }
+
+      // For now, just return success with sample order data
+      // In a real implementation, this would save to database
+      const order = {
+        id: Math.floor(Math.random() * 10000),
+        ...orderData,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      };
+
+      res.json(order);
+    } catch (error) {
+      console.error("Error creating grocery order:", error);
+      res.status(500).json({ message: "Failed to create order" });
+    }
+  });
+
   return httpServer;
 }

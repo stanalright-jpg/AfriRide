@@ -2,6 +2,7 @@ import {
   users, drivers, rides, ratings, walletTransactions, notifications, 
   emergencyContacts, driverBadges, sosIncidents, driverDocuments, driverVerificationSteps, backgroundCheckResults,
   trainingModules, driverTrainingProgress, mpesaTransactions, pushTokens, chatSessions, chatMessages,
+  groceryStores, groceryCategories, groceryProducts, groceryOrders, groceryShoppers, groceryOrderSubstitutions,
   type User, type InsertUser, type Driver, type InsertDriver, type Ride, type InsertRide, 
   type Rating, type InsertRating, type UserWithDriver, type RideWithDetails,
   type WalletTransaction, type InsertWalletTransaction, type Notification, type InsertNotification,
@@ -11,7 +12,10 @@ import {
   type TrainingModule, type InsertTrainingModule,
   type DriverTrainingProgress, type InsertDriverTrainingProgress, type MpesaTransaction, type InsertMpesaTransaction,
   type PushToken, type InsertPushToken, type ChatSession, type InsertChatSession,
-  type ChatMessage, type InsertChatMessage, type DriverWithTraining
+  type ChatMessage, type InsertChatMessage, type DriverWithTraining,
+  type GroceryStore, type InsertGroceryStore, type GroceryCategory, type InsertGroceryCategory,
+  type GroceryProduct, type InsertGroceryProduct, type GroceryOrder, type InsertGroceryOrder,
+  type GroceryShopper, type InsertGroceryShopper, type GroceryOrderSubstitution, type InsertGroceryOrderSubstitution
 } from "@shared/schema";
 
 export interface IStorage {
@@ -143,6 +147,45 @@ export interface IStorage {
   getUserWalletBalance(userId: number): Promise<number>;
   updateUserWallet(userId: number, amount: number): Promise<void>;
   getUserById(userId: number): Promise<User | undefined>;
+
+  // Grocery store operations
+  createGroceryStore(store: InsertGroceryStore): Promise<GroceryStore>;
+  getGroceryStores(): Promise<GroceryStore[]>;
+  getGroceryStore(id: number): Promise<GroceryStore | undefined>;
+  updateGroceryStore(id: number, updates: Partial<GroceryStore>): Promise<GroceryStore | undefined>;
+  
+  // Grocery category operations
+  createGroceryCategory(category: InsertGroceryCategory): Promise<GroceryCategory>;
+  getGroceryCategories(): Promise<GroceryCategory[]>;
+  getGroceryCategoriesByStore(storeId: number): Promise<GroceryCategory[]>;
+  
+  // Grocery product operations
+  createGroceryProduct(product: InsertGroceryProduct): Promise<GroceryProduct>;
+  getGroceryProducts(storeId: number): Promise<GroceryProduct[]>;
+  getGroceryProductsByCategory(categoryId: number): Promise<GroceryProduct[]>;
+  getGroceryProduct(id: number): Promise<GroceryProduct | undefined>;
+  updateGroceryProduct(id: number, updates: Partial<GroceryProduct>): Promise<GroceryProduct | undefined>;
+  searchGroceryProducts(storeId: number, query: string): Promise<GroceryProduct[]>;
+  
+  // Grocery order operations
+  createGroceryOrder(order: InsertGroceryOrder): Promise<GroceryOrder>;
+  getGroceryOrder(id: number): Promise<GroceryOrder | undefined>;
+  getGroceryOrdersByCustomer(customerId: number): Promise<GroceryOrder[]>;
+  getGroceryOrdersByShopper(shopperId: number): Promise<GroceryOrder[]>;
+  getGroceryOrdersByDriver(driverId: number): Promise<GroceryOrder[]>;
+  updateGroceryOrder(id: number, updates: Partial<GroceryOrder>): Promise<GroceryOrder | undefined>;
+  getActiveGroceryOrdersByShopper(shopperId: number): Promise<GroceryOrder[]>;
+  
+  // Grocery shopper operations
+  createGroceryShopper(shopper: InsertGroceryShopper): Promise<GroceryShopper>;
+  getGroceryShopper(userId: number): Promise<GroceryShopper | undefined>;
+  updateGroceryShopper(userId: number, updates: Partial<GroceryShopper>): Promise<GroceryShopper | undefined>;
+  getOnlineGroceryShoppers(): Promise<GroceryShopper[]>;
+  
+  // Grocery order substitution operations
+  createGroceryOrderSubstitution(substitution: InsertGroceryOrderSubstitution): Promise<GroceryOrderSubstitution>;
+  getGroceryOrderSubstitutions(orderId: number): Promise<GroceryOrderSubstitution[]>;
+  updateGroceryOrderSubstitution(id: number, updates: Partial<GroceryOrderSubstitution>): Promise<GroceryOrderSubstitution | undefined>;
 }
 
 export class MemStorage implements IStorage {

@@ -28,6 +28,7 @@ import ScholarRides from "./pages/scholar-rides";
 import SubscriptionPackages from "./pages/subscription-packages";
 import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
+import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 
 // Simple test component to verify rendering
 function TestApp() {
@@ -71,6 +72,7 @@ function Router() {
       <Route path="/subscription-packages" component={SubscriptionPackages} />
       <Route path="/food-delivery" component={FoodDelivery} />
       <Route path="/parcel-delivery" component={ParcelDelivery} />
+      <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
       <Route path="/test" component={TestApp} />
       <Route component={NotFound} />
     </Switch>

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NotificationBell } from "@/components/notification-bell";
-import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote, GraduationCap, Calendar, UtensilsCrossed, Package, Truck } from "lucide-react";
+import { User, Bell, Settings, Car, Clock, Home, History, UserIcon, Headphones, Star, Smartphone, Banknote, GraduationCap, Calendar, UtensilsCrossed, Package, Truck, ShoppingCart } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
@@ -86,7 +86,7 @@ export default function PassengerDashboard() {
       {/* Service Categories */}
       <div className="px-6 py-4">
         <h3 className="text-xl font-bold text-gray-800 mb-4">🌟 AfriRide Services</h3>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <Button 
             onClick={() => setLocation("/food-delivery")}
             variant="outline"
@@ -96,6 +96,17 @@ export default function PassengerDashboard() {
               <UtensilsCrossed className="w-8 h-8 mx-auto mb-2" />
               <p className="font-semibold">Food Delivery</p>
               <p className="text-xs text-gray-500">Order from restaurants</p>
+            </div>
+          </Button>
+          <Button 
+            onClick={() => setLocation("/grocery-delivery")}
+            variant="outline"
+            className="bg-white text-green-600 p-4 rounded-xl text-center shadow-lg border-2 border-green-200 hover:bg-green-50 transition-colors h-auto"
+          >
+            <div>
+              <ShoppingCart className="w-8 h-8 mx-auto mb-2" />
+              <p className="font-semibold">Grocery Delivery</p>
+              <p className="text-xs text-gray-500">Fresh groceries delivered</p>
             </div>
           </Button>
           <Button 
