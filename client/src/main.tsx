@@ -16,7 +16,7 @@ if (rootElement) {
           <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
             <!-- Logo Container -->
             <div style="width: 100px; height: 100px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.4); border: 3px solid rgba(255,255,255,0.3); background: rgba(16, 185, 129, 0.9); display: flex; align-items: center; justify-content: center;">
-              <img src="/attached_assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png" alt="AfriRide" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.innerHTML='<svg width=50 height=50 viewBox=0 0 24 24 fill=none stroke=white stroke-width=2><path d=M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z/><circle cx=12 cy=10 r=3/></svg>';" />
+              <img src="/attached_assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png" alt="AfriRide" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none';" />
             </div>
             
             <!-- Brand Text -->

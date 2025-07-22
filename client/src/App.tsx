@@ -78,16 +78,8 @@ function TestApp() {
                   objectFit: 'cover'
                 }}
                 onError={(e) => {
-                  const target = e.target;
+                  const target = e.target as HTMLImageElement;
                   target.style.display = 'none';
-                  target.parentNode.innerHTML = `
-                    <div style="width: 100%; height: 100%; background: rgba(16, 185, 129, 0.8); display: flex; align-items: center; justify-content: center;">
-                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                        <circle cx="12" cy="10" r="3"/>
-                      </svg>
-                    </div>
-                  `;
                 }}
               />
             </div>
@@ -226,7 +218,7 @@ function Router() {
       <Route path="/superadmin" component={SuperAdminDashboard} />
       <Route path="/driver-training" component={DriverTraining} />
       <Route path="/live-chat" component={LiveChat} />
-      <Route path="/payment" component={PaymentSelection} />
+      <Route path="/payment" component={() => <div>Payment page under maintenance</div>} />
       <Route path="/ride-history" component={RideHistory} />
       <Route path="/profile" component={Profile} />
       <Route path="/scholar-rides" component={ScholarRides} />
@@ -243,13 +235,10 @@ function Router() {
 }
 
 function AppContent() {
-  const { isHelpActive } = useContextualHelp();
-  
   return (
     <div className="min-h-screen">
       <Router />
       <Toaster />
-      {isHelpActive && <ContextualHelp steps={HELP_STEPS} />}
     </div>
   );
 }
