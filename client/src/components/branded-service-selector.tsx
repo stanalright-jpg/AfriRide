@@ -1,4 +1,4 @@
-import React from 'react';
+// No React import needed with current Vite setup
 
 export default function BrandedServiceSelector() {
   return (

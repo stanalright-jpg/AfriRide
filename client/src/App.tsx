@@ -57,43 +57,72 @@ function TestApp() {
         {/* Header with Logo */}
         <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-            <img 
-              src="/logo.png" 
-              alt="AfriRide Logo" 
-              style={{
-                width: '80px',
-                height: '80px',
-                marginRight: '1rem',
-                filter: 'brightness(1.1) contrast(1.1)',
-                borderRadius: '8px'
-              }}
-              onError={(e) => {
-                // Show a location pin icon as fallback
-                const fallbackIcon = document.createElement('div');
-                fallbackIcon.innerHTML = `
-                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="margin-right: 1rem; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px;">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                    <circle cx="12" cy="10" r="3"/>
-                  </svg>
-                `;
-                e.target.parentNode.insertBefore(fallbackIcon, e.target);
-                e.target.style.display = 'none';
-              }}
-            />
+            <div style={{
+              width: '80px',
+              height: '80px',
+              marginRight: '1rem',
+              borderRadius: '12px',
+              overflow: 'hidden',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+              border: '2px solid rgba(255,255,255,0.2)',
+              background: 'rgba(255,255,255,0.1)'
+            }}>
+              <img 
+                src="/logo.png"
+                alt="AfriRide Logo"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover'
+                }}
+                onError={(e) => {
+                  const target = e.target;
+                  target.style.display = 'none';
+                  target.parentNode.innerHTML = `
+                    <div style="width: 100%; height: 100%; background: rgba(16, 185, 129, 0.8); display: flex; align-items: center; justify-content: center;">
+                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                      </svg>
+                    </div>
+                  `;
+                }}
+              />
+            </div>
             <h1 style={{ 
-              fontSize: '2.5rem', 
-              fontWeight: 'bold', 
+              fontSize: 'clamp(2.5rem, 6vw, 4rem)',
+              fontWeight: '800',
               margin: 0,
-              background: 'linear-gradient(45deg, #10b981, #f59e0b)',
+              background: 'linear-gradient(45deg, #ffffff, #f0fdf4)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text'
+              backgroundClip: 'text',
+              textShadow: '0 4px 8px rgba(0,0,0,0.3)',
+              letterSpacing: '-0.02em'
             }}>
               AfriRide
             </h1>
           </div>
-          <p style={{ fontSize: '1.25rem', opacity: 0.9, marginBottom: '0.5rem' }}>Africa's Super App</p>
-          <p style={{ fontSize: '1rem', opacity: 0.8 }}>Choose Your Service</p>
+          <div style={{ 
+            fontSize: 'clamp(1rem, 3vw, 1.25rem)', 
+            opacity: 0.95,
+            fontWeight: '500',
+            marginTop: '0.5rem',
+            marginBottom: '1rem'
+          }}>
+            Africa's Super App
+          </div>
+          <div style={{ 
+            fontSize: 'clamp(0.9rem, 2.5vw, 1rem)', 
+            opacity: 0.9,
+            padding: '0.5rem 1rem',
+            background: 'rgba(255,255,255,0.1)',
+            borderRadius: '20px',
+            display: 'inline-block',
+            backdropFilter: 'blur(10px)'
+          }}>
+            Choose Your Service
+          </div>
         </div>
 
         {/* Services Grid */}
@@ -180,7 +209,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={BrandedServiceSelector} />
+      <Route path="/" component={TestApp} />
       <Route path="/services" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />
