@@ -15,6 +15,7 @@ import { useLocation } from "wouter";
 import { ContextualHelp, HELP_STEPS } from "@/components/contextual-help";
 
 export default function ServiceSelector() {
+  console.log('ServiceSelector rendering...');
   const [, setLocation] = useLocation();
 
   const services = [
@@ -86,10 +87,19 @@ export default function ServiceSelector() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-400 via-orange-400 to-red-500 p-6">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
+        {/* Header with Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-4 afriride-logo">AfriRide</h1>
-          <p className="text-white/90 text-xl">Choose Your Service</p>
+          <div className="flex items-center justify-center mb-4">
+            <div className="bg-white/20 backdrop-blur-sm p-3 rounded-full mr-3">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <h1 className="text-4xl font-bold text-white afriride-logo">AfriRide</h1>
+          </div>
+          <p className="text-white/90 text-xl">Africa's Super App</p>
+          <p className="text-white/80 text-sm mt-2">Choose Your Service</p>
         </div>
 
         {/* Services Grid */}

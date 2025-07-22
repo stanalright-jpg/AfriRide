@@ -52,6 +52,7 @@ function TestApp() {
 }
 
 function Router() {
+  console.log('Router loading...');
   return (
     <Switch>
       <Route path="/" component={ServiceSelector} />
@@ -84,20 +85,32 @@ function Router() {
   );
 }
 
+function AppContent() {
+  const { isHelpActive } = useContextualHelp();
+  
+  return (
+    <div className="min-h-screen">
+      <Router />
+      <Toaster />
+      {isHelpActive && <ContextualHelp steps={HELP_STEPS} />}
+    </div>
+  );
+}
+
 function App() {
+  console.log('App rendering...');
   try {
     return (
       <QueryClientProvider client={queryClient}>
-        <CountryProvider>
-          <LanguageProvider>
-            <AuthProvider>
-              <TooltipProvider>
-                <Toaster />
-                <Router />
-              </TooltipProvider>
-            </AuthProvider>
-          </LanguageProvider>
-        </CountryProvider>
+        <TooltipProvider>
+          <CountryProvider>
+            <LanguageProvider>
+              <AuthProvider>
+                <AppContent />
+              </AuthProvider>
+            </LanguageProvider>
+          </CountryProvider>
+        </TooltipProvider>
       </QueryClientProvider>
     );
   } catch (error) {
