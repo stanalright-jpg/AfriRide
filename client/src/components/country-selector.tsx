@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -388,24 +388,29 @@ export const CountryContext = React.createContext<{
 });
 
 export function CountryProvider({ children }: { children: React.ReactNode }) {
-  const [selectedCountry, setSelectedCountry] = useState<Country | null>(
-    () => {
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(africanCountries[0]);
+
+  useEffect(() => {
+    // Safely access localStorage only on client side
+    if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('afriride-selected-country');
       if (saved) {
         try {
           const countryId = JSON.parse(saved);
-          return africanCountries.find(c => c.id === countryId) || africanCountries[0];
+          const foundCountry = africanCountries.find(c => c.id === countryId);
+          if (foundCountry) {
+            setSelectedCountry(foundCountry);
+          }
         } catch {
-          return africanCountries[0]; // Default to South Africa
+          // Invalid saved data, keep default
         }
       }
-      return africanCountries[0]; // Default to South Africa
     }
-  );
+  }, []);
 
   const handleSetSelectedCountry = (country: Country | null) => {
     setSelectedCountry(country);
-    if (country) {
+    if (country && typeof window !== 'undefined') {
       localStorage.setItem('afriride-selected-country', JSON.stringify(country.id));
     }
   };

@@ -361,10 +361,10 @@ export type PromotionCodes = typeof promotionCodes.$inferSelect;
 export type InsertPromotionCodes = z.infer<typeof insertPromotionCodesSchema>;
 export type DriverDocument = typeof driverDocuments.$inferSelect;
 export type InsertDriverDocument = z.infer<typeof insertDriverDocumentSchema>;
-export type BackgroundCheck = typeof backgroundChecks.$inferSelect;
-export type InsertBackgroundCheck = z.infer<typeof insertBackgroundCheckSchema>;
-export type VerificationStep = typeof verificationSteps.$inferSelect;
-export type InsertVerificationStep = z.infer<typeof insertVerificationStepSchema>;
+export type BackgroundCheckResult = typeof backgroundCheckResults.$inferSelect;
+export type InsertBackgroundCheckResult = z.infer<typeof insertBackgroundCheckResultSchema>;
+export type DriverVerificationStep = typeof driverVerificationSteps.$inferSelect;
+export type InsertDriverVerificationStep = z.infer<typeof insertDriverVerificationStepSchema>;
 
 // Extended types for API responses
 export type UserWithDriver = User & {
@@ -378,8 +378,8 @@ export type RideWithDetails = Ride & {
 
 export type DriverWithVerification = Driver & {
   documents?: DriverDocument[];
-  backgroundChecks?: BackgroundCheck[];
-  verificationSteps?: VerificationStep[];
+  backgroundChecks?: BackgroundCheckResult[];
+  verificationSteps?: DriverVerificationStep[];
 };
 
 // Additional types for new features
@@ -996,18 +996,7 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   createdAt: true,
 });
 
-// Verification types
-export type DriverDocument = typeof driverDocuments.$inferSelect;
-export type InsertDriverDocument = z.infer<typeof insertDriverDocumentSchema>;
-
-export type VehicleDocument = typeof vehicleDocuments.$inferSelect;
-export type InsertVehicleDocument = z.infer<typeof insertVehicleDocumentSchema>;
-
-export type VehiclePhoto = typeof vehiclePhotos.$inferSelect;
-export type InsertVehiclePhoto = z.infer<typeof insertVehiclePhotoSchema>;
-
-export type BackgroundCheck = typeof backgroundChecks.$inferSelect;
-export type InsertBackgroundCheck = z.infer<typeof insertBackgroundCheckSchema>;
+// Additional verification types would go here if needed
 
 // Additional types
 export type WalletTransaction = typeof walletTransactions.$inferSelect;

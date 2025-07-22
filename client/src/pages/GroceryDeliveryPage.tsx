@@ -5,9 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus } from "lucide-react";
+import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
+import { VoiceOrdering } from "@/components/voice-ordering";
+import { SmartShoppingList } from "@/components/smart-shopping-list";
+import { CompetitivePricing } from "@/components/competitive-pricing";
 
 interface GroceryStore {
   id: number;

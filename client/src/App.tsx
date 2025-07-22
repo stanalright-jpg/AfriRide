@@ -29,6 +29,7 @@ import SubscriptionPackages from "./pages/subscription-packages";
 import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
+import AIFeaturesPage from "./pages/AIFeaturesPage";
 
 // Simple test component to verify rendering
 function TestApp() {
@@ -73,6 +74,7 @@ function Router() {
       <Route path="/food-delivery" component={FoodDelivery} />
       <Route path="/parcel-delivery" component={ParcelDelivery} />
       <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
+      <Route path="/ai-features" component={AIFeaturesPage} />
       <Route path="/test" component={TestApp} />
       <Route component={NotFound} />
     </Switch>
