@@ -6,6 +6,7 @@ import { sendEmail, emailTemplates } from "./email";
 import { mpesaService } from "./mpesa";
 import { notificationService } from "./notifications";
 import { generateChatResponse, generateContextualResponse, detectIntent } from "./gemini";
+import { groceryAPI } from "./grocery-apis";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -1704,125 +1705,168 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Grocery delivery routes
   app.get("/api/grocery/stores", async (req, res) => {
     try {
-      // Sample grocery stores data
-      const stores = [
-        {
-          id: 1,
-          name: "Pick n Pay",
-          description: "South Africa's leading supermarket chain",
-          address: "123 Church Street, Pretoria Central",
-          location: { lat: -25.7479, lng: 28.2293 },
-          phone: "+27 12 123 4567",
-          email: "pretoria@picknpay.co.za",
-          storeType: "supermarket",
-          rating: "4.2",
-          totalRatings: 1245,
-          isActive: true,
-          deliveryFee: "35.00",
-          minimumOrder: "150.00",
-          estimatedDeliveryTime: 45,
-          openingHours: {
-            monday: { open: "07:00", close: "21:00" },
-            tuesday: { open: "07:00", close: "21:00" },
-            wednesday: { open: "07:00", close: "21:00" },
-            thursday: { open: "07:00", close: "21:00" },
-            friday: { open: "07:00", close: "21:00" },
-            saturday: { open: "07:00", close: "20:00" },
-            sunday: { open: "08:00", close: "18:00" }
-          },
-          freeDeliveryThreshold: "300.00",
-          acceptsEBT: false
-        },
-        {
-          id: 2,
-          name: "Checkers",
-          description: "Fresh food and groceries delivered fast",
-          address: "456 Pretorius Street, Arcadia",
-          location: { lat: -25.7545, lng: 28.2314 },
-          phone: "+27 12 234 5678",
-          email: "arcadia@checkers.co.za",
-          storeType: "supermarket",
-          rating: "4.0",
-          totalRatings: 890,
-          isActive: true,
-          deliveryFee: "30.00",
-          minimumOrder: "120.00",
-          estimatedDeliveryTime: 40,
-          openingHours: {
-            monday: { open: "07:00", close: "21:00" },
-            tuesday: { open: "07:00", close: "21:00" },
-            wednesday: { open: "07:00", close: "21:00" },
-            thursday: { open: "07:00", close: "21:00" },
-            friday: { open: "07:00", close: "22:00" },
-            saturday: { open: "07:00", close: "21:00" },
-            sunday: { open: "08:00", close: "19:00" }
-          },
-          freeDeliveryThreshold: "250.00",
-          acceptsEBT: false
-        },
-        {
-          id: 3,
-          name: "Woolworths Food",
-          description: "Premium quality food and fresh produce",
-          address: "789 Van der Walt Street, City Centre",
-          location: { lat: -25.7461, lng: 28.2348 },
-          phone: "+27 12 345 6789",
-          email: "pretoria@woolworths.co.za",
-          storeType: "supermarket",
-          rating: "4.5",
-          totalRatings: 567,
-          isActive: true,
-          deliveryFee: "40.00",
-          minimumOrder: "200.00",
-          estimatedDeliveryTime: 50,
-          openingHours: {
-            monday: { open: "08:00", close: "20:00" },
-            tuesday: { open: "08:00", close: "20:00" },
-            wednesday: { open: "08:00", close: "20:00" },
-            thursday: { open: "08:00", close: "20:00" },
-            friday: { open: "08:00", close: "20:00" },
-            saturday: { open: "08:00", close: "19:00" },
-            sunday: { open: "09:00", close: "17:00" }
-          },
-          freeDeliveryThreshold: "350.00",
-          acceptsEBT: false
-        }
-      ];
+      const { lat, lng, radius } = req.query;
+      
+      if (!lat || !lng) {
+        return res.status(400).json({ message: "Location coordinates required" });
+      }
+
+      const latitude = parseFloat(lat as string);
+      const longitude = parseFloat(lng as string);
+      const searchRadius = radius ? parseFloat(radius as string) : 10;
+
+      // Import grocery API service
+      const { groceryAPI } = await import("./grocery-apis");
+      const stores = await groceryAPI.getStores(latitude, longitude, searchRadius);
+      
+      if (stores.length === 0) {
+        return res.json({
+          message: "No grocery stores found in your area. Please check that API keys are configured.",
+          stores: [],
+          configured_stores: ["picknpay", "checkers", "woolworths", "spar"].filter(store => process.env[`${store.toUpperCase()}_API_KEY`])
+        });
+      }
+
       res.json(stores);
     } catch (error) {
       console.error("Error fetching grocery stores:", error);
-      res.status(500).json({ message: "Failed to fetch stores" });
+      res.status(500).json({ 
+        message: "Failed to fetch stores from APIs",
+        error: error.message,
+        suggestion: "Please ensure grocery store API keys are configured in environment variables"
+      });
     }
   });
 
   app.get("/api/grocery/categories", async (req, res) => {
     try {
-      const storeId = req.query.storeId;
-      // Sample categories
-      const categories = [
-        { id: 1, name: "Fresh Produce", description: "Fruits, vegetables, and herbs", iconName: "apple" },
-        { id: 2, name: "Meat & Seafood", description: "Fresh meat, poultry, and seafood", iconName: "fish" },
-        { id: 3, name: "Dairy & Eggs", description: "Milk, cheese, yogurt, and eggs", iconName: "milk" },
-        { id: 4, name: "Bakery", description: "Fresh bread, pastries, and baked goods", iconName: "bread" },
-        { id: 5, name: "Pantry", description: "Canned goods, pasta, rice, and condiments", iconName: "jar" },
-        { id: 6, name: "Beverages", description: "Water, juices, soft drinks, and tea", iconName: "coffee" },
-        { id: 7, name: "Frozen Foods", description: "Frozen vegetables, ice cream, and meals", iconName: "snowflake" },
-        { id: 8, name: "Health & Beauty", description: "Personal care and health products", iconName: "heart" },
-        { id: 9, name: "Household", description: "Cleaning supplies and household essentials", iconName: "home" },
-        { id: 10, name: "Baby & Kids", description: "Baby food, diapers, and children's products", iconName: "baby" }
-      ];
+      const { storeId, storeLocationId } = req.query;
+      
+      if (!storeId || !storeLocationId) {
+        return res.status(400).json({ message: "Store ID and location ID required" });
+      }
+
+      const categories = await groceryAPI.getCategories(storeId as string, storeLocationId as string);
       res.json(categories);
     } catch (error) {
       console.error("Error fetching grocery categories:", error);
-      res.status(500).json({ message: "Failed to fetch categories" });
+      res.status(500).json({ 
+        message: "Failed to fetch categories",
+        error: error.message,
+        suggestion: "Ensure the store API is properly configured and accessible"
+      });
     }
   });
 
   app.get("/api/grocery/products", async (req, res) => {
     try {
-      const { storeId, categoryId, search } = req.query;
+      const { storeId, storeLocationId, categoryId, search } = req.query;
       
-      // Sample products with South African brands and prices
+      if (!storeId || !storeLocationId) {
+        return res.status(400).json({ message: "Store ID and location ID required" });
+      }
+
+      const products = await groceryAPI.getProducts(
+        storeId as string, 
+        storeLocationId as string, 
+        categoryId as string, 
+        search as string
+      );
+      
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching grocery products:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch products",
+        error: error.message,
+        suggestion: "Ensure the store API is properly configured and accessible"
+      });
+    }
+  });
+
+  // Real-time basket calculation
+  app.post("/api/grocery/basket/calculate", async (req, res) => {
+    try {
+      const { storeId, storeLocationId, items } = req.body;
+      
+      if (!storeId || !storeLocationId || !items) {
+        return res.status(400).json({ message: "Store ID, location ID, and items required" });
+      }
+
+      const basketTotal = await groceryAPI.calculateBasketTotal(storeId, storeLocationId, items);
+      res.json(basketTotal);
+    } catch (error) {
+      console.error("Error calculating basket total:", error);
+      res.status(500).json({ 
+        message: "Failed to calculate basket total",
+        error: error.message
+      });
+    }
+  });
+
+  // Create real grocery order
+  app.post("/api/grocery/orders", async (req, res) => {
+    try {
+      const { storeId, storeLocationId, orderData } = req.body;
+      
+      if (!storeId || !storeLocationId || !orderData) {
+        return res.status(400).json({ message: "Store ID, location ID, and order data required" });
+      }
+
+      const order = await groceryAPI.createOrder(storeId, storeLocationId, orderData);
+      res.json(order);
+    } catch (error) {
+      console.error("Error creating grocery order:", error);
+      res.status(500).json({ 
+        message: "Failed to create order",
+        error: error.message
+      });
+    }
+  });
+
+  // Get delivery estimate
+  app.post("/api/grocery/delivery/estimate", async (req, res) => {
+    try {
+      const { storeId, storeLocationId, deliveryAddress } = req.body;
+      
+      if (!storeId || !storeLocationId || !deliveryAddress) {
+        return res.status(400).json({ message: "Store ID, location ID, and delivery address required" });
+      }
+
+      const estimate = await groceryAPI.getDeliveryEstimate(storeId, storeLocationId, deliveryAddress);
+      res.json(estimate);
+    } catch (error) {
+      console.error("Error getting delivery estimate:", error);
+      res.status(500).json({ 
+        message: "Failed to get delivery estimate",
+        error: error.message
+      });
+    }
+  });
+
+  // Check product availability
+  app.post("/api/grocery/availability", async (req, res) => {
+    try {
+      const { storeId, storeLocationId, productIds } = req.body;
+      
+      if (!storeId || !storeLocationId || !productIds) {
+        return res.status(400).json({ message: "Store ID, location ID, and product IDs required" });
+      }
+
+      const availability = await groceryAPI.checkProductAvailability(storeId, storeLocationId, productIds);
+      res.json(availability);
+    } catch (error) {
+      console.error("Error checking product availability:", error);
+      res.status(500).json({ 
+        message: "Failed to check availability",
+        error: error.message
+      });
+    }
+  });
+
+  // Legacy support for mock data (fallback when APIs not configured)
+  app.get("/api/grocery/mock-products", async (req, res) => {
+    try {
       const allProducts = [
         // Fresh Produce
         { id: 1, storeId: 1, categoryId: 1, name: "Bananas", description: "Fresh yellow bananas", price: "18.99", unit: "kg", brand: "Local Farm", stockQuantity: 50, isAvailable: true, isOrganic: false, isOnSale: false },
