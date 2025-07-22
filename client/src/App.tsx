@@ -23,7 +23,7 @@ import DriverDashboard from "@/pages/driver-dashboard";
 import RideRequest from "@/pages/ride-request";
 import ActiveRide from "@/pages/active-ride";
 import NotFound from "@/pages/not-found";
-import SuperAdminDashboard from "./pages/superadmin-dashboard";
+// import SuperAdminDashboard from "./pages/superadmin-dashboard"; // Temporarily disabled
 import { DriverTraining } from "./pages/driver-training";
 import { LiveChat } from "./pages/live-chat";
 import PaymentSelection from "./pages/payment-selection";

@@ -7,10 +7,16 @@ console.log('Starting AfriRide app...');
 const rootElement = document.getElementById("root");
 
 if (rootElement) {
-  // Load React app immediately without static HTML
-  console.log('Loading React app...');
-  const root = createRoot(rootElement);
-  root.render(<App />);
+  try {
+    console.log('Loading React app...');
+    const root = createRoot(rootElement);
+    root.render(<App />);
+    console.log('React app rendered successfully');
+  } catch (error) {
+    console.error('Error rendering React app:', error);
+    // Fallback simple content
+    rootElement.innerHTML = '<div style="padding: 20px; background: linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%); min-height: 100vh; color: white; text-align: center;"><h1>AfriRide Loading...</h1></div>';
+  }
 } else {
   console.error('Root element not found!');
 }
