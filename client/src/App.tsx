@@ -10,6 +10,7 @@ import ServiceSelector from "@/components/service-selector";
 import SimpleServiceSelector from "@/components/simple-service-selector";
 import PersonalizedServiceRecommender from "@/components/personalized-service-recommender";
 import BrandedServiceSelector from "@/components/branded-service-selector";
+import WorkingServiceSelector from "@/components/working-service-selector";
 import Welcome from "@/pages/welcome";
 import SimpleWelcome from "@/pages/simple-welcome";
 import Auth from "@/pages/auth";
@@ -209,7 +210,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={TestApp} />
+      <Route path="/" component={WorkingServiceSelector} />
       <Route path="/services" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />

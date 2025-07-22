@@ -22,7 +22,9 @@ console.log('Root element:', rootElement);
 
 if (rootElement) {
   try {
+    console.log('Creating React root...');
     const root = createRoot(rootElement);
+    console.log('Rendering App component...');
     root.render(<App />);
     console.log('App rendered successfully');
   } catch (error) {
