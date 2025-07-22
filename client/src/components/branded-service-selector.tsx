@@ -44,7 +44,7 @@ export default function BrandedServiceSelector() {
                   fallback.style.cssText = `
                     width: 80px;
                     height: 80px;
-                    background: rgba(16, 185, 129, 0.8);
+                    background: transparent;
                     border-radius: 12px;
                     display: flex;
                     align-items: center;
