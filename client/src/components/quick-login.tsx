@@ -90,7 +90,10 @@ export default function QuickLogin() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-400 via-amber-500 to-yellow-400 flex items-center justify-center">
+      <div 
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)' }}
+      >
         <div className="text-center">
           <div className="w-16 h-16 mx-auto mb-4 animate-spin rounded-full border-4 border-white border-t-transparent"></div>
           <p className="text-white text-lg">Loading...</p>
@@ -100,7 +103,10 @@ export default function QuickLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-400 via-amber-500 to-yellow-400 p-4">
+    <div 
+      className="min-h-screen p-4"
+      style={{ background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)' }}
+    >
       {/* Header with logo */}
       <div className="text-center mb-8 pt-8">
         <div className="w-20 h-20 mx-auto mb-4">

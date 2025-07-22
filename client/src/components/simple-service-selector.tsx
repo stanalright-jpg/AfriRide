@@ -37,7 +37,7 @@ export default function SimpleServiceSelector() {
               fontSize: '2.5rem', 
               fontWeight: 'bold', 
               margin: 0,
-              background: 'linear-gradient(45deg, #10b981, #f59e0b)',
+              background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'

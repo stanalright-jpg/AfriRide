@@ -264,7 +264,7 @@ function App() {
     return (
       <div style={{ 
         minHeight: '100vh', 
-        background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

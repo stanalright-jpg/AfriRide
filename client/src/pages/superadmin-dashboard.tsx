@@ -28,7 +28,10 @@ export default function SuperAdminDashboard() {
   // Check if user is superadmin
   if (!user || user.userType !== "superadmin") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-green-50 flex items-center justify-center">
+      <div 
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)' }}
+      >
         <Card className="w-96">
           <CardHeader className="text-center">
             <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
