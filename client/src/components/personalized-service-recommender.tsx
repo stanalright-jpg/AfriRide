@@ -328,7 +328,7 @@ export default function PersonalizedServiceRecommender() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(to-br, #10b981, #f59e0b, #ef4444)',
+      background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
       padding: '1.5rem'
     }}>
       <div style={{ maxWidth: '1024px', margin: '0 auto' }}>
