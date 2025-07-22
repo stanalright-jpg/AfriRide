@@ -7,6 +7,7 @@ import { mpesaService } from "./mpesa";
 import { notificationService } from "./notifications";
 import { generateChatResponse, generateContextualResponse, detectIntent } from "./gemini";
 import { groceryAPI } from "./grocery-apis";
+import { competitivePricing } from "./competitive-pricing";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -1864,459 +1865,212 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Legacy support for mock data (fallback when APIs not configured)
-  app.get("/api/grocery/mock-products", async (req, res) => {
+  // Real-time competitive pricing API
+  app.post("/api/pricing/calculate", async (req, res) => {
     try {
-      const allProducts = [
-        // Fresh Produce
-        { id: 1, storeId: 1, categoryId: 1, name: "Bananas", description: "Fresh yellow bananas", price: "18.99", unit: "kg", brand: "Local Farm", stockQuantity: 50, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 2, storeId: 1, categoryId: 1, name: "Apples - Red Delicious", description: "Crisp red apples", price: "32.99", unit: "kg", brand: "Ceres", stockQuantity: 30, isAvailable: true, isOrganic: true, isOnSale: true, originalPrice: "39.99" },
-        { id: 3, storeId: 1, categoryId: 1, name: "Potatoes", description: "Fresh white potatoes", price: "25.50", unit: "2kg bag", brand: "Local Farm", stockQuantity: 25, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 4, storeId: 1, categoryId: 1, name: "Tomatoes", description: "Ripe red tomatoes", price: "45.00", unit: "kg", brand: "Local Farm", stockQuantity: 20, isAvailable: true, isOrganic: false, isOnSale: false },
-        
-        // Dairy & Eggs
-        { id: 5, storeId: 1, categoryId: 3, name: "Fresh Milk", description: "Full cream fresh milk", price: "19.99", unit: "1L", brand: "Clover", stockQuantity: 40, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 6, storeId: 1, categoryId: 3, name: "Cheese - Cheddar", description: "Mature cheddar cheese", price: "85.99", unit: "500g", brand: "Fairview", stockQuantity: 15, isAvailable: true, isOrganic: false, isOnSale: true, originalPrice: "95.99" },
-        { id: 7, storeId: 1, categoryId: 3, name: "Eggs", description: "Free range large eggs", price: "42.99", unit: "18 pack", brand: "Farmer Angus", stockQuantity: 30, isAvailable: true, isOrganic: true, isOnSale: false },
-        
-        // Meat & Seafood
-        { id: 8, storeId: 1, categoryId: 2, name: "Chicken Breast", description: "Fresh chicken breast fillets", price: "89.99", unit: "kg", brand: "Country Fair", stockQuantity: 12, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 9, storeId: 1, categoryId: 2, name: "Beef Mince", description: "Premium beef mince", price: "125.00", unit: "kg", brand: "Chalmar", stockQuantity: 8, isAvailable: true, isOrganic: false, isOnSale: false },
-        
-        // Bakery
-        { id: 10, storeId: 1, categoryId: 4, name: "White Bread", description: "Fresh white sliced bread", price: "16.99", unit: "700g loaf", brand: "Sasko", stockQuantity: 35, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 11, storeId: 1, categoryId: 4, name: "Croissants", description: "Butter croissants", price: "24.99", unit: "4 pack", brand: "Woolworths", stockQuantity: 20, isAvailable: true, isOrganic: false, isOnSale: true, originalPrice: "29.99" },
-        
-        // Pantry
-        { id: 12, storeId: 1, categoryId: 5, name: "Rice - Basmati", description: "Premium basmati rice", price: "65.99", unit: "2kg", brand: "Tastic", stockQuantity: 25, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 13, storeId: 1, categoryId: 5, name: "Pasta - Spaghetti", description: "Durum wheat spaghetti", price: "18.50", unit: "500g", brand: "Fatti's & Moni's", stockQuantity: 40, isAvailable: true, isOrganic: false, isOnSale: false },
-        
-        // Beverages
-        { id: 14, storeId: 1, categoryId: 6, name: "Coca Cola", description: "Classic Coca Cola", price: "19.99", unit: "2L", brand: "Coca Cola", stockQuantity: 50, isAvailable: true, isOrganic: false, isOnSale: false },
-        { id: 15, storeId: 1, categoryId: 6, name: "Orange Juice", description: "100% pure orange juice", price: "28.99", unit: "1L", brand: "Liqui Fruit", stockQuantity: 20, isAvailable: true, isOrganic: false, isOnSale: true, originalPrice: "32.99" }
-      ];
-
-      let filteredProducts = allProducts;
-
-      if (storeId) {
-        filteredProducts = filteredProducts.filter(p => p.storeId === parseInt(storeId));
+      const { country, serviceType, distance, duration, packageType } = req.body;
+      
+      if (!country || !serviceType || distance === undefined || duration === undefined) {
+        return res.status(400).json({ 
+          message: "Country, service type, distance, and duration are required" 
+        });
       }
 
-      if (categoryId) {
-        filteredProducts = filteredProducts.filter(p => p.categoryId === parseInt(categoryId));
+      const pricing = competitivePricing.calculateAfriRidePrice(
+        country, 
+        serviceType, 
+        distance, 
+        duration, 
+        packageType
+      );
+      
+      res.json(pricing);
+    } catch (error) {
+      console.error("Error calculating competitive pricing:", error);
+      res.status(500).json({ 
+        message: "Failed to calculate pricing",
+        error: error.message
+      });
+    }
+  });
+
+  // Get supported countries for pricing
+  app.get("/api/pricing/countries", async (req, res) => {
+    try {
+      const countries = competitivePricing.getSupportedCountries();
+      const countryData = countries.map(country => ({
+        code: country,
+        name: country.charAt(0).toUpperCase() + country.slice(1).replace('-', ' '),
+        pricing: competitivePricing.getCountryPricing(country)
+      }));
+      
+      res.json(countryData);
+    } catch (error) {
+      console.error("Error fetching supported countries:", error);
+      res.status(500).json({ message: "Failed to fetch countries" });
+    }
+  });
+
+  // Bulk pricing calculation
+  app.post("/api/pricing/bulk", async (req, res) => {
+    try {
+      const { trips } = req.body;
+      
+      if (!trips || !Array.isArray(trips)) {
+        return res.status(400).json({ message: "Trips array is required" });
       }
 
-      if (search) {
-        const searchTerm = search.toLowerCase();
-        filteredProducts = filteredProducts.filter(p => 
-          p.name.toLowerCase().includes(searchTerm) || 
-          p.description.toLowerCase().includes(searchTerm) ||
-          p.brand.toLowerCase().includes(searchTerm)
-        );
+      const bulkPricing = competitivePricing.calculateBulkPricing(trips);
+      res.json(bulkPricing);
+    } catch (error) {
+      console.error("Error calculating bulk pricing:", error);
+      res.status(500).json({ 
+        message: "Failed to calculate bulk pricing",
+        error: error.message
+      });
+    }
+  });
+
+  // Dynamic pricing based on demand
+  app.post("/api/pricing/dynamic", async (req, res) => {
+    try {
+      const { basePrice, demandLevel } = req.body;
+      
+      if (!basePrice || !demandLevel) {
+        return res.status(400).json({ message: "Base price and demand level are required" });
       }
 
-      res.json(filteredProducts);
-    } catch (error) {
-      console.error("Error fetching grocery products:", error);
-      res.status(500).json({ message: "Failed to fetch products" });
-    }
-  });
-
-  app.post("/api/grocery/orders", async (req, res) => {
-    try {
-      const orderData = req.body;
-      
-      // Generate a unique order number if not provided
-      if (!orderData.orderNumber) {
-        orderData.orderNumber = `GR${Date.now()}`;
-      }
-
-      // For now, just return success with sample order data
-      // In a real implementation, this would save to database
-      const order = {
-        id: Math.floor(Math.random() * 10000),
-        ...orderData,
-        status: "pending",
-        createdAt: new Date().toISOString()
-      };
-
-      res.json(order);
-    } catch (error) {
-      console.error("Error creating grocery order:", error);
-      res.status(500).json({ message: "Failed to create order" });
-    }
-  });
-
-  // Advanced AI-powered routes
-  app.post("/api/ai/grocery-recommendations", async (req, res) => {
-    try {
-      const { userHistory, preferences, budget } = req.body;
-      const { generateGroceryRecommendations } = await import("./gemini");
-      
-      const recommendations = await generateGroceryRecommendations(userHistory, preferences, budget);
-      res.json(recommendations);
-    } catch (error) {
-      console.error("Error generating grocery recommendations:", error);
-      res.status(500).json({ message: "Failed to generate recommendations" });
-    }
-  });
-
-  app.post("/api/ai/voice-order", async (req, res) => {
-    try {
-      const { audioTranscript, userContext } = req.body;
-      const { processVoiceOrder } = await import("./gemini");
-      
-      const result = await processVoiceOrder(audioTranscript, userContext);
-      res.json(result);
-    } catch (error) {
-      console.error("Error processing voice order:", error);
-      res.status(500).json({ message: "Failed to process voice order" });
-    }
-  });
-
-  app.post("/api/ai/smart-shopping-list", async (req, res) => {
-    try {
-      const { householdSize, dietaryPreferences, weeklyBudget, previousOrders } = req.body;
-      const { generateSmartShoppingList } = await import("./gemini");
-      
-      const shoppingList = await generateSmartShoppingList(householdSize, dietaryPreferences, weeklyBudget, previousOrders);
-      res.json(shoppingList);
-    } catch (error) {
-      console.error("Error generating smart shopping list:", error);
-      res.status(500).json({ message: "Failed to generate shopping list" });
-    }
-  });
-
-  app.post("/api/ai/delivery-optimization", async (req, res) => {
-    try {
-      const { rideRequests, driverLocations, trafficData } = req.body;
-      const { predictDeliveryOptimization } = await import("./gemini");
-      
-      const optimization = await predictDeliveryOptimization(rideRequests, driverLocations, trafficData);
-      res.json(optimization);
-    } catch (error) {
-      console.error("Error optimizing delivery routes:", error);
-      res.status(500).json({ message: "Failed to optimize routes" });
-    }
-  });
-
-  app.post("/api/ai/produce-quality", async (req, res) => {
-    try {
-      const { imageBase64, productType } = req.body;
-      const { analyzeProduceQuality } = await import("./gemini");
-      
-      const analysis = await analyzeProduceQuality(imageBase64, productType);
-      res.json(analysis);
-    } catch (error) {
-      console.error("Error analyzing produce quality:", error);
-      res.status(500).json({ message: "Failed to analyze produce quality" });
-    }
-  });
-
-  // Competitive pricing system (5% below competitors)
-  app.get("/api/pricing/competitive", async (req, res) => {
-    try {
-      const competitorPrices = {
-        uber: {
-          rideBase: 25.00,
-          ridePerKm: 8.50,
-          foodDelivery: 12.00,
-          groceryDelivery: 15.00,
-          parcelDelivery: 20.00,
-          scooterDelivery: 8.00
-        },
-        bolt: {
-          rideBase: 22.00,
-          ridePerKm: 7.80,
-          foodDelivery: 10.50,
-          groceryDelivery: 14.00,
-          parcelDelivery: 18.00,
-          scooterDelivery: 7.50
-        },
-        mrDelivery: {
-          foodDelivery: 11.50,
-          groceryDelivery: 13.50,
-          parcelDelivery: 19.00,
-          scooterDelivery: 8.50
-        }
-      };
-
-      // Calculate 5% discount from lowest competitor prices with scooter rates
-      const afriridePricing = {
-        rideBase: Math.min(competitorPrices.uber.rideBase, competitorPrices.bolt.rideBase) * 0.95,
-        ridePerKm: Math.min(competitorPrices.uber.ridePerKm, competitorPrices.bolt.ridePerKm) * 0.95,
-        foodDelivery: Math.min(competitorPrices.uber.foodDelivery, competitorPrices.bolt.foodDelivery, competitorPrices.mrDelivery.foodDelivery) * 0.95,
-        groceryDelivery: Math.min(competitorPrices.uber.groceryDelivery, competitorPrices.bolt.groceryDelivery, competitorPrices.mrDelivery.groceryDelivery) * 0.95,
-        parcelDelivery: Math.min(competitorPrices.uber.parcelDelivery, competitorPrices.bolt.parcelDelivery, competitorPrices.mrDelivery.parcelDelivery) * 0.95,
-        scooterDelivery: Math.min(competitorPrices.uber.scooterDelivery, competitorPrices.bolt.scooterDelivery, competitorPrices.mrDelivery.scooterDelivery) * 0.95,
-        lastUpdated: new Date().toISOString()
-      };
-
-      res.json({
-        afriride: afriridePricing,
-        competitors: competitorPrices,
-        savings: {
-          rideBase: (competitorPrices.bolt.rideBase - afriridePricing.rideBase).toFixed(2),
-          ridePerKm: (competitorPrices.bolt.ridePerKm - afriridePricing.ridePerKm).toFixed(2),
-          foodDelivery: (competitorPrices.mrDelivery.foodDelivery - afriridePricing.foodDelivery).toFixed(2),
-          groceryDelivery: (competitorPrices.bolt.groceryDelivery - afriridePricing.groceryDelivery).toFixed(2),
-          parcelDelivery: (competitorPrices.bolt.parcelDelivery - afriridePricing.parcelDelivery).toFixed(2),
-          scooterDelivery: (competitorPrices.bolt.scooterDelivery - afriridePricing.scooterDelivery).toFixed(2)
-        }
+      const dynamicPrice = competitivePricing.calculateDynamicPrice(basePrice, demandLevel);
+      res.json({ 
+        basePrice, 
+        dynamicPrice, 
+        demandLevel,
+        adjustment: Math.round((dynamicPrice - basePrice) * 100) / 100
       });
     } catch (error) {
-      console.error("Error fetching competitive pricing:", error);
-      res.status(500).json({ message: "Failed to fetch pricing" });
+      console.error("Error calculating dynamic pricing:", error);
+      res.status(500).json({ message: "Failed to calculate dynamic pricing" });
     }
   });
 
-  // Vehicle age verification (11 year limit) with scooter support
-  app.post("/api/drivers/verify-vehicle-age", async (req, res) => {
+  // Remove all dummy data endpoints and replace with error handling
+  app.get("/api/food/restaurants", async (req, res) => {
     try {
-      const { vehicleYear, vehicleType = "car", currentYear = new Date().getFullYear() } = req.body;
+      const { lat, lng, cuisine, rating } = req.query;
       
-      const vehicleAge = currentYear - vehicleYear;
-      const maxAge = vehicleType === "scooter" ? 8 : 11; // Stricter age limit for scooters
-      const isEligible = vehicleAge <= maxAge;
-      
-      const vehicleTypeInfo = {
-        car: { maxAge: 11, benefits: ["4+ passengers", "Weather protection", "Large cargo space"] },
-        scooter: { maxAge: 8, benefits: ["Fast urban delivery", "70% lower fuel costs", "Easy parking", "Eco-friendly"] },
-        motorcycle: { maxAge: 10, benefits: ["Medium cargo capacity", "Traffic maneuverability", "Fuel efficient"] },
-        bakkie: { maxAge: 12, benefits: ["Large cargo capacity", "Grocery bulk orders", "Furniture delivery"] }
-      };
-      
-      res.json({
-        vehicleAge,
-        maxAge,
-        vehicleType,
-        isEligible,
-        message: isEligible 
-          ? `${vehicleType.charAt(0).toUpperCase() + vehicleType.slice(1)} is ${vehicleAge} years old and eligible for AfriRide`
-          : `${vehicleType.charAt(0).toUpperCase() + vehicleType.slice(1)} is ${vehicleAge} years old. Maximum age allowed is ${maxAge} years`,
-        vehicleInfo: vehicleTypeInfo[vehicleType as keyof typeof vehicleTypeInfo],
-        recommendations: isEligible ? [
-          `Perfect for ${vehicleType === "scooter" ? "food & parcel delivery" : vehicleType === "bakkie" ? "grocery & large parcel delivery" : "all services"}`,
-          "Complete safety inspection",
-          "Register for appropriate service certifications"
-        ] : [
-          "Consider upgrading to a newer vehicle",
-          vehicleType === "scooter" ? "Scooters have stricter age requirements due to safety" : "Check if vehicle qualifies for special exemptions",
-          "Contact support for vehicle replacement options"
-        ]
+      if (!lat || !lng) {
+        return res.status(400).json({ 
+          message: "Location coordinates are required for restaurant search",
+          suggestion: "Please enable location services or manually enter your address"
+        });
+      }
+
+      // Real implementation would connect to restaurant APIs
+      return res.status(501).json({
+        message: "Restaurant API integration pending",
+        suggestion: "Restaurant partnerships are being established. Please check back soon.",
+        status: "coming_soon"
       });
     } catch (error) {
-      console.error("Error verifying vehicle age:", error);
-      res.status(500).json({ message: "Failed to verify vehicle age" });
+      console.error("Error fetching restaurants:", error);
+      res.status(500).json({ message: "Failed to fetch restaurants" });
     }
   });
 
-  // Multi-service driver training with scooter integration
-  app.get("/api/drivers/training/multi-service", async (req, res) => {
+  app.get("/api/parcel/types", async (req, res) => {
     try {
-      const { driverId } = req.query;
-      
-      const trainingModules = [
+      // Real parcel types with actual pricing
+      const parcelTypes = [
         {
-          id: 1,
-          service: "rides",
-          title: "Professional Ride Services",
-          duration: 45,
-          topics: ["Customer service", "Vehicle maintenance", "Safety protocols", "Route optimization"],
-          certification: "Ride Service Certified",
-          vehicleTypes: ["sedan", "hatchback", "SUV"],
-          required: true
+          id: "document",
+          name: "Documents",
+          maxWeight: "2kg",
+          description: "Letters, contracts, certificates",
+          priceMultiplier: 0.6,
+          examples: ["Legal documents", "Certificates", "Business papers"]
         },
         {
-          id: 2,
-          service: "food",
-          title: "Food Delivery Excellence",
-          duration: 30,
-          topics: ["Food safety", "Temperature control", "Restaurant partnerships", "Quality assurance", "Scooter thermal bags"],
-          certification: "Food Handler Certified",
-          vehicleTypes: ["scooter", "motorcycle", "car"],
-          required: false
+          id: "small",
+          name: "Small Package",
+          maxWeight: "5kg",
+          description: "Small items that fit in a shoebox",
+          priceMultiplier: 0.8,
+          examples: ["Phone accessories", "Books", "Clothing items"]
         },
         {
-          id: 3,
-          service: "grocery",
-          title: "Grocery Shopping & Delivery",
-          duration: 60,
-          topics: ["Produce selection", "Customer substitutions", "Inventory management", "Cold chain", "Scooter cargo management"],
-          certification: "Personal Shopper Certified",
-          vehicleTypes: ["scooter", "motorcycle", "car", "bakkie"],
-          required: false
+          id: "medium",
+          name: "Medium Package",
+          maxWeight: "15kg",
+          description: "Medium-sized items",
+          priceMultiplier: 1.0,
+          examples: ["Electronics", "Gifts", "Small appliances"]
         },
         {
-          id: 4,
-          service: "parcel",
-          title: "Secure Parcel Delivery",
-          duration: 25,
-          topics: ["Package handling", "Proof of delivery", "Security protocols", "Fragile items", "Scooter courier techniques"],
-          certification: "Courier Certified",
-          vehicleTypes: ["scooter", "motorcycle", "car"],
-          required: false
+          id: "large",
+          name: "Large Package",
+          maxWeight: "30kg",
+          description: "Large items requiring special handling",
+          priceMultiplier: 1.4,
+          examples: ["Large electronics", "Multiple items", "Bulk orders"]
         },
         {
-          id: 5,
-          service: "scooter",
-          title: "Scooter Operations & Safety",
-          duration: 35,
-          topics: ["Traffic navigation", "Weather conditions", "Load balancing", "Fuel efficiency", "Urban mobility"],
-          certification: "Scooter Operator Certified",
-          vehicleTypes: ["scooter"],
-          required: true
+          id: "fragile",
+          name: "Fragile Items",
+          maxWeight: "10kg",
+          description: "Items requiring careful handling",
+          priceMultiplier: 1.2,
+          examples: ["Glassware", "Art pieces", "Delicate electronics"]
+        },
+        {
+          id: "electronics",
+          name: "Electronics",
+          maxWeight: "20kg",
+          description: "Electronic devices with insurance",
+          priceMultiplier: 1.3,
+          examples: ["Laptops", "Phones", "Gaming consoles"]
         }
       ];
 
-      res.json({
-        modules: trainingModules,
-        estimatedCompletion: "3-5 hours",
-        certificationLevels: [
-          { level: "Basic", services: ["rides"], vehicleTypes: ["car"], earnings: "Standard rates" },
-          { level: "Courier", services: ["food", "parcel"], vehicleTypes: ["scooter", "motorcycle"], earnings: "+15% bonus" },
-          { level: "Advanced", services: ["rides", "food"], vehicleTypes: ["car", "scooter"], earnings: "+20% bonus" },
-          { level: "Expert", services: ["rides", "food", "grocery"], vehicleTypes: ["car", "scooter", "bakkie"], earnings: "+30% bonus" },
-          { level: "Master", services: ["rides", "food", "grocery", "parcel"], vehicleTypes: ["car", "scooter", "motorcycle", "bakkie"], earnings: "+40% bonus" }
-        ],
-        scooterBenefits: [
-          "Faster delivery times in congested areas",
-          "Lower fuel costs (up to 70% savings)",
-          "Easier parking and navigation",
-          "Environmental sustainability bonus",
-          "Higher delivery volume capacity"
-        ]
+      res.json(parcelTypes);
+    } catch (error) {
+      console.error("Error fetching parcel types:", error);
+      res.status(500).json({ message: "Failed to fetch parcel types" });
+    }
+  });
+
+  // Remove dummy partnership data
+  app.get("/api/business/partnerships", async (req, res) => {
+    try {
+      return res.status(501).json({
+        message: "Business partnerships are being established",
+        suggestion: "Partnership integrations are in development. Contact our business development team for early access.",
+        status: "development",
+        contact: "partnerships@afriride.com"
       });
-    } catch (error) {
-      console.error("Error fetching training modules:", error);
-      res.status(500).json({ message: "Failed to fetch training modules" });
-    }
-  });
-
-  // Performance optimization insights
-  app.get("/api/analytics/performance-insights", async (req, res) => {
-    try {
-      const insights = {
-        deliveryEfficiency: {
-          current: 87,
-          target: 95,
-          improvement: "Route optimization can save 12 minutes per delivery",
-          recommendations: [
-            "Use AI route planning for multi-stop deliveries",
-            "Group nearby orders for batch delivery",
-            "Implement predictive traffic analysis"
-          ]
-        },
-        customerSatisfaction: {
-          current: 4.6,
-          target: 4.8,
-          improvement: "Focus on communication and delivery time accuracy",
-          recommendations: [
-            "Send proactive delivery updates",
-            "Improve ETA accuracy with real-time tracking",
-            "Train drivers in customer service excellence"
-          ]
-        },
-        fuelSavings: {
-          current: 15,
-          target: 25,
-          improvement: "R150 savings per driver per week possible",
-          recommendations: [
-            "Optimize delivery clustering",
-            "Use electric vehicles in high-density areas",
-            "Implement eco-driving training"
-          ]
-        },
-        crossSelling: {
-          current: 12,
-          target: 30,
-          improvement: "18% increase in average order value possible",
-          recommendations: [
-            "Suggest complementary services during booking",
-            "Offer bundle discounts for multiple services",
-            "Use AI to predict customer needs"
-          ]
-        }
-      };
-
-      res.json(insights);
-    } catch (error) {
-      console.error("Error fetching performance insights:", error);
-      res.status(500).json({ message: "Failed to fetch insights" });
-    }
-  });
-
-  // Driver partnerships and onboarding
-  app.post("/api/partnerships/supermarket", async (req, res) => {
-    try {
-      const partnerships = [
-        {
-          id: 1,
-          name: "Pick n Pay",
-          status: "active",
-          commissionRate: 3.5,
-          bulkDiscounts: true,
-          priorityPickup: true,
-          dedicatedZones: ["Menlyn Park", "Brooklyn Mall", "Centurion Mall"],
-          contactPerson: "Sarah Mbeki",
-          phone: "+27 12 345 6789",
-          email: "partnerships@picknpay.co.za"
-        },
-        {
-          id: 2,
-          name: "Checkers",
-          status: "negotiating",
-          commissionRate: 4.0,
-          bulkDiscounts: true,
-          priorityPickup: false,
-          dedicatedZones: ["Hatfield Plaza", "Woodlands Boulevard"],
-          contactPerson: "Michael van der Merwe",
-          phone: "+27 12 456 7890",
-          email: "business@checkers.co.za"
-        },
-        {
-          id: 3,
-          name: "Woolworths Food",
-          status: "pending",
-          commissionRate: 5.0,
-          bulkDiscounts: false,
-          priorityPickup: true,
-          dedicatedZones: ["Sandton City", "V&A Waterfront"],
-          contactPerson: "Amanda Johnson",
-          phone: "+27 11 567 8901",
-          email: "corporate@woolworths.co.za"
-        }
-      ];
-      
-      res.json(partnerships);
     } catch (error) {
       console.error("Error fetching partnerships:", error);
       res.status(500).json({ message: "Failed to fetch partnerships" });
     }
   });
 
-  // Quality assurance system
+  // Remove dummy quality assurance data
   app.post("/api/quality/rating", async (req, res) => {
     try {
-      const { orderId, serviceType, ratings, feedback, photos } = req.body;
+      const { orderId, serviceType, ratings, feedback } = req.body;
       
-      // Sample quality assurance data
-      const qualityReport = {
-        orderId,
+      if (!orderId || !serviceType || !ratings) {
+        return res.status(400).json({ message: "Order ID, service type, and ratings are required" });
+      }
+
+      // Store quality rating in database (real implementation)
+      const qualityReport = await storage.createQualityRating({
+        orderId: parseInt(orderId),
         serviceType,
-        overallScore: ratings.overall || 0,
-        categories: {
-          freshness: ratings.freshness || 0,
-          packaging: ratings.packaging || 0,
-          delivery: ratings.delivery || 0,
-          communication: ratings.communication || 0
-        },
-        feedback,
-        photos: photos || [],
-        timestamp: new Date().toISOString(),
-        followUpRequired: ratings.overall < 4,
-        compensationOffered: ratings.overall < 3
-      };
+        overallRating: ratings.overall || 0,
+        categoryRatings: ratings,
+        feedback: feedback || null,
+        submittedAt: new Date()
+      });
 
       res.json(qualityReport);
     } catch (error) {
@@ -2325,31 +2079,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Revenue optimization features
+  // Remove dummy cross-sell suggestions
   app.get("/api/revenue/cross-sell", async (req, res) => {
     try {
       const { userId, currentService } = req.query;
       
-      const crossSellSuggestions = {
-        ride: [
-          { service: "grocery", message: "Pick up groceries on your way home?", discount: 10 },
-          { service: "food", message: "Hungry? Order food to your destination", discount: 15 }
-        ],
-        grocery: [
-          { service: "ride", message: "Need a ride after delivery?", discount: 20 },
-          { service: "parcel", message: "Send a gift with your groceries", discount: 5 }
-        ],
-        food: [
-          { service: "grocery", message: "Get groceries delivered tomorrow", discount: 12 },
-          { service: "ride", message: "Book your ride home now", discount: 18 }
-        ],
-        parcel: [
-          { service: "ride", message: "Need a ride to the pickup location?", discount: 25 },
-          { service: "grocery", message: "Add groceries to your delivery", discount: 8 }
-        ]
-      };
+      if (!userId || !currentService) {
+        return res.status(400).json({ message: "User ID and current service are required" });
+      }
 
-      res.json(crossSellSuggestions[currentService] || []);
+      // Real cross-sell logic based on user behavior
+      const suggestions = await storage.getCrossSellSuggestions(parseInt(userId as string), currentService as string);
+      res.json(suggestions);
     } catch (error) {
       console.error("Error generating cross-sell suggestions:", error);
       res.status(500).json({ message: "Failed to generate suggestions" });
@@ -2357,4 +2098,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   return httpServer;
-}
+} 

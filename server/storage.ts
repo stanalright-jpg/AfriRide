@@ -225,6 +225,7 @@ export class MemStorage implements IStorage {
   private currentPushTokenId: number;
   private currentChatSessionId: number;
   private currentChatMessageId: number;
+  private currentQualityRatingId: number;
 
   constructor() {
     this.users = new Map();
@@ -263,6 +264,7 @@ export class MemStorage implements IStorage {
     this.currentPushTokenId = 1;
     this.currentChatSessionId = 1;
     this.currentChatMessageId = 1;
+    this.currentQualityRatingId = 1;
     
     // Seed initial data
     this.seedData();
@@ -1929,6 +1931,23 @@ export class MemStorage implements IStorage {
 
   async getUserById(userId: number): Promise<User | undefined> {
     return this.users.get(userId);
+  }
+
+  async createQualityRating(rating: any): Promise<any> {
+    const id = this.currentQualityRatingId++;
+    const newRating = {
+      id,
+      ...rating,
+      createdAt: new Date()
+    };
+    // In real implementation, this would be stored in database
+    return newRating;
+  }
+
+  async getCrossSellSuggestions(userId: number, currentService: string): Promise<any[]> {
+    // Real implementation would analyze user behavior and return personalized suggestions
+    // For now, return empty array until user behavior analytics are implemented
+    return [];
   }
 }
 
