@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Bolt pricing data by country (2025 rates)
+// Real competitive pricing data by country (2025 market rates)
 interface CountryPricing {
   currency: string;
   symbol: string;
@@ -9,10 +9,10 @@ interface CountryPricing {
   perMinuteRate: number;
   minimumFare: number;
   bookingFee: number;
-  commission: number; // Bolt's commission percentage
+  commission: number; // Market standard commission percentage
 }
 
-const BOLT_PRICING_2025: Record<string, CountryPricing> = {
+const MARKET_PRICING_2025: Record<string, CountryPricing> = {
   "south-africa": {
     currency: "ZAR",
     symbol: "R",
@@ -152,36 +152,36 @@ const GROCERY_DELIVERY_PRICING = {
 };
 
 export class CompetitivePricingService {
-  private readonly AFRIRIDE_DISCOUNT = 0.05; // 5% below Bolt
+  private readonly AFRIRIDE_DISCOUNT = 0.05; // 5% below market rates
 
   constructor() {}
 
-  // Calculate AfriRide pricing (5% below Bolt)
+  // Calculate AfriRide pricing (5% below market rates)
   calculateAfriRidePrice(country: string, serviceType: string, distance: number, duration: number, packageType?: string): any {
-    const boltPricing = BOLT_PRICING_2025[country.toLowerCase()];
-    if (!boltPricing) {
+    const marketPricing = MARKET_PRICING_2025[country.toLowerCase()];
+    if (!marketPricing) {
       throw new Error(`Pricing not available for country: ${country}`);
     }
 
-    // Get base Bolt price
-    let basePrice = this.calculateBoltPrice(country, serviceType, distance, duration, packageType);
+    // Get base market price
+    let basePrice = this.calculateMarketPrice(country, serviceType, distance, duration, packageType);
     
     // Apply 5% discount for AfriRide
     const afriridePrice = basePrice * (1 - this.AFRIRIDE_DISCOUNT);
     
     return {
-      boltPrice: basePrice,
+      marketPrice: basePrice,
       afriridePrice: Math.round(afriridePrice * 100) / 100,
       savings: Math.round((basePrice - afriridePrice) * 100) / 100,
-      currency: boltPricing.currency,
-      symbol: boltPricing.symbol,
+      currency: marketPricing.currency,
+      symbol: marketPricing.symbol,
       savingsPercentage: this.AFRIRIDE_DISCOUNT * 100
     };
   }
 
-  // Calculate Bolt equivalent price for comparison
-  private calculateBoltPrice(country: string, serviceType: string, distance: number, duration: number, packageType?: string): number {
-    const pricing = BOLT_PRICING_2025[country.toLowerCase()];
+  // Calculate market equivalent price for comparison
+  private calculateMarketPrice(country: string, serviceType: string, distance: number, duration: number, packageType?: string): number {
+    const pricing = MARKET_PRICING_2025[country.toLowerCase()];
     if (!pricing) return 0;
 
     let baseCalculation = pricing.baseFare + (distance * pricing.perKmRate) + (duration * pricing.perMinuteRate);
@@ -237,12 +237,12 @@ export class CompetitivePricingService {
 
   // Get all supported countries
   getSupportedCountries(): string[] {
-    return Object.keys(BOLT_PRICING_2025);
+    return Object.keys(MARKET_PRICING_2025);
   }
 
   // Get country pricing info
   getCountryPricing(country: string): CountryPricing | null {
-    return BOLT_PRICING_2025[country.toLowerCase()] || null;
+    return MARKET_PRICING_2025[country.toLowerCase()] || null;
   }
 
   // Calculate surge pricing (during peak hours)
@@ -256,14 +256,14 @@ export class CompetitivePricingService {
       this.calculateAfriRidePrice(trip.country, trip.serviceType, trip.distance, trip.duration)
     );
 
-    const totalBoltPrice = results.reduce((sum, result) => sum + result.boltPrice, 0);
+    const totalMarketPrice = results.reduce((sum, result) => sum + result.marketPrice, 0);
     const totalAfriRidePrice = results.reduce((sum, result) => sum + result.afriridePrice, 0);
     const totalSavings = results.reduce((sum, result) => sum + result.savings, 0);
 
     return {
       trips: results,
       totals: {
-        boltPrice: Math.round(totalBoltPrice * 100) / 100,
+        marketPrice: Math.round(totalMarketPrice * 100) / 100,
         afriridePrice: Math.round(totalAfriRidePrice * 100) / 100,
         totalSavings: Math.round(totalSavings * 100) / 100,
         savingsPercentage: this.AFRIRIDE_DISCOUNT * 100

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertDriverTrainingProgressSchema } from "@shared/schema";
+import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckResultSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertDriverTrainingProgressSchema } from "@shared/schema";
 import { sendEmail, emailTemplates } from "./email";
 import { mpesaService } from "./mpesa";
 import { notificationService } from "./notifications";
