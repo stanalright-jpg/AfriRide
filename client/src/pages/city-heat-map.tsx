@@ -250,25 +250,34 @@ export default function CityHeatMap() {
   const totalDrivers = selectedCity.areas.reduce((sum, area) => sum + area.availableDrivers, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-yellow-50 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-yellow-50 p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
+        {/* Header with Professional Branding */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            City Demand Heat Map
-          </h1>
-          <p className="text-gray-600">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-xl flex items-center justify-content shadow-lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="mx-auto">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">AfriRide Analytics</h1>
+              <p className="text-orange-600 font-semibold text-sm sm:text-base">City Demand Heat Map</p>
+            </div>
+          </div>
+          <p className="text-gray-600 text-sm sm:text-base">
             Real-time service demand visualization across African cities
           </p>
         </div>
 
-        {/* Controls */}
-        <div className="flex flex-wrap gap-4 mb-6">
+        {/* Controls - Mobile Optimized */}
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 mb-6">
           <Select value={selectedCity.city} onValueChange={(value) => {
             const city = cityDemandData.find(c => c.city === value);
             if (city) setSelectedCity(city);
           }}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -281,7 +290,7 @@ export default function CityHeatMap() {
           </Select>
 
           <Select value={selectedService} onValueChange={setSelectedService}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -294,7 +303,7 @@ export default function CityHeatMap() {
           </Select>
 
           <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-full sm:w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -308,55 +317,55 @@ export default function CityHeatMap() {
           <Button 
             variant="outline" 
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 w-full sm:w-auto"
           >
             <Clock className="w-4 h-4" />
             Refresh Data
           </Button>
         </div>
 
-        {/* City Overview Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        {/* City Overview Stats - Mobile Optimized */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6">
           <Card>
-            <CardContent className="p-4">
+            <CardContent className="p-2 sm:p-4">
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-orange-500" />
-                <span className="text-sm font-medium">Total Demand</span>
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500" />
+                <span className="text-xs sm:text-sm font-medium">Total Demand</span>
               </div>
-              <div className="text-2xl font-bold mt-1">{totalCityDemand}</div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{totalCityDemand}</div>
               <div className="text-xs text-gray-500">requests/hour</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-4">
+            <CardContent className="p-2 sm:p-4">
               <div className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-500" />
-                <span className="text-sm font-medium">Avg Wait Time</span>
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />
+                <span className="text-xs sm:text-sm font-medium">Avg Wait Time</span>
               </div>
-              <div className="text-2xl font-bold mt-1">{Math.round(avgWaitTime)} min</div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{Math.round(avgWaitTime)} min</div>
               <div className="text-xs text-gray-500">across all areas</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-4">
+            <CardContent className="p-2 sm:p-4">
               <div className="flex items-center gap-2">
-                <Car className="w-5 h-5 text-green-500" />
-                <span className="text-sm font-medium">Active Drivers</span>
+                <Car className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
+                <span className="text-xs sm:text-sm font-medium">Active Drivers</span>
               </div>
-              <div className="text-2xl font-bold mt-1">{totalDrivers}</div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{totalDrivers}</div>
               <div className="text-xs text-gray-500">currently online</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-4">
+            <CardContent className="p-2 sm:p-4">
               <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-purple-500" />
-                <span className="text-sm font-medium">Coverage Areas</span>
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+                <span className="text-xs sm:text-sm font-medium">Coverage Areas</span>
               </div>
-              <div className="text-2xl font-bold mt-1">{selectedCity.areas.length}</div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{selectedCity.areas.length}</div>
               <div className="text-xs text-gray-500">monitored zones</div>
             </CardContent>
           </Card>

@@ -84,80 +84,56 @@ function Router() {
 }
 
 function App() {
-  return (
-    <div style={{ 
-      minHeight: '100vh', 
-      background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      color: 'white',
-      fontFamily: 'Arial, sans-serif'
-    }}>
-      <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <h1 style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚗 AfriRide</h1>
-        <p style={{ fontSize: '1.2rem', marginBottom: '2rem' }}>Africa's Super App</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', maxWidth: '800px' }}>
-          <button 
-            onClick={() => window.location.href = '/passenger'}
-            style={{
-              padding: '1rem',
-              background: 'rgba(255,255,255,0.2)',
-              border: 'none',
-              borderRadius: '10px',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '1.1rem'
-            }}
-          >
-            🚗 Book a Ride
-          </button>
-          <button 
-            onClick={() => window.location.href = '/city-heat-map'}
-            style={{
-              padding: '1rem',
-              background: 'rgba(255,255,255,0.2)',
-              border: 'none',
-              borderRadius: '10px',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '1.1rem'
-            }}
-          >
-            🗺️ City Heat Map
-          </button>
-          <button 
-            onClick={() => window.location.href = '/food-delivery'}
-            style={{
-              padding: '1rem',
-              background: 'rgba(255,255,255,0.2)',
-              border: 'none',
-              borderRadius: '10px',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '1.1rem'
-            }}
-          >
-            🍕 Food Delivery
-          </button>
-          <button 
-            onClick={() => window.location.href = '/driver'}
-            style={{
-              padding: '1rem',
-              background: 'rgba(255,255,255,0.2)',
-              border: 'none',
-              borderRadius: '10px',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '1.1rem'
-            }}
-          >
-            💰 Drive & Earn
-          </button>
+  try {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <CountryProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Router />
+              </TooltipProvider>
+            </AuthProvider>
+          </LanguageProvider>
+        </CountryProvider>
+      </QueryClientProvider>
+    );
+  } catch (error) {
+    console.error('App error:', error);
+    return (
+      <div style={{ 
+        minHeight: '100vh', 
+        background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'white',
+        fontFamily: 'Arial, sans-serif'
+      }}>
+        <div style={{ textAlign: 'center', padding: '2rem' }}>
+          <h1 style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚗 AfriRide</h1>
+          <p style={{ fontSize: '1.2rem', marginBottom: '2rem' }}>Loading Error - Using Fallback</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', maxWidth: '800px' }}>
+            <button 
+              onClick={() => window.location.href = '/city-heat-map'}
+              style={{
+                padding: '1rem',
+                background: 'rgba(255,255,255,0.2)',
+                border: 'none',
+                borderRadius: '10px',
+                color: 'white',
+                cursor: 'pointer',
+                fontSize: '1.1rem'
+              }}
+            >
+              🗺️ City Heat Map
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  }
 }
 
 export default App;
