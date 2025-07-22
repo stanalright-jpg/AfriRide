@@ -56,7 +56,7 @@ function Router() {
     <Switch>
       <Route path="/" component={ServiceSelector} />
       <Route path="/welcome" component={Welcome} />
-      <Route path="/simple" component={SimpleWelcome} />
+      <Route path="/simple-welcome" component={SimpleWelcome} />
       <Route path="/auth" component={Auth} />
       <Route path="/quick-login" component={QuickLogin} />
       <Route path="/driver-verification" component={DriverVerification} />

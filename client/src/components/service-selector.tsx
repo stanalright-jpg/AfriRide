@@ -64,6 +64,15 @@ export default function ServiceSelector() {
       helpId: "parcel-delivery"
     },
     {
+      id: "ai-features",
+      title: "AI Features",
+      description: "Smart routing and assistance",
+      icon: TrendingUp,
+      route: "/ai-features",
+      color: "bg-indigo-500 hover:bg-indigo-600",
+      helpId: "ai-features"
+    },
+    {
       id: "driver",
       title: "Drive & Earn",
       description: "Join as a driver and start earning",
