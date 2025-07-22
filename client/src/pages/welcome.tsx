@@ -7,6 +7,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import CountrySelector, { useCountry } from "@/components/country-selector";
 import { formatCurrency, getLocalizedPricing } from "@/lib/currency";
 import logoImage from "@assets/ChatGPT_Image_Jul_17__2025__08_01_10_PM-removebg-preview_1752775501510.png";
+import { ContextualHelp, HELP_STEPS } from "@/components/contextual-help";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
@@ -54,7 +55,7 @@ export default function Welcome() {
 
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
         {/* Logo */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-8 afriride-logo">
           <div className="w-48 h-48 mx-auto mb-6 relative">
             <div className="absolute inset-0 bg-white/10 rounded-full blur-xl animate-pulse"></div>
             <img 
@@ -90,6 +91,7 @@ export default function Welcome() {
             onClick={() => setLocation("/quick-login")}
             className="w-full bg-white text-orange-500 py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-gray-50 transition-colors border-2 border-orange-200"
             size="lg"
+            data-help="quick-login"
           >
             <User className="mr-2 w-5 h-5" />
             Quick Login
@@ -98,6 +100,7 @@ export default function Welcome() {
             onClick={() => setLocation("/auth")}
             className="w-full bg-white/20 text-white py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-white/30 transition-colors border-2 border-white/30"
             size="lg"
+            data-help="book-ride"
           >
             <User className="mr-2 w-5 h-5" />
             {t("getStartedPassenger")}
@@ -106,6 +109,7 @@ export default function Welcome() {
             onClick={() => setLocation("/auth")}
             className="w-full bg-amber-800 text-white py-4 rounded-xl font-semibold text-lg shadow-xl hover:bg-amber-900 transition-colors"
             size="lg"
+            data-help="drive-earn"
           >
             <Car className="mr-2 w-5 h-5" />
             {t("driveWithUs")}
@@ -182,6 +186,12 @@ export default function Welcome() {
           </div>
         </div>
       </div>
+
+      {/* Contextual Help */}
+      <ContextualHelp
+        steps={HELP_STEPS.landing}
+        page="landing"
+      />
     </div>
   );
 }

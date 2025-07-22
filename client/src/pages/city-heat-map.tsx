@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MapPin, TrendingUp, Users, Car, Package, Utensils, ShoppingCart, Clock } from "lucide-react";
+import { ContextualHelp, HELP_STEPS } from "@/components/contextual-help";
 
 interface DemandData {
   area: string;
@@ -592,6 +593,12 @@ export default function CityHeatMap() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Contextual Help */}
+      <ContextualHelp
+        steps={HELP_STEPS["city-heat-map"]}
+        page="city-heat-map"
+      />
     </div>
   );
 }

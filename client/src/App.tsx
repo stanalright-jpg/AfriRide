@@ -31,6 +31,7 @@ import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
 import CityHeatMap from "./pages/city-heat-map";
+import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/contextual-help";
 
 // Simple test component to verify rendering
 function TestApp() {
