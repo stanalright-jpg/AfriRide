@@ -67,7 +67,7 @@ function TestApp() {
               overflow: 'hidden',
               boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
               border: '2px solid rgba(255,255,255,0.2)',
-              background: 'rgba(255,255,255,0.1)'
+              background: 'transparent'
             }}>
               <img 
                 src="/logo.png"
