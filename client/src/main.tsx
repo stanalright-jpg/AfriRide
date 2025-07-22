@@ -16,7 +16,7 @@ if (rootElement) {
           <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
             <!-- Logo Container -->
             <div style="width: 100px; height: 100px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.4); border: 3px solid rgba(255,255,255,0.3); background: rgba(16, 185, 129, 0.9); display: flex; align-items: center; justify-content: center;">
-              <img src="/logo.png" alt="AfriRide" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.innerHTML='<svg width=50 height=50 viewBox=0 0 24 24 fill=none stroke=white stroke-width=2><path d=M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z/><circle cx=12 cy=10 r=3/></svg>';" />
+              <img src="/attached_assets/AfriRide Logo with Vibrant Greens and Oranges_1752774496059.png" alt="AfriRide" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.innerHTML='<svg width=50 height=50 viewBox=0 0 24 24 fill=none stroke=white stroke-width=2><path d=M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z/><circle cx=12 cy=10 r=3/></svg>';" />
             </div>
             
             <!-- Brand Text -->
@@ -51,7 +51,7 @@ if (rootElement) {
             <div style="position: absolute; top: 1rem; right: 1rem; background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 700; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);">HIGH</div>
             <div style="width: 5rem; height: 5rem; background: rgba(16, 185, 129, 0.3); border: 2px solid rgba(16, 185, 129, 0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem; backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);">🚗</div>
             <h3 style="font-size: 1.5rem; font-weight: 700; color: white; margin: 0 0 0.5rem 0;">Book a Ride</h3>
-            <p style="font-size: 1rem; color: rgba(255,255,255,0.8); margin: 0 0 1rem 0; font-style: italic;">Safe & reliable transport - 5% cheaper than Bolt</p>
+            <p style="font-size: 1rem; color: rgba(255,255,255,0.8); margin: 0 0 1rem 0; font-style: italic;">Safe & reliable transport with competitive pricing</p>
             <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: rgba(255,255,255,0.7);"><span>⏱ 5-12 min</span><span>📈 98% popular</span></div>
           </div>
           
@@ -113,7 +113,7 @@ if (rootElement) {
             </div>
             <div>
               <div style="font-size: clamp(3rem, 6vw, 4rem); font-weight: 900; color: #ef4444; text-shadow: 0 3px 10px rgba(239, 68, 68, 0.4);">5%</div>
-              <div style="font-size: 1.2rem; color: rgba(255,255,255,0.9); font-weight: 600;">Below Bolt Pricing</div>
+              <div style="font-size: 1.2rem; color: rgba(255,255,255,0.9); font-weight: 600;">Competitive Pricing</div>
             </div>
           </div>
         </div>

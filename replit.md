@@ -7,6 +7,7 @@ AfriRide is a comprehensive ride-sharing application built for the African marke
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Brand preferences: No competitor mentions (especially Bolt) in app interface or landing page. Use latest AfriRide logo with vibrant greens and oranges.
 
 ## System Architecture
 
