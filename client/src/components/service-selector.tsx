@@ -154,14 +154,14 @@ export default function ServiceSelector() {
             }}
             onMouseEnter={(e) => {
               if (selectedService !== service.id) {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
-                e.currentTarget.style.transform = 'scale(1.02)';
+                (e.currentTarget as HTMLElement).style.background = 'rgba(255, 255, 255, 0.2)';
+                (e.currentTarget as HTMLElement).style.transform = 'scale(1.02)';
               }
             }}
             onMouseLeave={(e) => {
               if (selectedService !== service.id) {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                e.currentTarget.style.transform = 'scale(1)';
+                (e.currentTarget as HTMLElement).style.background = 'rgba(255, 255, 255, 0.1)';
+                (e.currentTarget as HTMLElement).style.transform = 'scale(1)';
               }
             }}
           >
@@ -241,8 +241,8 @@ export default function ServiceSelector() {
                 transition: 'transform 0.2s ease',
                 boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
               }}
-              onMouseOver={(e) => e.target.style.transform = 'scale(1.05)'}
-              onMouseOut={(e) => e.target.style.transform = 'scale(1)'}
+              onMouseOver={(e) => (e.target as HTMLElement).style.transform = 'scale(1.05)'}
+              onMouseOut={(e) => (e.target as HTMLElement).style.transform = 'scale(1)'}
             >
               Sign Up / Login
             </button>
@@ -261,12 +261,12 @@ export default function ServiceSelector() {
                 backdropFilter: 'blur(10px)'
               }}
               onMouseOver={(e) => {
-                e.target.style.background = 'white';
-                e.target.style.color = '#f59e0b';
+                (e.target as HTMLElement).style.background = 'white';
+                (e.target as HTMLElement).style.color = '#f59e0b';
               }}
               onMouseOut={(e) => {
-                e.target.style.background = 'rgba(255, 255, 255, 0.2)';
-                e.target.style.color = 'white';
+                (e.target as HTMLElement).style.background = 'rgba(255, 255, 255, 0.2)';
+                (e.target as HTMLElement).style.color = 'white';
               }}
             >
               Admin Panel
