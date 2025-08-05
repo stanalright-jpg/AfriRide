@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/language-context";
 import { useCountry } from "@/components/country-selector";
 import { formatCurrency } from "@/lib/currency";
 import { useQuery } from "@tanstack/react-query";
+import type { Ride } from "@shared/schema";
 import { MapContainer } from "@/components/map-container";
 import { HeatmapContainer } from "@/components/heatmap-container";
 import { EmergencyButton } from "@/components/emergency-button";
@@ -20,7 +21,7 @@ export default function PassengerDashboard() {
   const { t } = useLanguage();
   const { selectedCountry } = useCountry();
 
-  const { data: recentTrips = [] } = useQuery({
+  const { data: recentTrips = [] } = useQuery<Ride[]>({
     queryKey: ["/api/rides/passenger", user?.id],
     enabled: !!user?.id,
   });
@@ -63,7 +64,7 @@ export default function PassengerDashboard() {
             Support
           </ServiceButton>
         </div>
-      </div>
+      </ServiceCard>
 
       {/* Service Categories */}
       <div className="px-6 py-4">
@@ -121,7 +122,7 @@ export default function PassengerDashboard() {
         <h3 className="text-xl font-bold text-gray-800 mb-4">{t("recentTrips")}</h3>
         <div className="space-y-3">
           {recentTrips.length > 0 ? (
-            recentTrips.slice(0, 3).map((trip: any) => (
+            recentTrips.slice(0, 3).map((trip) => (
               <Card key={trip.id} className="shadow-md border border-gray-100">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
@@ -131,10 +132,10 @@ export default function PassengerDashboard() {
                       </div>
                       <div>
                         <p className="font-semibold text-gray-800">
-                          {trip.dropoffLocation?.address || "Recent trip"}
+                          {(trip.dropoffLocation as any)?.address || "Recent trip"}
                         </p>
                         <p className="text-gray-500 text-sm">
-                          {new Date(trip.createdAt).toLocaleDateString()}
+                          {trip.createdAt ? new Date(trip.createdAt).toLocaleDateString() : "Recent"}
                         </p>
                       </div>
                     </div>
@@ -276,7 +277,7 @@ export default function PassengerDashboard() {
             </Button>
           </div>
         </div>
-      </ServiceCard>
+      </div>
     </ServicePageLayout>
   );
 }
