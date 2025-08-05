@@ -507,8 +507,54 @@ export type BackgroundCheckResult = typeof backgroundCheckResults.$inferSelect;
 export type InsertBackgroundCheckResult = z.infer<typeof insertBackgroundCheckResultSchema>;
 
 // Food delivery system tables
+
+// Restaurant partners and stakeholders
+export const restaurantPartners = pgTable("restaurant_partners", {
+  id: serial("id").primaryKey(),
+  businessName: text("business_name").notNull(),
+  businessType: text("business_type").notNull(), // 'restaurant', 'food_truck', 'catering', 'cloud_kitchen'
+  ownerName: text("owner_name").notNull(),
+  ownerEmail: text("owner_email").notNull().unique(),
+  ownerPhone: text("owner_phone").notNull().unique(),
+  businessRegistrationNumber: text("business_registration_number"),
+  taxId: text("tax_id"),
+  verificationStatus: text("verification_status").default("pending"), // 'pending', 'approved', 'rejected', 'suspended'
+  partnershipType: text("partnership_type").default("commission"), // 'commission', 'fixed_fee', 'hybrid'
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 4 }).default("0.15"), // 15%
+  contractStartDate: timestamp("contract_start_date"),
+  contractEndDate: timestamp("contract_end_date"),
+  monthlyFixedFee: decimal("monthly_fixed_fee", { precision: 8, scale: 2 }),
+  supportContactEmail: text("support_contact_email"),
+  supportContactPhone: text("support_contact_phone"),
+  accountManagerId: integer("account_manager_id").references(() => users.id),
+  isActive: boolean("is_active").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  verifiedAt: timestamp("verified_at"),
+});
+
+// Service type categories for restaurants
+export const serviceTypes = pgTable("service_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // 'dine_in', 'takeaway', 'delivery', 'catering'
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+});
+
+// Restaurant service offerings (many-to-many)
+export const restaurantServiceTypes = pgTable("restaurant_service_types", {
+  id: serial("id").primaryKey(),
+  restaurantId: integer("restaurant_id").references(() => restaurants.id).notNull(),
+  serviceTypeId: integer("service_type_id").references(() => serviceTypes.id).notNull(),
+  isAvailable: boolean("is_available").default(true),
+  additionalFee: decimal("additional_fee", { precision: 6, scale: 2 }).default("0.00"),
+  estimatedTime: integer("estimated_time"), // minutes
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const restaurants = pgTable("restaurants", {
   id: serial("id").primaryKey(),
+  partnerId: integer("partner_id").references(() => restaurantPartners.id),
   name: text("name").notNull(),
   description: text("description"),
   address: text("address").notNull(),
@@ -519,11 +565,19 @@ export const restaurants = pgTable("restaurants", {
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalRatings: integer("total_ratings").default(0),
   isActive: boolean("is_active").default(true),
+  deliveryRadius: integer("delivery_radius").default(10), // km radius
   deliveryFee: decimal("delivery_fee", { precision: 8, scale: 2 }).default("25.00"),
   minimumOrder: decimal("minimum_order", { precision: 8, scale: 2 }).default("50.00"),
   estimatedDeliveryTime: integer("estimated_delivery_time").default(30), // in minutes
   openingHours: jsonb("opening_hours").notNull(), // {monday: {open: "08:00", close: "22:00"}, ...}
   imageUrl: text("image_url"),
+  bannerImageUrl: text("banner_image_url"),
+  paymentMethods: text("payment_methods").array().default(["cash", "card", "mpesa"]),
+  dietaryOptions: text("dietary_options").array().default([]), // ['halal', 'vegetarian', 'vegan', 'gluten_free']
+  avgPreparationTime: integer("avg_preparation_time").default(20), // minutes
+  isVerified: boolean("is_verified").default(false),
+  verificationBadges: text("verification_badges").array().default([]), // ['hygiene_certified', 'fast_delivery', 'top_rated']
+  specialOffers: text("special_offers"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -757,6 +811,22 @@ export const driverVehicles = pgTable("driver_vehicles", {
 });
 
 // Insert schemas for new tables
+// Insert schemas for restaurant stakeholder tables
+export const insertRestaurantPartnerSchema = createInsertSchema(restaurantPartners).omit({
+  id: true,
+  createdAt: true,
+  verifiedAt: true,
+});
+
+export const insertServiceTypeSchema = createInsertSchema(serviceTypes).omit({
+  id: true,
+});
+
+export const insertRestaurantServiceTypeSchema = createInsertSchema(restaurantServiceTypes).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertRestaurantSchema = createInsertSchema(restaurants).omit({
   id: true,
   createdAt: true,
@@ -831,6 +901,14 @@ export const insertDriverVehicleSchema = createInsertSchema(driverVehicles).omit
 });
 
 // Export types for new tables
+// Types for restaurant stakeholder tables
+export type RestaurantPartner = typeof restaurantPartners.$inferSelect;
+export type InsertRestaurantPartner = z.infer<typeof insertRestaurantPartnerSchema>;
+export type ServiceType = typeof serviceTypes.$inferSelect;
+export type InsertServiceType = z.infer<typeof insertServiceTypeSchema>;
+export type RestaurantServiceType = typeof restaurantServiceTypes.$inferSelect;
+export type InsertRestaurantServiceType = z.infer<typeof insertRestaurantServiceTypeSchema>;
+
 export type Restaurant = typeof restaurants.$inferSelect;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;
 export type MenuItem = typeof menuItems.$inferSelect;

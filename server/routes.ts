@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckResultSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertDriverTrainingProgressSchema } from "@shared/schema";
+import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckResultSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertDriverTrainingProgressSchema, insertRestaurantPartnerSchema, insertServiceTypeSchema, insertRestaurantServiceTypeSchema, insertRestaurantSchema, insertMenuItemSchema, insertFoodOrderSchema } from "@shared/schema";
 import { sendEmail, emailTemplates } from "./email";
 import { mpesaService } from "./mpesa";
 import { notificationService } from "./notifications";
@@ -2151,6 +2151,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching demand analytics:', error);
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Restaurant Partner Management API Routes - AfriFood Stakeholder Connections
+  app.post("/api/restaurant-partners", async (req, res) => {
+    try {
+      const partnerData = insertRestaurantPartnerSchema.parse(req.body);
+      const partner = await storage.createRestaurantPartner(partnerData);
+      
+      res.json({ 
+        partner,
+        message: "Restaurant partner application submitted successfully" 
+      });
+    } catch (error) {
+      console.error("Restaurant partner creation error:", error);
+      res.status(400).json({ message: "Invalid partner data" });
+    }
+  });
+
+  app.get("/api/restaurant-partners", async (req, res) => {
+    try {
+      const partners = await storage.getRestaurantPartners();
+      res.json(partners);
+    } catch (error) {
+      console.error("Failed to get restaurant partners:", error);
+      res.status(500).json({ message: "Failed to retrieve partners" });
+    }
+  });
+
+  app.put("/api/restaurant-partners/:partnerId/verify", async (req, res) => {
+    try {
+      const { partnerId } = req.params;
+      const { verificationStatus, accountManagerId } = req.body;
+      
+      const partner = await storage.updateRestaurantPartnerVerification(
+        parseInt(partnerId), 
+        verificationStatus, 
+        accountManagerId
+      );
+      
+      res.json({ partner, message: "Partner verification updated" });
+    } catch (error) {
+      console.error("Partner verification error:", error);
+      res.status(500).json({ message: "Failed to update verification" });
+    }
+  });
+
+  // Service Types Management
+  app.post("/api/service-types", async (req, res) => {
+    try {
+      const serviceTypeData = insertServiceTypeSchema.parse(req.body);
+      const serviceType = await storage.createServiceType(serviceTypeData);
+      
+      res.json({ serviceType, message: "Service type created successfully" });
+    } catch (error) {
+      console.error("Service type creation error:", error);
+      res.status(400).json({ message: "Invalid service type data" });
+    }
+  });
+
+  app.get("/api/service-types", async (req, res) => {
+    try {
+      const serviceTypes = await storage.getServiceTypes();
+      res.json(serviceTypes);
+    } catch (error) {
+      console.error("Failed to get service types:", error);
+      res.status(500).json({ message: "Failed to retrieve service types" });
+    }
+  });
+
+  // Restaurant Service Type Connections
+  app.post("/api/restaurants/:restaurantId/service-types", async (req, res) => {
+    try {
+      const { restaurantId } = req.params;
+      const { serviceTypeIds, additionalFees, estimatedTimes } = req.body;
+      
+      const connections = await storage.connectRestaurantServiceTypes(
+        parseInt(restaurantId),
+        serviceTypeIds,
+        additionalFees,
+        estimatedTimes
+      );
+      
+      res.json({ 
+        connections, 
+        message: "Restaurant service types connected successfully" 
+      });
+    } catch (error) {
+      console.error("Restaurant service type connection error:", error);
+      res.status(500).json({ message: "Failed to connect service types" });
+    }
+  });
+
+  // Enhanced Restaurants API with Stakeholder Connections
+  app.get("/api/restaurants-with-partners", async (req, res) => {
+    try {
+      const { partnerId, serviceType, verified } = req.query;
+      const restaurants = await storage.getRestaurantsWithStakeholders({
+        partnerId: partnerId ? parseInt(partnerId as string) : undefined,
+        serviceType: serviceType as string,
+        verified: verified === 'true'
+      });
+      
+      res.json(restaurants);
+    } catch (error) {
+      console.error("Failed to get restaurants:", error);
+      res.status(500).json({ message: "Failed to retrieve restaurants" });
+    }
+  });
+
+  app.get("/api/restaurants/:restaurantId/full-details", async (req, res) => {
+    try {
+      const { restaurantId } = req.params;
+      const restaurant = await storage.getRestaurantWithFullDetails(parseInt(restaurantId));
+      
+      if (!restaurant) {
+        return res.status(404).json({ message: "Restaurant not found" });
+      }
+      
+      res.json(restaurant);
+    } catch (error) {
+      console.error("Failed to get restaurant details:", error);
+      res.status(500).json({ message: "Failed to retrieve restaurant details" });
+    }
+  });
+
+  // Partner Dashboard Analytics
+  app.get("/api/restaurant-partners/:partnerId/analytics", async (req, res) => {
+    try {
+      const { partnerId } = req.params;
+      const { startDate, endDate } = req.query;
+      
+      const analytics = await storage.getPartnerAnalytics(
+        parseInt(partnerId),
+        startDate as string,
+        endDate as string
+      );
+      
+      res.json(analytics);
+    } catch (error) {
+      console.error("Failed to get partner analytics:", error);
+      res.status(500).json({ message: "Failed to retrieve analytics" });
     }
   });
 

@@ -12,6 +12,7 @@ import { MapContainer } from "@/components/map-container";
 import { HeatmapContainer } from "@/components/heatmap-container";
 import { EmergencyButton } from "@/components/emergency-button";
 import { TripSharing } from "@/components/trip-sharing";
+import { ServicePageLayout, ServiceCard, ServiceButton } from '@/components/service-page-layout';
 
 export default function PassengerDashboard() {
   const [, setLocation] = useLocation();
@@ -36,50 +37,31 @@ export default function PassengerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-white pb-16 sm:pb-20">
-      {/* Header */}
-      <div className="bg-orange-500 text-white px-6 py-4 shadow-lg">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-              <User className="text-white w-5 h-5" />
-            </div>
-            <div>
-              <p className="font-semibold">{user?.name || "John Doe"}</p>
-              <p className="text-white/80 text-sm">{t("goodMorning")}</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3">
-            <NotificationBell />
-            <Button size="sm" variant="ghost" className="w-10 h-10 bg-white/20 rounded-full p-0 hover:bg-white/30">
-              <Settings className="text-white w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-      </div>
+    <ServicePageLayout 
+      title={`Welcome, ${user?.name || 'Rider'}`}
+      subtitle="Your ride is just a tap away"
+      icon={<Car size={24} color="white" />}
+      showBackButton={false}
+    >
 
       {/* Quick Actions */}
-      <div className="px-6 py-4 bg-gray-50">
-        <div className="grid grid-cols-2 gap-4">
-          <Button 
+      <ServiceCard style={{ marginBottom: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+          <ServiceButton 
             onClick={() => setLocation("/ride-request")}
-            className="bg-orange-500 text-white p-4 rounded-xl text-center shadow-lg hover:bg-orange-600 transition-colors h-auto"
+            size="lg"
           >
-            <div>
-              <Car className="w-8 h-8 mx-auto mb-2" />
-              <p className="font-semibold">{t("requestRide")}</p>
-            </div>
-          </Button>
-          <Button 
+            <Car className="w-6 h-6 mr-2" />
+            {t("requestRide")}
+          </ServiceButton>
+          <ServiceButton 
             onClick={() => setLocation("/live-chat")}
-            variant="outline"
-            className="bg-white text-orange-500 p-4 rounded-xl text-center shadow-lg border-2 border-orange-500 hover:bg-orange-50 transition-colors h-auto"
+            variant="secondary"
+            size="lg"
           >
-            <div>
-              <Settings className="w-8 h-8 mx-auto mb-2" />
-              <p className="font-semibold">Support</p>
-            </div>
-          </Button>
+            <Settings className="w-6 h-6 mr-2" />
+            Support
+          </ServiceButton>
         </div>
       </div>
 
@@ -294,7 +276,7 @@ export default function PassengerDashboard() {
             </Button>
           </div>
         </div>
-      </div>
-    </div>
+      </ServiceCard>
+    </ServicePageLayout>
   );
 }

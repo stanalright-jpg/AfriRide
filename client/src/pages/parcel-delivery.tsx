@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useCountry } from '@/components/country-selector';
 import { formatCurrency, getLocalizedPricing } from '@/lib/currency';
 import { useToast } from '@/hooks/use-toast';
+import { ServicePageLayout, ServiceCard, ServiceButton } from '@/components/service-page-layout';
 
 export default function ParcelDeliveryPage() {
   const [, setLocation] = useLocation();
