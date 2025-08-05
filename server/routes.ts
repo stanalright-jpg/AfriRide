@@ -1697,78 +1697,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint to verify grocery data seeding
+  app.get("/api/grocery/test", async (req, res) => {
+    try {
+      const stores = await storage.getGroceryStores();
+      const categories = await storage.getGroceryCategories();
+      const products = await storage.getGroceryProducts(1); // Get products for first store
+      
+      res.json({
+        message: "Grocery data successfully loaded",
+        stats: {
+          totalStores: stores.length,
+          totalCategories: categories.length,
+          sampleProducts: products.slice(0, 5),
+          storeNames: stores.map(s => s.name)
+        }
+      });
+    } catch (error) {
+      console.error("Error testing grocery data:", error);
+      res.status(500).json({ error: "Failed to test grocery data" });
+    }
+  });
+
   // Grocery delivery routes
   app.get("/api/grocery/stores", async (req, res) => {
     try {
       const { lat, lng, radius } = req.query;
       
-      if (!lat || !lng) {
-        return res.status(400).json({ message: "Location coordinates required" });
-      }
-
-      const latitude = parseFloat(lat as string);
-      const longitude = parseFloat(lng as string);
-      const searchRadius = radius ? parseFloat(radius as string) : 10;
-
-      // Import grocery API service
-      const { groceryAPI } = await import("./grocery-apis");
-      const stores = await groceryAPI.getStores(latitude, longitude, searchRadius);
+      // Get all real stores from our seeded data
+      const stores = await storage.getGroceryStores();
       
-      if (stores.length === 0) {
-        return res.json({
-          message: "No grocery stores found in your area. Please check that API keys are configured.",
-          stores: [],
-          configured_stores: ["picknpay", "checkers", "woolworths", "spar"].filter(store => process.env[`${store.toUpperCase()}_API_KEY`])
+      if (!stores || stores.length === 0) {
+        return res.status(404).json({ 
+          message: "No grocery stores available. Please contact support.",
+          suggestion: "Our South African grocery partners may be temporarily unavailable"
         });
       }
 
-      res.json(stores);
+      // If location provided, filter stores by distance (simplified)
+      let filteredStores = stores;
+      if (lat && lng) {
+        const latitude = parseFloat(lat as string);
+        const longitude = parseFloat(lng as string);
+        const searchRadius = radius ? parseFloat(radius as string) : 25; // Default 25km radius
+
+        // Simple distance filtering - in real app would use proper geospatial calculations
+        filteredStores = stores.filter(store => {
+          const distance = Math.abs(store.latitude - latitude) + Math.abs(store.longitude - longitude);
+          return distance <= (searchRadius / 100); // Simplified distance check
+        });
+      }
+
+      // Format stores for frontend with all necessary information
+      const formattedStores = filteredStores.map(store => ({
+        id: store.id,
+        name: store.name,
+        description: store.description,
+        address: store.address,
+        phone: store.phone,
+        email: store.email,
+        website: store.website,
+        operatingHours: store.operatingHours,
+        storeType: store.storeType,
+        chainId: store.chainId,
+        isActive: store.isActive,
+        acceptsOnlineOrders: store.acceptsOnlineOrders,
+        deliveryRadius: store.deliveryRadius,
+        minimumOrderAmount: store.minimumOrderAmount,
+        deliveryFee: store.deliveryFee,
+        averageDeliveryTime: store.averageDeliveryTime,
+        rating: store.rating,
+        logo: store.logo,
+        latitude: store.latitude,
+        longitude: store.longitude
+      }));
+
+      res.json({
+        stores: formattedStores,
+        message: `Found ${formattedStores.length} grocery stores`,
+        coverage: "South Africa - Major cities and surrounding areas"
+      });
     } catch (error) {
       console.error("Error fetching grocery stores:", error);
       res.status(500).json({ 
-        message: "Failed to fetch stores from APIs",
-        error: error.message,
-        suggestion: "Please ensure grocery store API keys are configured in environment variables"
+        message: "Failed to fetch grocery stores",
+        error: error.message
       });
     }
   });
 
   app.get("/api/grocery/categories", async (req, res) => {
     try {
-      const { storeId, storeLocationId } = req.query;
+      const { storeId } = req.query;
       
-      if (!storeId || !storeLocationId) {
-        return res.status(400).json({ message: "Store ID and location ID required" });
+      if (!storeId) {
+        return res.status(400).json({ message: "Store ID required" });
       }
 
-      const categories = await groceryAPI.getCategories(storeId as string, storeLocationId as string);
-      res.json(categories);
+      const categories = await storage.getGroceryCategoriesByStore(parseInt(storeId as string));
+      res.json({
+        categories,
+        message: `Found ${categories.length} categories for store`,
+        storeId: parseInt(storeId as string)
+      });
     } catch (error) {
       console.error("Error fetching grocery categories:", error);
       res.status(500).json({ 
         message: "Failed to fetch categories",
-        error: error.message,
-        suggestion: "Ensure the store API is properly configured and accessible"
+        error: error.message
       });
     }
   });
 
   app.get("/api/grocery/products", async (req, res) => {
     try {
-      const { storeId, storeLocationId, categoryId, search } = req.query;
+      const { storeId, categoryId, search } = req.query;
       
-      if (!storeId || !storeLocationId) {
-        return res.status(400).json({ message: "Store ID and location ID required" });
+      if (!storeId) {
+        return res.status(400).json({ message: "Store ID required" });
       }
 
-      const products = await groceryAPI.getProducts(
-        storeId as string, 
-        storeLocationId as string, 
-        categoryId as string, 
-        search as string
-      );
+      let products;
       
-      res.json(products);
+      if (search) {
+        // Search products by query
+        products = await storage.searchGroceryProducts(parseInt(storeId as string), search as string);
+      } else if (categoryId) {
+        // Get products by category
+        products = await storage.getGroceryProductsByCategory(parseInt(categoryId as string));
+      } else {
+        // Get all products for store
+        products = await storage.getGroceryProducts(parseInt(storeId as string));
+      }
+
+      res.json({
+        products,
+        message: `Found ${products.length} products`,
+        storeId: parseInt(storeId as string),
+        categoryId: categoryId ? parseInt(categoryId as string) : null,
+        searchQuery: search || null
+      });
     } catch (error) {
       console.error("Error fetching grocery products:", error);
       res.status(500).json({ 

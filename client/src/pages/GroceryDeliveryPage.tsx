@@ -18,13 +18,21 @@ interface GroceryStore {
   description: string;
   address: string;
   storeType: string;
-  rating: string;
-  totalRatings: number;
+  rating: number;
+  phone: string;
+  email: string;
+  website: string;
+  operatingHours: string;
+  chainId: string;
+  isActive: boolean;
+  acceptsOnlineOrders: boolean;
+  deliveryRadius: number;
+  minimumOrderAmount: string;
   deliveryFee: string;
-  minimumOrder: string;
-  estimatedDeliveryTime: number;
-  imageUrl?: string;
-  freeDeliveryThreshold: string;
+  averageDeliveryTime: number;
+  logo: string;
+  latitude: number;
+  longitude: number;
 }
 
 interface GroceryProduct {
@@ -32,23 +40,24 @@ interface GroceryProduct {
   storeId: number;
   categoryId: number;
   name: string;
-  description: string;
+  description?: string;
   price: string;
-  originalPrice?: string;
   unit: string;
   brand?: string;
-  imageUrl?: string;
-  stockQuantity: number;
-  isAvailable: boolean;
-  isOrganic: boolean;
-  isOnSale: boolean;
+  inStock: boolean;
+  organic: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface GroceryCategory {
   id: number;
+  storeId: number;
   name: string;
   description: string;
-  iconName?: string;
+  icon?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface CartItem {
@@ -65,20 +74,24 @@ export default function GroceryDeliveryPage() {
   const queryClient = useQueryClient();
 
   // Fetch grocery stores
-  const { data: stores = [], isLoading: storesLoading } = useQuery({
+  const { data: storeResponse, isLoading: storesLoading } = useQuery({
     queryKey: ["/api/grocery/stores"],
-    queryFn: () => apiRequest("/api/grocery/stores"),
+    queryFn: () => apiRequest("/api/grocery/stores?lat=-26.2041&lng=28.0473"),
   });
+  
+  const stores = storeResponse?.stores || [];
 
   // Fetch categories for selected store
-  const { data: categories = [] } = useQuery({
+  const { data: categoryResponse } = useQuery({
     queryKey: ["/api/grocery/categories", selectedStore?.id],
     queryFn: () => apiRequest(`/api/grocery/categories?storeId=${selectedStore?.id}`),
     enabled: !!selectedStore,
   });
+  
+  const categories = categoryResponse?.categories || [];
 
   // Fetch products for selected store
-  const { data: products = [], isLoading: productsLoading } = useQuery({
+  const { data: productResponse, isLoading: productsLoading } = useQuery({
     queryKey: ["/api/grocery/products", selectedStore?.id, selectedCategory, searchQuery],
     queryFn: () => {
       let url = `/api/grocery/products?storeId=${selectedStore?.id}`;
@@ -88,13 +101,12 @@ export default function GroceryDeliveryPage() {
     },
     enabled: !!selectedStore,
   });
+  
+  const products = productResponse?.products || [];
 
   // Create grocery order mutation
   const createOrderMutation = useMutation({
-    mutationFn: (orderData: any) => apiRequest("/api/grocery/orders", {
-      method: "POST",
-      body: JSON.stringify(orderData),
-    }),
+    mutationFn: (orderData: any) => apiRequest("/api/grocery/orders", "POST", orderData),
     onSuccess: () => {
       toast({ title: "Order placed successfully!" });
       setCart([]);
@@ -166,8 +178,8 @@ export default function GroceryDeliveryPage() {
         deliveryInstructions: "Please ring the doorbell"
       },
       storeAddress: {
-        lat: selectedStore.location?.lat || -25.7479,
-        lng: selectedStore.location?.lng || 28.2293,
+        lat: selectedStore.latitude,
+        lng: selectedStore.longitude,
         address: selectedStore.address
       },
       paymentMethod: "cash",
@@ -212,9 +224,9 @@ export default function GroceryDeliveryPage() {
             {stores.map((store: GroceryStore) => (
               <Card key={store.id} className="cursor-pointer hover:shadow-lg transition-shadow">
                 <div className="relative">
-                  {store.imageUrl ? (
+                  {store.logo ? (
                     <img 
-                      src={store.imageUrl} 
+                      src={store.logo} 
                       alt={store.name}
                       className="w-full h-48 object-cover rounded-t-lg"
                     />
@@ -242,7 +254,7 @@ export default function GroceryDeliveryPage() {
                     <Star className="h-4 w-4 text-yellow-400 mr-1" />
                     <span className="text-sm font-medium">{store.rating}</span>
                     <span className="text-sm text-gray-500 ml-1">
-                      ({store.totalRatings} reviews)
+                      ({store.rating.toFixed(1)} rating)
                     </span>
                   </div>
                   
@@ -253,7 +265,7 @@ export default function GroceryDeliveryPage() {
                     </div>
                     <div className="flex items-center">
                       <Clock className="h-4 w-4 mr-1" />
-                      <span>{store.estimatedDeliveryTime} min</span>
+                      <span>{store.averageDeliveryTime} min</span>
                     </div>
                   </div>
                   
@@ -363,29 +375,16 @@ export default function GroceryDeliveryPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {products.map((product: GroceryProduct) => (
                 <Card key={product.id} className="relative">
-                  {product.isOnSale && (
-                    <Badge className="absolute top-2 left-2 z-10 bg-red-500">
-                      Sale
-                    </Badge>
-                  )}
-                  {product.isOrganic && (
+                  {product.organic && (
                     <Badge className="absolute top-2 right-2 z-10 bg-green-500">
                       Organic
                     </Badge>
                   )}
                   
                   <div className="relative">
-                    {product.imageUrl ? (
-                      <img 
-                        src={product.imageUrl} 
-                        alt={product.name}
-                        className="w-full h-48 object-cover rounded-t-lg"
-                      />
-                    ) : (
-                      <div className="w-full h-48 bg-gradient-to-br from-green-100 to-green-200 dark:from-green-800 dark:to-green-900 rounded-t-lg flex items-center justify-center">
-                        <span className="text-4xl">🛒</span>
-                      </div>
-                    )}
+                    <div className="w-full h-48 bg-gradient-to-br from-green-100 to-green-200 dark:from-green-800 dark:to-green-900 rounded-t-lg flex items-center justify-center">
+                      <span className="text-4xl">🛒</span>
+                    </div>
                   </div>
                   
                   <CardContent className="p-4">
@@ -402,15 +401,10 @@ export default function GroceryDeliveryPage() {
                         <span className="text-lg font-bold text-green-600">
                           R{product.price}
                         </span>
-                        {product.originalPrice && parseFloat(product.originalPrice) > parseFloat(product.price) && (
-                          <span className="text-sm text-gray-500 line-through ml-2">
-                            R{product.originalPrice}
-                          </span>
-                        )}
                         <p className="text-xs text-gray-500">per {product.unit}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-gray-500">Stock: {product.stockQuantity}</p>
+                        <p className="text-xs text-gray-500">In Stock: {product.inStock ? 'Yes' : 'No'}</p>
                       </div>
                     </div>
                     
@@ -438,10 +432,10 @@ export default function GroceryDeliveryPage() {
                       ) : (
                         <Button 
                           onClick={() => addToCart(product)}
-                          disabled={!product.isAvailable || product.stockQuantity === 0}
+                          disabled={!product.inStock}
                           className="w-full"
                         >
-                          {!product.isAvailable || product.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart'}
+                          {!product.inStock ? 'Out of Stock' : 'Add to Cart'}
                         </Button>
                       )}
                     </div>

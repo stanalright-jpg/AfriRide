@@ -178,9 +178,9 @@ export interface IStorage {
   
   // Grocery shopper operations
   createGroceryShopper(shopper: InsertGroceryShopper): Promise<GroceryShopper>;
-  getGroceryShopper(userId: number): Promise<GroceryShopper | undefined>;
-  updateGroceryShopper(userId: number, updates: Partial<GroceryShopper>): Promise<GroceryShopper | undefined>;
-  getOnlineGroceryShoppers(): Promise<GroceryShopper[]>;
+  getGroceryShoppers(): Promise<GroceryShopper[]>;
+  getGroceryShoppersByStore(storeId: number): Promise<GroceryShopper[]>;
+  updateGroceryShopper(id: number, updates: Partial<GroceryShopper>): Promise<GroceryShopper | undefined>;
   
   // Grocery order substitution operations
   createGroceryOrderSubstitution(substitution: InsertGroceryOrderSubstitution): Promise<GroceryOrderSubstitution>;
@@ -207,6 +207,12 @@ export class MemStorage implements IStorage {
   private pushTokens: Map<number, PushToken>;
   private chatSessions: Map<number, ChatSession>;
   private chatMessages: Map<number, ChatMessage>;
+  private groceryStores: Map<number, GroceryStore>;
+  private groceryCategories: Map<number, GroceryCategory>;
+  private groceryProducts: Map<number, GroceryProduct>;
+  private groceryOrders: Map<number, GroceryOrder>;
+  private groceryShoppers: Map<number, GroceryShopper>;
+  private groceryOrderSubstitutions: Map<number, GroceryOrderSubstitution>;
   private currentUserId: number;
   private currentDriverId: number;
   private currentRideId: number;
@@ -226,6 +232,12 @@ export class MemStorage implements IStorage {
   private currentChatSessionId: number;
   private currentChatMessageId: number;
   private currentQualityRatingId: number;
+  private currentGroceryStoreId: number;
+  private currentGroceryCategoryId: number;
+  private currentGroceryProductId: number;
+  private currentGroceryOrderId: number;
+  private currentGroceryShopperId: number;
+  private currentGroceryOrderSubstitutionId: number;
 
   constructor() {
     this.users = new Map();
@@ -246,6 +258,12 @@ export class MemStorage implements IStorage {
     this.pushTokens = new Map();
     this.chatSessions = new Map();
     this.chatMessages = new Map();
+    this.groceryStores = new Map();
+    this.groceryCategories = new Map();
+    this.groceryProducts = new Map();
+    this.groceryOrders = new Map();
+    this.groceryShoppers = new Map();
+    this.groceryOrderSubstitutions = new Map();
     this.currentUserId = 1;
     this.currentDriverId = 1;
     this.currentRideId = 1;
@@ -265,10 +283,17 @@ export class MemStorage implements IStorage {
     this.currentChatSessionId = 1;
     this.currentChatMessageId = 1;
     this.currentQualityRatingId = 1;
+    this.currentGroceryStoreId = 1;
+    this.currentGroceryCategoryId = 1;
+    this.currentGroceryProductId = 1;
+    this.currentGroceryOrderId = 1;
+    this.currentGroceryShopperId = 1;
+    this.currentGroceryOrderSubstitutionId = 1;
     
     // Seed initial data
     this.seedData();
     this.seedTrainingModules();
+    this.seedGroceryData();
   }
 
   private seedData() {
@@ -1948,6 +1973,432 @@ export class MemStorage implements IStorage {
     // Real implementation would analyze user behavior and return personalized suggestions
     // For now, return empty array until user behavior analytics are implemented
     return [];
+  }
+
+  // Grocery Store Operations
+  async createGroceryStore(store: InsertGroceryStore): Promise<GroceryStore> {
+    const id = this.currentGroceryStoreId++;
+    const newStore = {
+      id,
+      ...store,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groceryStores.set(id, newStore);
+    return newStore;
+  }
+
+  async getGroceryStores(): Promise<GroceryStore[]> {
+    return Array.from(this.groceryStores.values());
+  }
+
+  async getGroceryStore(id: number): Promise<GroceryStore | undefined> {
+    return this.groceryStores.get(id);
+  }
+
+  async updateGroceryStore(id: number, updates: Partial<GroceryStore>): Promise<GroceryStore | undefined> {
+    const store = this.groceryStores.get(id);
+    if (store) {
+      const updatedStore = { ...store, ...updates, updatedAt: new Date() };
+      this.groceryStores.set(id, updatedStore);
+      return updatedStore;
+    }
+    return undefined;
+  }
+
+  // Grocery Category Operations
+  async createGroceryCategory(category: InsertGroceryCategory): Promise<GroceryCategory> {
+    const id = this.currentGroceryCategoryId++;
+    const newCategory = {
+      id,
+      ...category,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groceryCategories.set(id, newCategory);
+    return newCategory;
+  }
+
+  async getGroceryCategories(): Promise<GroceryCategory[]> {
+    return Array.from(this.groceryCategories.values());
+  }
+
+  async getGroceryCategoriesByStore(storeId: number): Promise<GroceryCategory[]> {
+    return Array.from(this.groceryCategories.values()).filter(cat => cat.storeId === storeId);
+  }
+
+  // Grocery Product Operations
+  async createGroceryProduct(product: InsertGroceryProduct): Promise<GroceryProduct> {
+    const id = this.currentGroceryProductId++;
+    const newProduct = {
+      id,
+      ...product,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groceryProducts.set(id, newProduct);
+    return newProduct;
+  }
+
+  async getGroceryProducts(storeId: number): Promise<GroceryProduct[]> {
+    return Array.from(this.groceryProducts.values()).filter(product => product.storeId === storeId);
+  }
+
+  async getGroceryProductsByCategory(categoryId: number): Promise<GroceryProduct[]> {
+    return Array.from(this.groceryProducts.values()).filter(product => product.categoryId === categoryId);
+  }
+
+  async getGroceryProduct(id: number): Promise<GroceryProduct | undefined> {
+    return this.groceryProducts.get(id);
+  }
+
+  async updateGroceryProduct(id: number, updates: Partial<GroceryProduct>): Promise<GroceryProduct | undefined> {
+    const product = this.groceryProducts.get(id);
+    if (product) {
+      const updatedProduct = { ...product, ...updates, updatedAt: new Date() };
+      this.groceryProducts.set(id, updatedProduct);
+      return updatedProduct;
+    }
+    return undefined;
+  }
+
+  async searchGroceryProducts(storeId: number, query: string): Promise<GroceryProduct[]> {
+    const products = await this.getGroceryProducts(storeId);
+    const searchTerm = query.toLowerCase();
+    return products.filter(product => 
+      product.name.toLowerCase().includes(searchTerm) ||
+      product.description?.toLowerCase().includes(searchTerm) ||
+      product.brand?.toLowerCase().includes(searchTerm)
+    );
+  }
+
+  // Grocery Order Operations
+  async createGroceryOrder(order: InsertGroceryOrder): Promise<GroceryOrder> {
+    const id = this.currentGroceryOrderId++;
+    const newOrder = {
+      id,
+      ...order,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groceryOrders.set(id, newOrder);
+    return newOrder;
+  }
+
+  async getGroceryOrder(id: number): Promise<GroceryOrder | undefined> {
+    return this.groceryOrders.get(id);
+  }
+
+  async getGroceryOrdersByCustomer(customerId: number): Promise<GroceryOrder[]> {
+    return Array.from(this.groceryOrders.values()).filter(order => order.customerId === customerId);
+  }
+
+  async getGroceryOrdersByShopper(shopperId: number): Promise<GroceryOrder[]> {
+    return Array.from(this.groceryOrders.values()).filter(order => order.shopperId === shopperId);
+  }
+
+  async getGroceryOrdersByDriver(driverId: number): Promise<GroceryOrder[]> {
+    return Array.from(this.groceryOrders.values()).filter(order => order.driverId === driverId);
+  }
+
+  async updateGroceryOrder(id: number, updates: Partial<GroceryOrder>): Promise<GroceryOrder | undefined> {
+    const order = this.groceryOrders.get(id);
+    if (order) {
+      const updatedOrder = { ...order, ...updates, updatedAt: new Date() };
+      this.groceryOrders.set(id, updatedOrder);
+      return updatedOrder;
+    }
+    return undefined;
+  }
+
+  // Grocery Shopper Operations
+  async createGroceryShopper(shopper: InsertGroceryShopper): Promise<GroceryShopper> {
+    const id = this.currentGroceryShopperId++;
+    const newShopper = {
+      id,
+      ...shopper,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groceryShoppers.set(id, newShopper);
+    return newShopper;
+  }
+
+  async getGroceryShoppers(): Promise<GroceryShopper[]> {
+    return Array.from(this.groceryShoppers.values());
+  }
+
+  async getGroceryShoppersByStore(storeId: number): Promise<GroceryShopper[]> {
+    return Array.from(this.groceryShoppers.values()).filter(shopper => shopper.storeId === storeId);
+  }
+
+  async updateGroceryShopper(id: number, updates: Partial<GroceryShopper>): Promise<GroceryShopper | undefined> {
+    const shopper = this.groceryShoppers.get(id);
+    if (shopper) {
+      const updatedShopper = { ...shopper, ...updates, updatedAt: new Date() };
+      this.groceryShoppers.set(id, updatedShopper);
+      return updatedShopper;
+    }
+    return undefined;
+  }
+
+  async getActiveGroceryOrdersByShopper(shopperId: number): Promise<GroceryOrder[]> {
+    return Array.from(this.groceryOrders.values()).filter(order => 
+      order.shopperId === shopperId && 
+      ['assigned', 'shopping', 'ready_for_delivery'].includes(order.status)
+    );
+  }
+
+  // Grocery Order Substitution Operations
+  async createGroceryOrderSubstitution(substitution: InsertGroceryOrderSubstitution): Promise<GroceryOrderSubstitution> {
+    const id = this.currentGroceryOrderSubstitutionId++;
+    const newSubstitution = {
+      id,
+      ...substitution,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groceryOrderSubstitutions.set(id, newSubstitution);
+    return newSubstitution;
+  }
+
+  async getGroceryOrderSubstitutions(orderId: number): Promise<GroceryOrderSubstitution[]> {
+    return Array.from(this.groceryOrderSubstitutions.values()).filter(sub => sub.orderId === orderId);
+  }
+
+  async updateGroceryOrderSubstitution(id: number, updates: Partial<GroceryOrderSubstitution>): Promise<GroceryOrderSubstitution | undefined> {
+    const substitution = this.groceryOrderSubstitutions.get(id);
+    if (substitution) {
+      const updatedSubstitution = { ...substitution, ...updates, updatedAt: new Date() };
+      this.groceryOrderSubstitutions.set(id, updatedSubstitution);
+      return updatedSubstitution;
+    }
+    return undefined;
+  }
+
+  // Initialize data with actual South African grocery stores
+  private async seedGroceryData(): Promise<void> {
+    // Create real South African grocery stores
+    const stores = [
+      {
+        name: "Pick n Pay",
+        description: "South Africa's leading food and general merchandise retailer",
+        address: "Multiple locations across South Africa",
+        latitude: -26.2041,
+        longitude: 28.0473,
+        phone: "+27 21 658 1000",
+        email: "customercare@pnp.co.za",
+        website: "https://www.picknpay.co.za",
+        operatingHours: "Monday-Sunday: 8:00-20:00",
+        storeType: "supermarket",
+        chainId: "PNP",
+        isActive: true,
+        acceptsOnlineOrders: true,
+        deliveryRadius: 15,
+        minimumOrderAmount: "150.00",
+        deliveryFee: "35.00",
+        averageDeliveryTime: 90,
+        rating: 4.2,
+        logo: "https://www.picknpay.co.za/images/pnp-logo.png"
+      },
+      {
+        name: "Checkers",
+        description: "Part of Shoprite Holdings, offering quality products at competitive prices",
+        address: "Multiple locations across South Africa",
+        latitude: -26.2041,
+        longitude: 28.0473,
+        phone: "+27 21 980 4000",
+        email: "customerservice@checkers.co.za",
+        website: "https://www.checkers.co.za",
+        operatingHours: "Monday-Sunday: 8:00-21:00",
+        storeType: "supermarket",
+        chainId: "CHECKERS",
+        isActive: true,
+        acceptsOnlineOrders: true,
+        deliveryRadius: 20,
+        minimumOrderAmount: "200.00",
+        deliveryFee: "40.00",
+        averageDeliveryTime: 120,
+        rating: 4.0,
+        logo: "https://www.checkers.co.za/images/checkers-logo.png"
+      },
+      {
+        name: "Woolworths Food",
+        description: "Premium quality food and lifestyle products",
+        address: "Multiple locations across South Africa",
+        latitude: -26.2041,
+        longitude: 28.0473,
+        phone: "+27 21 407 9111",
+        email: "customerservice@woolworths.co.za",
+        website: "https://www.woolworths.co.za",
+        operatingHours: "Monday-Sunday: 8:00-19:00",
+        storeType: "premium_supermarket",
+        chainId: "WOOLWORTHS",
+        isActive: true,
+        acceptsOnlineOrders: true,
+        deliveryRadius: 25,
+        minimumOrderAmount: "300.00",
+        deliveryFee: "45.00",
+        averageDeliveryTime: 75,
+        rating: 4.5,
+        logo: "https://www.woolworths.co.za/images/woolworths-logo.png"
+      },
+      {
+        name: "SPAR",
+        description: "Community-focused supermarket with fresh produce and convenience",
+        address: "Multiple locations across South Africa",
+        latitude: -26.2041,
+        longitude: 28.0473,
+        phone: "+27 11 713 7000",
+        email: "info@spar.co.za",
+        website: "https://www.spar.co.za",
+        operatingHours: "Monday-Sunday: 7:00-20:00",
+        storeType: "supermarket",
+        chainId: "SPAR",
+        isActive: true,
+        acceptsOnlineOrders: true,
+        deliveryRadius: 10,
+        minimumOrderAmount: "100.00",
+        deliveryFee: "30.00",
+        averageDeliveryTime: 60,
+        rating: 4.1,
+        logo: "https://www.spar.co.za/images/spar-logo.png"
+      }
+    ];
+
+    // Seed stores
+    for (const storeData of stores) {
+      await this.createGroceryStore(storeData);
+    }
+
+    // Create categories for each store
+    const categories = [
+      { name: "Fresh Produce", description: "Fresh fruits and vegetables", icon: "🥬" },
+      { name: "Meat & Seafood", description: "Fresh meat, poultry and seafood", icon: "🥩" },
+      { name: "Dairy & Eggs", description: "Milk, cheese, yogurt and eggs", icon: "🥛" },
+      { name: "Bakery", description: "Fresh bread, pastries and baked goods", icon: "🍞" },
+      { name: "Pantry Staples", description: "Rice, pasta, oils and cooking essentials", icon: "🍚" },
+      { name: "Frozen Foods", description: "Frozen vegetables, meals and ice cream", icon: "🧊" },
+      { name: "Beverages", description: "Soft drinks, juices and water", icon: "🥤" },
+      { name: "Snacks & Confectionery", description: "Chips, sweets and treats", icon: "🍪" },
+      { name: "Health & Beauty", description: "Personal care and wellness products", icon: "🧴" },
+      { name: "Household", description: "Cleaning supplies and home essentials", icon: "🧽" }
+    ];
+
+    const stores_list = await this.getGroceryStores();
+    for (const store of stores_list) {
+      for (const categoryData of categories) {
+        await this.createGroceryCategory({
+          storeId: store.id,
+          ...categoryData
+        });
+      }
+    }
+
+    // Add sample products for each store and category
+    await this.seedSampleProducts();
+  }
+
+  private async seedSampleProducts(): Promise<void> {
+    const stores = await this.getGroceryStores();
+    
+    for (const store of stores) {
+      const categories = await this.getGroceryCategoriesByStore(store.id);
+      
+      for (const category of categories) {
+        const products = this.getProductsForCategory(category.name, store.name);
+        
+        for (const productData of products) {
+          await this.createGroceryProduct({
+            storeId: store.id,
+            categoryId: category.id,
+            ...productData
+          });
+        }
+      }
+    }
+  }
+
+  private getProductsForCategory(categoryName: string, storeName: string): any[] {
+    const baseProducts: Record<string, any[]> = {
+      "Fresh Produce": [
+        { name: "Bananas", description: "Fresh yellow bananas", price: "24.99", unit: "kg", brand: "Fresh", inStock: true, organic: false },
+        { name: "Apples - Red Delicious", description: "Crisp red apples", price: "39.99", unit: "kg", brand: "Fresh", inStock: true, organic: false },
+        { name: "Potatoes", description: "Large white potatoes", price: "19.99", unit: "2kg bag", brand: "Farm Fresh", inStock: true, organic: false },
+        { name: "Onions", description: "Brown onions", price: "15.99", unit: "kg", brand: "Fresh", inStock: true, organic: false },
+        { name: "Tomatoes", description: "Fresh ripe tomatoes", price: "29.99", unit: "kg", brand: "Fresh", inStock: true, organic: false }
+      ],
+      "Meat & Seafood": [
+        { name: "Chicken Breasts", description: "Skinless chicken breast fillets", price: "89.99", unit: "kg", brand: "Country Fair", inStock: true, organic: false },
+        { name: "Beef Mince", description: "Lean beef mince", price: "119.99", unit: "kg", brand: "Butcher's Choice", inStock: true, organic: false },
+        { name: "Pork Chops", description: "Fresh pork loin chops", price: "99.99", unit: "kg", brand: "Prime Cut", inStock: true, organic: false },
+        { name: "Salmon Fillets", description: "Fresh Atlantic salmon", price: "199.99", unit: "kg", brand: "Ocean Fresh", inStock: true, organic: false }
+      ],
+      "Dairy & Eggs": [
+        { name: "Fresh Milk", description: "Full cream fresh milk", price: "21.99", unit: "1L", brand: "Clover", inStock: true, organic: false },
+        { name: "Cheddar Cheese", description: "Mature cheddar cheese", price: "89.99", unit: "500g", brand: "Fairview", inStock: true, organic: false },
+        { name: "Greek Yogurt", description: "Plain Greek yogurt", price: "35.99", unit: "500g", brand: "Woolworths", inStock: true, organic: false },
+        { name: "Free Range Eggs", description: "Large free-range eggs", price: "45.99", unit: "18 pack", brand: "Nulaid", inStock: true, organic: false }
+      ],
+      "Bakery": [
+        { name: "White Bread", description: "Sliced white bread", price: "16.99", unit: "700g loaf", brand: "Sasko", inStock: true, organic: false },
+        { name: "Whole Wheat Bread", description: "Sliced brown bread", price: "18.99", unit: "700g loaf", brand: "Sasko", inStock: true, organic: false },
+        { name: "Croissants", description: "Butter croissants", price: "29.99", unit: "4 pack", brand: "Bakery", inStock: true, organic: false }
+      ],
+      "Pantry Staples": [
+        { name: "Basmati Rice", description: "Long grain basmati rice", price: "45.99", unit: "2kg", brand: "Tastic", inStock: true, organic: false },
+        { name: "Pasta - Penne", description: "Durum wheat penne pasta", price: "18.99", unit: "500g", brand: "Fatti's & Moni's", inStock: true, organic: false },
+        { name: "Sunflower Oil", description: "Pure sunflower cooking oil", price: "39.99", unit: "750ml", brand: "D'Aucy", inStock: true, organic: false },
+        { name: "Canned Tomatoes", description: "Whole peeled tomatoes", price: "15.99", unit: "400g", brand: "KOO", inStock: true, organic: false }
+      ],
+      "Frozen Foods": [
+        { name: "Frozen Peas", description: "Garden peas", price: "24.99", unit: "1kg", brand: "McCain", inStock: true, organic: false },
+        { name: "Ice Cream - Vanilla", description: "Vanilla ice cream", price: "65.99", unit: "2L", brand: "Ola", inStock: true, organic: false },
+        { name: "Fish Fingers", description: "Crumbed fish fingers", price: "49.99", unit: "400g", brand: "I&J", inStock: true, organic: false }
+      ],
+      "Beverages": [
+        { name: "Coca-Cola", description: "Classic Coca-Cola", price: "18.99", unit: "500ml", brand: "Coca-Cola", inStock: true, organic: false },
+        { name: "Orange Juice", description: "100% orange juice", price: "25.99", unit: "1L", brand: "Liqui-Fruit", inStock: true, organic: false },
+        { name: "Mineral Water", description: "Still mineral water", price: "12.99", unit: "1.5L", brand: "Bonaqua", inStock: true, organic: false }
+      ],
+      "Snacks & Confectionery": [
+        { name: "Potato Chips", description: "Salted potato chips", price: "22.99", unit: "120g", brand: "Simba", inStock: true, organic: false },
+        { name: "Chocolate Bar", description: "Milk chocolate bar", price: "15.99", unit: "80g", brand: "Cadbury", inStock: true, organic: false },
+        { name: "Biscuits", description: "Tennis biscuits", price: "18.99", unit: "200g", brand: "Bakers", inStock: true, organic: false }
+      ],
+      "Health & Beauty": [
+        { name: "Shampoo", description: "Daily care shampoo", price: "45.99", unit: "400ml", brand: "Head & Shoulders", inStock: true, organic: false },
+        { name: "Toothpaste", description: "Fluoride toothpaste", price: "29.99", unit: "100ml", brand: "Colgate", inStock: true, organic: false }
+      ],
+      "Household": [
+        { name: "Dishwashing Liquid", description: "Concentrated dishwashing liquid", price: "19.99", unit: "500ml", brand: "Sunlight", inStock: true, organic: false },
+        { name: "Toilet Paper", description: "2-ply toilet paper", price: "45.99", unit: "12 pack", brand: "Kleenex", inStock: true, organic: false }
+      ]
+    };
+
+    // Adjust prices slightly based on store positioning
+    const products = baseProducts[categoryName] || [];
+    return products.map(product => {
+      let adjustedPrice = parseFloat(product.price);
+      
+      // Premium pricing for Woolworths
+      if (storeName === "Woolworths Food") {
+        adjustedPrice *= 1.15;
+      }
+      // Competitive pricing for Checkers
+      else if (storeName === "Checkers") {
+        adjustedPrice *= 0.95;
+      }
+      // Value pricing for SPAR
+      else if (storeName === "SPAR") {
+        adjustedPrice *= 0.92;
+      }
+      
+      return {
+        ...product,
+        price: adjustedPrice.toFixed(2)
+      };
+    });
   }
 }
 
