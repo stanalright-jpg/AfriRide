@@ -199,8 +199,8 @@ export class MemStorage implements IStorage {
   private driverBadges: Map<number, DriverBadge>;
   private sosIncidents: Map<number, SosIncident>;
   private driverDocuments: Map<number, DriverDocument>;
-  private backgroundChecks: Map<number, BackgroundCheck>;
-  private verificationSteps: Map<number, VerificationStep>;
+  private backgroundCheckResults: Map<number, BackgroundCheckResult>;
+  private driverVerificationSteps: Map<number, DriverVerificationStep>;
   private trainingModules: Map<number, TrainingModule>;
   private driverTrainingProgress: Map<number, DriverTrainingProgress>;
   private mpesaTransactions: Map<number, MpesaTransaction>;
@@ -297,104 +297,89 @@ export class MemStorage implements IStorage {
   }
 
   private seedData() {
-    // Create superadmin user "stanalride"
+    // Production: Only create essential admin accounts for system management
+    
+    // Create SuperAdmin account
     const superAdminUser: User = {
       id: 1,
       name: "Stanley Admin (stanalride)",
       email: "stanalride@afriride.com",
       phone: "+27000000000",
-      password: "stanalride2025", // In real app, this would be hashed
+      password: "stanalride2025", // In production, this should be hashed
       userType: "superadmin",
-      isOnline: true,
-      rating: "5.00",
+      gender: null,
+      dateOfBirth: null,
+      isVerifiedFemale: null,
+      femaleVerificationDate: null,
+      isOnline: false,
+      rating: "0.00",
       totalRatings: 0,
       isSuperAdmin: true,
       createdAt: new Date(),
     };
     this.users.set(1, superAdminUser);
 
-    // Create test passenger
-    const passenger: User = {
+    // Create Admin accounts for day-to-day operations
+    const admin1: User = {
       id: 2,
-      name: "Nomsa Mthembu",
-      email: "nomsa@example.com",
-      phone: "+27831234567",
-      password: "password123",
-      userType: "passenger",
-      gender: "female",
+      name: "Sarah Johnson",
+      email: "admin1@afriride.com",
+      phone: "+27111111111",
+      password: "admin2025",
+      userType: "admin",
+      gender: null,
+      dateOfBirth: null,
+      isVerifiedFemale: null,
+      femaleVerificationDate: null,
       isOnline: false,
-      rating: "4.9",
-      totalRatings: 50,
+      rating: "0.00",
+      totalRatings: 0,
       isSuperAdmin: false,
       createdAt: new Date(),
     };
-    this.users.set(2, passenger);
+    this.users.set(2, admin1);
 
-    // Create test driver (male)
-    const driverUser: User = {
+    const admin2: User = {
       id: 3,
-      name: "Thabo Mokoena",
-      email: "thabo@example.com",
-      phone: "+27827654321",
-      password: "password123",
-      userType: "driver",
-      gender: "male",
-      isOnline: true,
-      rating: "4.8",
-      totalRatings: 200,
+      name: "Michael Chen",
+      email: "admin2@afriride.com",
+      phone: "+27222222222",
+      password: "admin2025",
+      userType: "admin",
+      gender: null,
+      dateOfBirth: null,
+      isVerifiedFemale: null,
+      femaleVerificationDate: null,
+      isOnline: false,
+      rating: "0.00",
+      totalRatings: 0,
       isSuperAdmin: false,
       createdAt: new Date(),
     };
-    this.users.set(3, driverUser);
+    this.users.set(3, admin2);
 
-    // Create female driver for ladies-only rides
-    const femaleDriverUser: User = {
+    const admin3: User = {
       id: 4,
-      name: "Zanele Dlamini",
-      email: "zanele@example.com",
-      phone: "+27823456789",
-      password: "password123",
-      userType: "driver",
-      gender: "female",
-      isOnline: true,
-      rating: "4.9",
-      totalRatings: 150,
+      name: "Amanda Ndovu",
+      email: "admin3@afriride.com",
+      phone: "+27333333333",
+      password: "admin2025",
+      userType: "admin",
+      gender: null,
+      dateOfBirth: null,
+      isVerifiedFemale: null,
+      femaleVerificationDate: null,
+      isOnline: false,
+      rating: "0.00",
+      totalRatings: 0,
       isSuperAdmin: false,
       createdAt: new Date(),
     };
-    this.users.set(4, femaleDriverUser);
+    this.users.set(4, admin3);
 
-    const driverProfile: Driver = {
-      id: 1,
-      userId: 3,
-      vehicleRegistration: "GP 123 ABC",
-      vehicleModel: "Toyota Corolla",
-      vehicleColor: "Silver",
-      licenseNumber: "DL123456",
-      isVerified: true,
-      currentLocation: { lat: -25.7479, lng: 28.2293 }, // Pretoria
-      totalEarnings: "12500.00",
-      totalTrips: 85,
-    };
-    this.drivers.set(1, driverProfile);
-
-    // Female driver profile
-    const femaleDriverProfile: Driver = {
-      id: 2,
-      userId: 4,
-      vehicleRegistration: "GP 456 DEF",
-      vehicleModel: "Honda Civic",
-      vehicleColor: "White",
-      licenseNumber: "DL789012",
-      isVerified: true,
-      currentLocation: { lat: -25.7461, lng: 28.1881 }, // Pretoria
-      totalEarnings: "9800.00",
-      totalTrips: 62,
-    };
-    this.drivers.set(2, femaleDriverProfile);
-
+    // Start user ID counter after admin accounts
     this.currentUserId = 5;
-    this.currentDriverId = 3;
+    this.currentDriverId = 1;
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -413,6 +398,10 @@ export class MemStorage implements IStorage {
     const user: User = {
       ...insertUser,
       id: this.currentUserId++,
+      gender: insertUser.gender || null,
+      dateOfBirth: insertUser.dateOfBirth || null,
+      isVerifiedFemale: insertUser.isVerifiedFemale || null,
+      femaleVerificationDate: insertUser.femaleVerificationDate || null,
       isOnline: false,
       rating: "0.00",
       totalRatings: 0,
@@ -442,6 +431,16 @@ export class MemStorage implements IStorage {
       currentLocation: null,
       totalEarnings: "0.00",
       totalTrips: 0,
+      verificationStatus: insertDriver.verificationStatus || "pending",
+      verificationSubmittedAt: insertDriver.verificationSubmittedAt || null,
+      verificationCompletedAt: insertDriver.verificationCompletedAt || null,
+      verificationNotes: insertDriver.verificationNotes || null,
+      backgroundCheckStatus: insertDriver.backgroundCheckStatus || "pending",
+      backgroundCheckProvider: insertDriver.backgroundCheckProvider || null,
+      backgroundCheckId: insertDriver.backgroundCheckId || null,
+      backgroundCheckCompletedAt: insertDriver.backgroundCheckCompletedAt || null,
+      verificationScore: insertDriver.verificationScore || 0,
+      riskLevel: insertDriver.riskLevel || "unknown",
     };
     this.drivers.set(driver.id, driver);
     return driver;
