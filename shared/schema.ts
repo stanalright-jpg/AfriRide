@@ -627,6 +627,7 @@ export const groceryStores = pgTable("grocery_stores", {
   phone: text("phone").notNull(),
   email: text("email"),
   storeType: text("store_type").notNull(), // 'supermarket', 'convenience', 'organic', 'butchery', 'bakery', 'pharmacy'
+  chainId: text("chain_id"), // 'PNP', 'CHECKERS', 'WOOLWORTHS', 'SPAR'
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalRatings: integer("total_ratings").default(0),
   isActive: boolean("is_active").default(true),

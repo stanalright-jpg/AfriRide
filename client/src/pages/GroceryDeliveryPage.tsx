@@ -13,54 +13,9 @@ import { SmartShoppingList } from "@/components/smart-shopping-list";
 import { CompetitivePricing } from "@/components/competitive-pricing";
 import { useDebounce } from "@/hooks/useDebounce";
 import { GroceryCheckout } from "@/components/grocery-checkout";
+import type { GroceryStore, GroceryProduct, GroceryCategory } from "@shared/schema";
 
-interface GroceryStore {
-  id: number;
-  name: string;
-  description: string;
-  address: string;
-  storeType: string;
-  rating: number;
-  phone: string;
-  email: string;
-  website: string;
-  operatingHours: string;
-  chainId: string;
-  isActive: boolean;
-  acceptsOnlineOrders: boolean;
-  deliveryRadius: number;
-  minimumOrderAmount: string;
-  deliveryFee: string;
-  averageDeliveryTime: number;
-  logo: string;
-  latitude: number;
-  longitude: number;
-}
-
-interface GroceryProduct {
-  id: number;
-  storeId: number;
-  categoryId: number;
-  name: string;
-  description?: string;
-  price: string;
-  unit: string;
-  brand?: string;
-  inStock: boolean;
-  organic: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface GroceryCategory {
-  id: number;
-  storeId: number;
-  name: string;
-  description: string;
-  icon?: string;
-  createdAt: string;
-  updatedAt: string;
-}
+// Using types from shared schema
 
 interface CartItem {
   product: GroceryProduct;
@@ -239,7 +194,7 @@ export default function GroceryDeliveryPage() {
     const subtotal = cart.reduce((total, item) => 
       total + (parseFloat(item.product.price) * item.quantity), 0
     );
-    const deliveryFee = selectedStore ? parseFloat(selectedStore.deliveryFee) : 0;
+    const deliveryFee = selectedStore ? parseFloat(selectedStore.deliveryFee?.toString() || "0") : 0;
     const serviceFee = 15; // Fixed service fee
     return { subtotal, deliveryFee, serviceFee, total: subtotal + deliveryFee + serviceFee };
   };
@@ -267,8 +222,8 @@ export default function GroceryDeliveryPage() {
         deliveryInstructions: "Please ring the doorbell"
       },
       storeAddress: {
-        lat: selectedStore.latitude,
-        lng: selectedStore.longitude,
+        lat: (selectedStore.location as any)?.lat || 0,
+        lng: (selectedStore.location as any)?.lng || 0,
         address: selectedStore.address
       },
       paymentMethod: "cash",
@@ -352,7 +307,16 @@ export default function GroceryDeliveryPage() {
         <div className="mb-8">
           <div className="flex flex-wrap justify-center gap-3 mb-6">
             {['PNP', 'CHECKERS', 'WOOLWORTHS', 'SPAR'].map((chainId) => {
-              const storeOfChain = stores.find((s: GroceryStore) => s.chainId === chainId);
+              const storeOfChain = stores.find((s: GroceryStore) => {
+                // Map store names to chains for now
+                const nameToChain: { [key: string]: string } = {
+                  'pick n pay': 'PNP',
+                  'checkers': 'CHECKERS', 
+                  'woolworths': 'WOOLWORTHS',
+                  'spar': 'SPAR'
+                };
+                return nameToChain[s.name.toLowerCase()]?.includes(chainId);
+              });
               const displayName = chainId === 'PNP' ? 'Pick n Pay' : 
                                   chainId === 'CHECKERS' ? 'Checkers' :
                                   chainId === 'WOOLWORTHS' ? 'Woolworths' : 'SPAR';
@@ -419,18 +383,18 @@ export default function GroceryDeliveryPage() {
                   {/* Store Header with Brand Colors */}
                   <div 
                     className="relative h-24 rounded-t-lg flex items-center justify-center"
-                    style={{ backgroundColor: `${getStoreColor(store.chainId)}15` }}
+                    style={{ backgroundColor: `${getStoreColor(store.storeType)}15` }}
                   >
                     <div className="text-center">
-                      <div className="text-3xl mb-1">{getStoreIcon(store.chainId)}</div>
+                      <div className="text-3xl mb-1">{getStoreIcon(store.storeType)}</div>
                       <h3 
                         className="font-bold text-lg"
-                        style={{ color: getStoreColor(store.chainId) }}
+                        style={{ color: getStoreColor(store.storeType) }}
                       >
                         {store.name}
                       </h3>
                     </div>
-                    {store.acceptsOnlineOrders && (
+                    {store.isActive && (
                       <Badge className="absolute top-2 right-2 bg-green-500 text-white">
                         Online
                       </Badge>
@@ -442,7 +406,7 @@ export default function GroceryDeliveryPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1">
                           <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                          <span className="text-sm font-medium">{store.rating.toFixed(1)}</span>
+                          <span className="text-sm font-medium">{parseFloat(store.rating || "0").toFixed(1)}</span>
                         </div>
                         <div className="text-right">
                           <div className="text-xs text-gray-500">Delivery</div>
@@ -453,17 +417,17 @@ export default function GroceryDeliveryPage() {
                       <div className="flex items-center justify-between text-xs text-gray-600">
                         <div className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          <span>{store.averageDeliveryTime} min</span>
+                          <span>{store.estimatedDeliveryTime} min</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span>Min R{store.minimumOrderAmount}</span>
+                          <span>Min R{store.minimumOrder}</span>
                         </div>
                       </div>
                       
                       <Button 
                         className="w-full text-white" 
                         size="sm"
-                        style={{ backgroundColor: getStoreColor(store.chainId) }}
+                        style={{ backgroundColor: getStoreColor(store.storeType) }}
                       >
                         Shop Now
                       </Button>
@@ -569,7 +533,7 @@ export default function GroceryDeliveryPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {products.map((product: GroceryProduct) => (
                 <Card key={product.id} className="relative">
-                  {product.organic && (
+                  {product.isOrganic && (
                     <Badge className="absolute top-2 right-2 z-10 bg-green-500">
                       Organic
                     </Badge>
@@ -598,7 +562,7 @@ export default function GroceryDeliveryPage() {
                         <p className="text-xs text-gray-500">per {product.unit}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-gray-500">In Stock: {product.inStock ? 'Yes' : 'No'}</p>
+                        <p className="text-xs text-gray-500">Stock: {product.stockQuantity || 0}</p>
                       </div>
                     </div>
                     
@@ -626,10 +590,10 @@ export default function GroceryDeliveryPage() {
                       ) : (
                         <Button 
                           onClick={() => addToCart(product)}
-                          disabled={!product.inStock}
+                          disabled={!product.isAvailable || !product.stockQuantity}
                           className="w-full"
                         >
-                          {!product.inStock ? 'Out of Stock' : 'Add to Cart'}
+                          {!product.isAvailable || !product.stockQuantity ? 'Out of Stock' : 'Add to Cart'}
                         </Button>
                       )}
                     </div>
@@ -707,9 +671,9 @@ export default function GroceryDeliveryPage() {
                     <Button 
                       className="w-full mt-4"
                       onClick={() => setShowCheckout(true)}
-                      disabled={getCartTotal().subtotal < parseFloat(selectedStore.minimumOrderAmount || "0")}
+                      disabled={getCartTotal().subtotal < parseFloat(selectedStore.minimumOrder?.toString() || "0")}
                     >
-                      {getCartTotal().subtotal < parseFloat(selectedStore.minimumOrderAmount || "0") ? 
+                      {getCartTotal().subtotal < parseFloat(selectedStore.minimumOrder?.toString() || "0") ? 
                       'Minimum Order Not Met' : 'Proceed to Checkout'}
                     </Button>
                   </>

@@ -241,7 +241,7 @@ export function GroceryCheckout({ store, cart, onOrderComplete, onBack }: Grocer
                   <Clock className="w-4 h-4" />
                   Estimated Delivery
                 </div>
-                <div>{store.averageDeliveryTime || 90} minutes</div>
+                <div>{store.estimatedDeliveryTime || 90} minutes</div>
                 <div className="text-xs text-gray-600 mt-1">
                   A personal shopper will shop for you and handle substitutions
                 </div>
