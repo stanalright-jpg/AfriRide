@@ -205,94 +205,169 @@ export default function GroceryDeliveryPage() {
     createOrderMutation.mutate(orderData);
   };
 
+  // Store logo mapping
+  const storeLogos: { [key: string]: string } = {
+    'pick-n-pay': '#e31e24', // Pick n Pay red
+    'checkers': '#00a651', // Checkers green
+    'woolworths': '#000000', // Woolworths black
+    'spar': '#ff6600', // SPAR orange
+    'shoprite': '#0066cc', // Shoprite blue
+    'massmart': '#d32f2f', // Massmart red
+  };
+
+  const getStoreColor = (chainId: string) => {
+    return storeLogos[chainId] || '#6b7280';
+  };
+
+  const getStoreIcon = (chainId: string) => {
+    const icons: { [key: string]: string } = {
+      'pick-n-pay': '🛒',
+      'checkers': '✓',
+      'woolworths': '🌿',
+      'spar': '⭐',
+      'shoprite': '🏪',
+      'massmart': '🏬',
+    };
+    return icons[chainId] || '🏪';
+  };
+
   if (!selectedStore) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
+      <div className="container mx-auto px-4 py-6">
+        {/* Header */}
+        <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             🛒 Grocery Delivery
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Fresh groceries delivered to your doorstep
+            Choose your favorite store and get fresh groceries delivered
           </p>
         </div>
 
+        {/* Quick Store Tabs */}
+        <div className="mb-8">
+          <div className="flex flex-wrap justify-center gap-3 mb-6">
+            {['pick-n-pay', 'checkers', 'woolworths', 'spar'].map((chainId) => {
+              const storeOfChain = stores.find((s: GroceryStore) => s.chainId === chainId);
+              return (
+                <button
+                  key={chainId}
+                  onClick={() => storeOfChain && setSelectedStore(storeOfChain)}
+                  disabled={!storeOfChain}
+                  className={`px-6 py-3 rounded-lg border-2 transition-all duration-200 ${
+                    storeOfChain 
+                      ? 'hover:shadow-md cursor-pointer' 
+                      : 'opacity-50 cursor-not-allowed'
+                  }`}
+                  style={{
+                    borderColor: getStoreColor(chainId),
+                    backgroundColor: storeOfChain ? `${getStoreColor(chainId)}10` : '#f5f5f5'
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">{getStoreIcon(chainId)}</span>
+                    <div className="text-left">
+                      <div 
+                        className="font-semibold text-sm"
+                        style={{ color: getStoreColor(chainId) }}
+                      >
+                        {chainId.split('-').map(word => 
+                          word.charAt(0).toUpperCase() + word.slice(1)
+                        ).join(' ')}
+                      </div>
+                      {storeOfChain && (
+                        <div className="text-xs text-gray-600">
+                          Delivery R{storeOfChain.deliveryFee}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {storesLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3, 4].map(i => (
               <Card key={i} className="animate-pulse">
-                <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded-t-lg"></div>
+                <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded-t-lg"></div>
                 <CardContent className="p-4">
                   <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
-                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
-                  <div className="flex justify-between">
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
-                  </div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
                 </CardContent>
               </Card>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {stores.map((store: GroceryStore) => (
-              <Card key={store.id} className="cursor-pointer hover:shadow-lg transition-shadow">
-                <div className="relative">
-                  {store.logo ? (
-                    <img 
-                      src={store.logo} 
-                      alt={store.name}
-                      className="w-full h-48 object-cover rounded-t-lg"
-                    />
-                  ) : (
-                    <div className="w-full h-48 bg-gradient-to-br from-green-400 to-green-600 rounded-t-lg flex items-center justify-center">
-                      <Store className="h-16 w-16 text-white" />
-                    </div>
-                  )}
-                  <div className="absolute top-2 right-2">
-                    <Badge variant="secondary" className="bg-white/90">
-                      {store.storeType}
-                    </Badge>
-                  </div>
-                </div>
-                
-                <CardContent className="p-4">
-                  <div className="mb-2">
-                    <h3 className="font-semibold text-lg">{store.name}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      {store.description}
-                    </p>
-                  </div>
-                  
-                  <div className="flex items-center mb-2">
-                    <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                    <span className="text-sm font-medium">{store.rating}</span>
-                    <span className="text-sm text-gray-500 ml-1">
-                      ({store.rating.toFixed(1)} rating)
-                    </span>
-                  </div>
-                  
-                  <div className="flex items-center justify-between text-sm mb-4">
-                    <div className="flex items-center">
-                      <Truck className="h-4 w-4 mr-1" />
-                      <span>R{store.deliveryFee} delivery</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Clock className="h-4 w-4 mr-1" />
-                      <span>{store.averageDeliveryTime} min</span>
-                    </div>
-                  </div>
-                  
-                  <Button 
-                    onClick={() => setSelectedStore(store)}
-                    className="w-full"
+          <>
+            <h2 className="text-xl font-semibold mb-4 text-center">Available Stores</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {stores.map((store: GroceryStore) => (
+                <Card 
+                  key={store.id} 
+                  className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-orange-300"
+                  onClick={() => setSelectedStore(store)}
+                >
+                  {/* Store Header with Brand Colors */}
+                  <div 
+                    className="relative h-24 rounded-t-lg flex items-center justify-center"
+                    style={{ backgroundColor: `${getStoreColor(store.chainId)}15` }}
                   >
-                    Shop Now
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                    <div className="text-center">
+                      <div className="text-3xl mb-1">{getStoreIcon(store.chainId)}</div>
+                      <h3 
+                        className="font-bold text-lg"
+                        style={{ color: getStoreColor(store.chainId) }}
+                      >
+                        {store.name}
+                      </h3>
+                    </div>
+                    {store.acceptsOnlineOrders && (
+                      <Badge className="absolute top-2 right-2 bg-green-500 text-white">
+                        Online
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <CardContent className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                          <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                          <span className="text-sm font-medium">{store.rating.toFixed(1)}</span>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xs text-gray-500">Delivery</div>
+                          <div className="text-sm font-medium">R{store.deliveryFee}</div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between text-xs text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          <span>{store.averageDeliveryTime} min</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span>Min R{store.minimumOrderAmount}</span>
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        className="w-full text-white" 
+                        size="sm"
+                        style={{ backgroundColor: getStoreColor(store.chainId) }}
+                      >
+                        Shop Now
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </>
         )}
       </div>
     );
