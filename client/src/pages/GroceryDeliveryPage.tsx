@@ -74,6 +74,8 @@ export default function GroceryDeliveryPage() {
   const queryClient = useQueryClient();
 
   console.log('GroceryDeliveryPage loading...');
+  console.log('selectedStore:', selectedStore);
+  console.log('stores:', stores.length);
 
   // Fetch grocery stores
   const { data: storeResponse, isLoading: storesLoading } = useQuery({
@@ -86,6 +88,7 @@ export default function GroceryDeliveryPage() {
   
   const stores = storeResponse?.stores || [];
   console.log('Stores loaded:', stores.length, stores);
+  console.log('storeResponse:', storeResponse);
 
   // Fetch categories for selected store
   const { data: categoryResponse } = useQuery({
