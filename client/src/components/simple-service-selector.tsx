@@ -119,7 +119,7 @@ export default function SimpleServiceSelector() {
           </div>
           <div style={{ textAlign: 'center', color: 'white' }}>
             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>5%</div>
-            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Below Bolt</div>
+            <div style={{ fontSize: '0.875rem', color: 'white', fontWeight: '600', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>Below Market</div>
           </div>
         </div>
       </div>

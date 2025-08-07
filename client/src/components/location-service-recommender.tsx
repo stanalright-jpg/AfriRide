@@ -566,7 +566,7 @@ export default function LocationServiceRecommender() {
                 5%
               </div>
               <div style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,0.9)', fontWeight: '600' }}>
-                Below Bolt Pricing
+                Below Market Price
               </div>
             </div>
           </div>

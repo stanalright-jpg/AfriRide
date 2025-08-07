@@ -210,7 +210,7 @@ export default function WorkingServiceSelector() {
                 textShadow: '0 2px 8px rgba(239, 68, 68, 0.3)'
               }}>5%</div>
               <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
-                Below Bolt Pricing
+                Below Market Price
               </div>
             </div>
           </div>

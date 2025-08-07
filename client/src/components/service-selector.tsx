@@ -129,16 +129,16 @@ export default function ServiceSelector() {
         {/* Stats Section */}
         <div className="grid grid-cols-3 gap-4 mt-12 max-w-md mx-auto">
           <div className="text-center">
-            <div className="text-3xl font-bold text-white">10+</div>
-            <div className="text-white/80 text-sm">African Cities</div>
+            <div className="text-3xl font-bold text-white drop-shadow-lg">10+</div>
+            <div className="text-white font-semibold text-sm drop-shadow-md">African Cities</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl font-bold text-white">50K+</div>
-            <div className="text-white/80 text-sm">Active Users</div>
+            <div className="text-3xl font-bold text-white drop-shadow-lg">50K+</div>
+            <div className="text-white font-semibold text-sm drop-shadow-md">Active Users</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl font-bold text-white">5%</div>
-            <div className="text-white/80 text-sm">Below Bolt</div>
+            <div className="text-3xl font-bold text-white drop-shadow-lg">5%</div>
+            <div className="text-white font-semibold text-sm drop-shadow-md">Below Market</div>
           </div>
         </div>
 

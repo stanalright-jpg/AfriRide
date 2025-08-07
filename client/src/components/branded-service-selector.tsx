@@ -204,36 +204,33 @@ export default function BrandedServiceSelector() {
               <div style={{ 
                 fontSize: 'clamp(2.5rem, 5vw, 3rem)', 
                 fontWeight: '800',
-                background: 'linear-gradient(45deg, #10b981, #34d399)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
+                color: '#10b981',
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                filter: 'drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))'
               }}>10+</div>
-              <div style={{ fontSize: '1rem', opacity: 0.9, fontWeight: '500' }}>African Cities</div>
+              <div style={{ fontSize: '1rem', color: 'white', fontWeight: '600', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>African Cities</div>
             </div>
             
             <div>
               <div style={{ 
                 fontSize: 'clamp(2.5rem, 5vw, 3rem)', 
                 fontWeight: '800',
-                background: 'linear-gradient(45deg, #f59e0b, #fbbf24)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
+                color: '#f59e0b',
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                filter: 'drop-shadow(0 0 8px rgba(245, 158, 11, 0.4))'
               }}>50K+</div>
-              <div style={{ fontSize: '1rem', opacity: 0.9, fontWeight: '500' }}>Active Users</div>
+              <div style={{ fontSize: '1rem', color: 'white', fontWeight: '600', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>Active Users</div>
             </div>
             
             <div>
               <div style={{ 
                 fontSize: 'clamp(2.5rem, 5vw, 3rem)', 
                 fontWeight: '800',
-                background: 'linear-gradient(45deg, #ef4444, #f87171)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
+                color: '#ef4444',
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                filter: 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.4))'
               }}>5%</div>
-              <div style={{ fontSize: '1rem', opacity: 0.9, fontWeight: '500' }}>Below Bolt Pricing</div>
+              <div style={{ fontSize: '1rem', color: 'white', fontWeight: '600', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>Below Market Price</div>
             </div>
           </div>
         </div>
