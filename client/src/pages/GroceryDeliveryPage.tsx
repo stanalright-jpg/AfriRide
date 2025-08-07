@@ -255,6 +255,13 @@ export default function GroceryDeliveryPage() {
           </p>
         </div>
 
+        {/* Debug Info */}
+        <div className="mb-4 p-4 bg-blue-100 rounded">
+          <p>Loading: {storesLoading ? 'Yes' : 'No'}</p>
+          <p>Stores found: {stores.length}</p>
+          <p>Store response: {JSON.stringify(storeResponse)}</p>
+        </div>
+
         {/* Quick Store Tabs */}
         <div className="mb-8">
           <div className="flex flex-wrap justify-center gap-3 mb-6">
