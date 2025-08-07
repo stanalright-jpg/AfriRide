@@ -2195,7 +2195,7 @@ export class MemStorage implements IStorage {
         acceptsOnlineOrders: true,
         deliveryRadius: 15,
         minimumOrderAmount: "149.00",
-        deliveryFee: "29.99",
+        deliveryFee: "45.00",
         averageDeliveryTime: 90,
         rating: 4.2,
         logo: "https://www.picknpay.co.za/images/pnp-logo.png"
@@ -2216,7 +2216,7 @@ export class MemStorage implements IStorage {
         acceptsOnlineOrders: true,
         deliveryRadius: 20,
         minimumOrderAmount: "179.00",
-        deliveryFee: "34.99",
+        deliveryFee: "49.99",
         averageDeliveryTime: 120,
         rating: 4.0,
         logo: "https://www.checkers.co.za/images/checkers-logo.png"
@@ -2237,7 +2237,7 @@ export class MemStorage implements IStorage {
         acceptsOnlineOrders: true,
         deliveryRadius: 25,
         minimumOrderAmount: "249.00",
-        deliveryFee: "39.99",
+        deliveryFee: "59.99",
         averageDeliveryTime: 75,
         rating: 4.5,
         logo: "https://www.woolworths.co.za/images/woolworths-logo.png"
@@ -2258,7 +2258,7 @@ export class MemStorage implements IStorage {
         acceptsOnlineOrders: true,
         deliveryRadius: 10,
         minimumOrderAmount: "99.00",
-        deliveryFee: "24.99",
+        deliveryFee: "45.00",
         averageDeliveryTime: 60,
         rating: 4.1,
         logo: "https://www.spar.co.za/images/spar-logo.png"
