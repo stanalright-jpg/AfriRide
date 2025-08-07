@@ -1,7 +1,6 @@
 import React from 'react';
 
 function GroceryDeliveryPage() {
-  console.log('GroceryDeliveryPage rendering');
   
   return (
     <div style={{

@@ -1,14 +1,9 @@
 import React from 'react';
+import { Route, Switch } from 'wouter';
+import GroceryDeliveryPage from './pages/GroceryDeliveryPage';
 
-function App() {
-  console.log('App component is rendering');
-  console.log('Window location:', window.location.href);
-  
-  // Also update the document title to verify React is running
-  if (typeof document !== 'undefined') {
-    document.title = 'AfriRide - React Working! - ' + new Date().toLocaleTimeString();
-  }
-  
+// Simple Home component
+function HomePage() {
   return (
     <div style={{
       minHeight: '100vh',
@@ -21,16 +16,10 @@ function App() {
     }}>
       <div style={{ textAlign: 'center', padding: '2rem' }}>
         <h1 style={{ fontSize: '3rem', marginBottom: '1rem' }}>
-          🚗 AfriRide Working!
+          🚗 AfriRide
         </h1>
-        <p style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>
-          React app is successfully running
-        </p>
-        <p style={{ fontSize: '1rem', opacity: 0.8 }}>
-          Current URL: {window.location.pathname}
-        </p>
-        <p style={{ fontSize: '1rem', opacity: 0.8 }}>
-          Time: {new Date().toLocaleTimeString()}
+        <p style={{ fontSize: '1.2rem', marginBottom: '2rem' }}>
+          Your Journey, Our Priority
         </p>
         
         <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -43,14 +32,20 @@ function App() {
               borderRadius: '10px',
               color: 'white',
               cursor: 'pointer',
-              fontSize: '1rem'
+              fontSize: '1rem',
+              transition: 'all 0.3s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.3)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
             }}
           >
-            🛒 Test Grocery Page
+            🛒 Grocery Delivery
           </button>
           
           <button 
-            onClick={() => alert('Button works! React is functional.')}
             style={{
               padding: '1rem 2rem',
               background: 'rgba(255,255,255,0.9)',
@@ -59,47 +54,130 @@ function App() {
               color: '#10b981',
               cursor: 'pointer',
               fontSize: '1rem',
-              fontWeight: 'bold'
+              fontWeight: 'bold',
+              transition: 'all 0.3s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'white';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
             }}
           >
-            Test Alert
+            🚗 Request Ride
           </button>
         </div>
         
-        {window.location.pathname === '/grocery-delivery' && (
-          <div style={{
-            marginTop: '2rem',
-            padding: '1.5rem',
-            background: 'rgba(255,255,255,0.1)',
-            borderRadius: '15px',
-            border: '2px solid rgba(255,255,255,0.3)'
-          }}>
-            <h2 style={{ fontSize: '2rem', marginBottom: '1rem' }}>🛒 Grocery Delivery</h2>
-            <p style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>
-              This is the grocery delivery section!
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
-                🥖 Pick n Pay<br/>
-                <small>R45 delivery</small>
-              </div>
-              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
-                🛍️ Checkers<br/>
-                <small>R49.99 delivery</small>
-              </div>
-              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
-                🌿 Woolworths<br/>
-                <small>R59.99 delivery</small>
-              </div>
-              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
-                🏪 SPAR<br/>
-                <small>R45 delivery</small>
-              </div>
-            </div>
-          </div>
-        )}
+        <div style={{ 
+          marginTop: '2rem', 
+          fontSize: '0.9rem', 
+          opacity: 0.7 
+        }}>
+          AfriRide - Connecting Africa, One Ride at a Time
+        </div>
       </div>
     </div>
+  );
+}
+
+// Error Boundary Component
+class ErrorBoundary extends React.Component {
+  constructor(props: any) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: any) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: any, errorInfo: any) {
+    console.error('App Error:', error, errorInfo);
+  }
+
+  render() {
+    if ((this.state as any).hasError) {
+      return (
+        <div style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #ef4444 0%, #f59e0b 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'white',
+          fontFamily: 'Arial, sans-serif',
+          textAlign: 'center'
+        }}>
+          <div>
+            <h1>⚠️ Something went wrong</h1>
+            <p>Please refresh the page or contact support</p>
+            <button 
+              onClick={() => window.location.reload()}
+              style={{
+                padding: '1rem 2rem',
+                background: 'white',
+                border: 'none',
+                borderRadius: '10px',
+                color: '#ef4444',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: 'bold',
+                marginTop: '1rem'
+              }}
+            >
+              Refresh Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (this.props as any).children;
+  }
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <Switch>
+        <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
+        <Route path="/" component={HomePage} />
+        <Route>
+          {/* 404 fallback */}
+          <div style={{
+            minHeight: '100vh',
+            background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'white',
+            fontFamily: 'Arial, sans-serif',
+            textAlign: 'center'
+          }}>
+            <div>
+              <h1>🚗 AfriRide</h1>
+              <p>Page not found</p>
+              <button 
+                onClick={() => window.location.href = '/'}
+                style={{
+                  padding: '1rem 2rem',
+                  background: 'rgba(255,255,255,0.9)',
+                  border: 'none',
+                  borderRadius: '10px',
+                  color: '#10b981',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: 'bold',
+                  marginTop: '1rem'
+                }}
+              >
+                Go Home
+              </button>
+            </div>
+          </div>
+        </Route>
+      </Switch>
+    </ErrorBoundary>
   );
 }
 
