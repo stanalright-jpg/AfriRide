@@ -1,17 +1,21 @@
 // Minimal working service selector - no imports that could cause conflicts
 export default function WorkingServiceSelector() {
+  console.log('WorkingServiceSelector rendering...');
+  
   const handleNavigation = (path: string) => {
+    console.log('Navigating to:', path);
     window.location.href = path;
   };
 
-  return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
-      padding: '2rem 1rem',
-      fontFamily: 'system-ui, -apple-system, sans-serif'
-    }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+  try {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+        padding: '2rem 1rem',
+        fontFamily: 'system-ui, -apple-system, sans-serif'
+      }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <div style={{ 
@@ -217,5 +221,39 @@ export default function WorkingServiceSelector() {
         </div>
       </div>
     </div>
-  );
+    );
+  } catch (error) {
+    console.error('WorkingServiceSelector error:', error);
+    return (
+      <div style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'white',
+        padding: '2rem',
+        textAlign: 'center'
+      }}>
+        <div>
+          <h1>AfriRide Landing Page Error</h1>
+          <p>There was an error loading the main page.</p>
+          <button 
+            onClick={() => window.location.href = '/test'}
+            style={{
+              padding: '1rem 2rem',
+              background: 'rgba(255,255,255,0.2)',
+              border: 'none',
+              borderRadius: '8px',
+              color: 'white',
+              cursor: 'pointer',
+              marginTop: '1rem'
+            }}
+          >
+            Try Test Page
+          </button>
+        </div>
+      </div>
+    );
+  }
 }

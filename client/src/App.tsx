@@ -201,37 +201,72 @@ function TestApp() {
 
 function Router() {
   console.log('Router loading...');
-  return (
-    <Switch>
-      <Route path="/" component={WorkingServiceSelector} />
-      <Route path="/services" component={SimpleServiceSelector} />
-      <Route path="/welcome" component={Welcome} />
-      <Route path="/simple-welcome" component={SimpleWelcome} />
-      <Route path="/auth" component={Auth} />
-      <Route path="/quick-login" component={QuickLogin} />
-      <Route path="/driver-verification" component={DriverVerification} />
-      <Route path="/driver-earnings" component={DriverEarnings} />
-      <Route path="/passenger" component={PassengerDashboard} />
-      <Route path="/driver" component={DriverDashboard} />
-      <Route path="/ride-request" component={RideRequest} />
-      <Route path="/active-ride" component={ActiveRide} />
-      <Route path="/superadmin" component={() => <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}><div>SuperAdmin Dashboard Temporarily Disabled</div></div>} />
+  try {
+    return (
+      <Switch>
+        <Route path="/" component={WorkingServiceSelector} />
+        <Route path="/services" component={SimpleServiceSelector} />
+        <Route path="/welcome" component={Welcome} />
+        <Route path="/simple-welcome" component={SimpleWelcome} />
+        <Route path="/auth" component={Auth} />
+        <Route path="/quick-login" component={QuickLogin} />
+        <Route path="/driver-verification" component={DriverVerification} />
+        <Route path="/driver-earnings" component={DriverEarnings} />
+        <Route path="/passenger" component={PassengerDashboard} />
+        <Route path="/driver" component={DriverDashboard} />
+        <Route path="/ride-request" component={RideRequest} />
+        <Route path="/active-ride" component={ActiveRide} />
+        <Route path="/superadmin" component={() => <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}><div>SuperAdmin Dashboard Temporarily Disabled</div></div>} />
 
-      <Route path="/live-chat" component={LiveChat} />
-      <Route path="/payment" component={() => <div>Payment page under maintenance</div>} />
-      <Route path="/ride-history" component={RideHistory} />
-      <Route path="/profile" component={Profile} />
-      <Route path="/scholar-rides" component={ScholarRides} />
-      <Route path="/subscription-packages" component={SubscriptionPackages} />
-      <Route path="/food-delivery" component={FoodDelivery} />
-      <Route path="/parcel-delivery" component={ParcelDelivery} />
-      <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
-      <Route path="/ai-features" component={AIFeaturesPage} />
-      <Route path="/city-heat-map" component={CityHeatMap} />
-      <Route path="/test" component={TestApp} />
-      <Route component={NotFound} />
-    </Switch>
-  );
+        <Route path="/live-chat" component={LiveChat} />
+        <Route path="/payment" component={() => <div>Payment page under maintenance</div>} />
+        <Route path="/ride-history" component={RideHistory} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/scholar-rides" component={ScholarRides} />
+        <Route path="/subscription-packages" component={SubscriptionPackages} />
+        <Route path="/food-delivery" component={FoodDelivery} />
+        <Route path="/parcel-delivery" component={ParcelDelivery} />
+        <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
+        <Route path="/ai-features" component={AIFeaturesPage} />
+        <Route path="/city-heat-map" component={CityHeatMap} />
+        <Route path="/test" component={TestApp} />
+        <Route component={NotFound} />
+      </Switch>
+    );
+  } catch (error) {
+    console.error('Router error:', error);
+    return (
+      <div style={{ 
+        minHeight: '100vh', 
+        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'white',
+        padding: '2rem',
+        textAlign: 'center'
+      }}>
+        <div>
+          <h1>AfriRide Router Error</h1>
+          <p>There was an error loading the application router.</p>
+          <button 
+            onClick={() => window.location.reload()}
+            style={{
+              padding: '1rem 2rem',
+              background: 'rgba(255,255,255,0.2)',
+              border: 'none',
+              borderRadius: '8px',
+              color: 'white',
+              cursor: 'pointer',
+              marginTop: '1rem'
+            }}
+          >
+            Reload Page
+          </button>
+        </div>
+      </div>
+    );
+  }
 }
 
 function AppContent() {
