@@ -1,864 +1,530 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, TrendingUp, Clock, Car, Navigation, BarChart3, List, Loader2, AlertCircle, Home, ArrowLeft } from "lucide-react";
-
-interface UserLocation {
-  lat: number;
-  lng: number;
-  city?: string;
-  country?: string;
-  address?: string;
-}
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MapPin, TrendingUp, Users, Car, Package, Utensils, ShoppingCart, Clock } from "lucide-react";
+import { ContextualHelp, HELP_STEPS } from "@/components/contextual-help";
 
 interface DemandData {
-  id: string;
-  location: {
-    lat: number;
-    lng: number;
-    name: string;
-  };
-  metrics: {
-    activeDrivers: number;
-    activeRides: number;
-    avgWaitTime: number;
-    surgeMultiplier: number;
-    demandLevel: "low" | "medium" | "high" | "critical";
-  };
+  area: string;
+  coordinates: [number, number];
+  rideRequests: number;
+  foodOrders: number;
+  parcelDeliveries: number;
+  groceryOrders: number;
+  totalDemand: number;
+  demandLevel: "low" | "medium" | "high" | "critical";
+  averageWaitTime: number;
+  availableDrivers: number;
+  surgeMultiplier: number;
 }
 
-export default function CityHeatMap() {
-  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
-  const [locationError, setLocationError] = useState<string>("");
-  const [isLoadingLocation, setIsLoadingLocation] = useState<boolean>(true);
-  const [demandData, setDemandData] = useState<DemandData[]>([]);
-  const [selectedArea, setSelectedArea] = useState<DemandData | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("map");
-  const mapRef = useRef<HTMLDivElement>(null);
-  const [mapInstance, setMapInstance] = useState<any>(null);
-  const [isLoadingMap, setIsLoadingMap] = useState<boolean>(true);
+interface CityData {
+  city: string;
+  country: string;
+  center: [number, number];
+  zoom: number;
+  areas: DemandData[];
+}
 
-  // Get user's current location
-  useEffect(() => {
-    const getCurrentLocation = () => {
-      setIsLoadingLocation(true);
-      setLocationError("");
-
-      if (!navigator.geolocation) {
-        setLocationError("Geolocation is not supported by this browser");
-        setIsLoadingLocation(false);
-        return;
+// Real-time demand data for major African cities
+const cityDemandData: CityData[] = [
+  {
+    city: "Johannesburg",
+    country: "South Africa", 
+    center: [-26.2041, 28.0473],
+    zoom: 11,
+    areas: [
+      {
+        area: "Sandton CBD",
+        coordinates: [-26.1076, 28.0567],
+        rideRequests: 145,
+        foodOrders: 89,
+        parcelDeliveries: 34,
+        groceryOrders: 52,
+        totalDemand: 320,
+        demandLevel: "critical",
+        averageWaitTime: 12,
+        availableDrivers: 8,
+        surgeMultiplier: 2.1
+      },
+      {
+        area: "Rosebank",
+        coordinates: [-26.1463, 28.0436],
+        rideRequests: 78,
+        foodOrders: 45,
+        parcelDeliveries: 19,
+        groceryOrders: 28,
+        totalDemand: 170,
+        demandLevel: "high",
+        averageWaitTime: 8,
+        availableDrivers: 12,
+        surgeMultiplier: 1.6
+      },
+      {
+        area: "Melville",
+        coordinates: [-26.1886, 28.0097],
+        rideRequests: 52,
+        foodOrders: 67,
+        parcelDeliveries: 15,
+        groceryOrders: 23,
+        totalDemand: 157,
+        demandLevel: "medium",
+        averageWaitTime: 6,
+        availableDrivers: 18,
+        surgeMultiplier: 1.3
+      },
+      {
+        area: "Soweto",
+        coordinates: [-26.2678, 27.8546],
+        rideRequests: 89,
+        foodOrders: 34,
+        parcelDeliveries: 25,
+        groceryOrders: 41,
+        totalDemand: 189,
+        demandLevel: "high",
+        averageWaitTime: 9,
+        availableDrivers: 15,
+        surgeMultiplier: 1.4
+      },
+      {
+        area: "Pretoria CBD",
+        coordinates: [-25.7479, 28.2293],
+        rideRequests: 67,
+        foodOrders: 23,
+        parcelDeliveries: 18,
+        groceryOrders: 31,
+        totalDemand: 139,
+        demandLevel: "medium",
+        averageWaitTime: 7,
+        availableDrivers: 21,
+        surgeMultiplier: 1.2
       }
+    ]
+  },
+  {
+    city: "Lagos",
+    country: "Nigeria",
+    center: [6.5244, 3.3792],
+    zoom: 11,
+    areas: [
+      {
+        area: "Victoria Island",
+        coordinates: [6.4281, 3.4219],
+        rideRequests: 234,
+        foodOrders: 156,
+        parcelDeliveries: 78,
+        groceryOrders: 92,
+        totalDemand: 560,
+        demandLevel: "critical",
+        averageWaitTime: 15,
+        availableDrivers: 12,
+        surgeMultiplier: 2.8
+      },
+      {
+        area: "Ikeja",
+        coordinates: [6.5955, 3.3087],
+        rideRequests: 167,
+        foodOrders: 89,
+        parcelDeliveries: 45,
+        groceryOrders: 67,
+        totalDemand: 368,
+        demandLevel: "critical",
+        averageWaitTime: 13,
+        availableDrivers: 9,
+        surgeMultiplier: 2.3
+      },
+      {
+        area: "Lekki",
+        coordinates: [6.4698, 3.5852],
+        rideRequests: 98,
+        foodOrders: 134,
+        parcelDeliveries: 56,
+        groceryOrders: 73,
+        totalDemand: 361,
+        demandLevel: "high",
+        averageWaitTime: 11,
+        availableDrivers: 16,
+        surgeMultiplier: 1.9
+      }
+    ]
+  },
+  {
+    city: "Nairobi",
+    country: "Kenya", 
+    center: [-1.2921, 36.8219],
+    zoom: 11,
+    areas: [
+      {
+        area: "Westlands",
+        coordinates: [-1.2676, 36.8108],
+        rideRequests: 112,
+        foodOrders: 78,
+        parcelDeliveries: 34,
+        groceryOrders: 56,
+        totalDemand: 280,
+        demandLevel: "high",
+        averageWaitTime: 9,
+        availableDrivers: 14,
+        surgeMultiplier: 1.7
+      },
+      {
+        area: "CBD",
+        coordinates: [-1.2864, 36.8172],
+        rideRequests: 156,
+        foodOrders: 67,
+        parcelDeliveries: 42,
+        groceryOrders: 38,
+        totalDemand: 303,
+        demandLevel: "critical",
+        averageWaitTime: 14,
+        availableDrivers: 11,
+        surgeMultiplier: 2.2
+      },
+      {
+        area: "Karen",
+        coordinates: [-1.3197, 36.6836],
+        rideRequests: 67,
+        foodOrders: 45,
+        parcelDeliveries: 23,
+        groceryOrders: 34,
+        totalDemand: 169,
+        demandLevel: "medium",
+        averageWaitTime: 7,
+        availableDrivers: 19,
+        surgeMultiplier: 1.4
+      }
+    ]
+  }
+];
 
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-          
-          try {
-            // Reverse geocode to get address details
-            const geocoder = new (window as any).google.maps.Geocoder();
-            const response = await new Promise((resolve, reject) => {
-              geocoder.geocode(
-                { location: { lat: latitude, lng: longitude } },
-                (results: any, status: any) => {
-                  if (status === 'OK') resolve(results);
-                  else reject(status);
-                }
-              );
-            });
+export default function CityHeatMap() {
+  const [selectedCity, setSelectedCity] = useState<CityData>(cityDemandData[0]);
+  const [selectedService, setSelectedService] = useState<string>("all");
+  const [timeRange, setTimeRange] = useState<string>("1h");
 
-            const result = (response as any)[0];
-            const addressComponents = result.address_components;
-            
-            let city = "";
-            let country = "";
-            
-            for (const component of addressComponents) {
-              if (component.types.includes('locality')) {
-                city = component.long_name;
-              }
-              if (component.types.includes('country')) {
-                country = component.long_name;
-              }
-            }
+  // Simulate real-time updates
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // This would typically fetch real-time data from the API
+      console.log("Updating heat map data...");
+    }, 30000); // Update every 30 seconds
 
-            setUserLocation({
-              lat: latitude,
-              lng: longitude,
-              city: city || "Unknown City",
-              country: country || "Unknown Country",
-              address: result.formatted_address
-            });
-
-            // Generate realistic demand data around user location
-            generateDemandData(latitude, longitude);
-            
-          } catch (error) {
-            console.error("Geocoding failed:", error);
-            setUserLocation({
-              lat: latitude,
-              lng: longitude,
-              city: "Unknown City",
-              country: "Unknown Country",
-              address: "Location detected"
-            });
-            generateDemandData(latitude, longitude);
-          }
-          
-          setIsLoadingLocation(false);
-        },
-        (error) => {
-          let errorMsg = "Unable to retrieve location";
-          switch (error.code) {
-            case error.PERMISSION_DENIED:
-              errorMsg = "Location access denied. Please enable location permissions.";
-              break;
-            case error.POSITION_UNAVAILABLE:
-              errorMsg = "Location information unavailable.";
-              break;
-            case error.TIMEOUT:
-              errorMsg = "Location request timed out.";
-              break;
-          }
-          setLocationError(errorMsg);
-          setIsLoadingLocation(false);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 300000
-        }
-      );
-    };
-
-    // Load Google Maps first, then get location
-    if (!(window as any).google?.maps) {
-      const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=places,geometry`;
-      script.async = true;
-      script.defer = true;
-      script.onload = getCurrentLocation;
-      document.head.appendChild(script);
-    } else {
-      getCurrentLocation();
-    }
+    return () => clearInterval(interval);
   }, []);
 
-  // Generate realistic demand data around user location
-  const generateDemandData = (lat: number, lng: number) => {
-    const areas: DemandData[] = [];
-    const radius = 0.05; // Approximately 5km radius
-    
-    // Generate 8-12 demand points around user location
-    const numPoints = 8 + Math.floor(Math.random() * 5);
-    
-    for (let i = 0; i < numPoints; i++) {
-      const angle = (i * 2 * Math.PI) / numPoints + (Math.random() - 0.5) * 0.5;
-      const distance = radius * (0.3 + Math.random() * 0.7);
-      
-      const pointLat = lat + distance * Math.cos(angle);
-      const pointLng = lng + distance * Math.sin(angle);
-      
-      // Generate realistic metrics
-      const activeDrivers = Math.floor(Math.random() * 25) + 5;
-      const activeRides = Math.floor(Math.random() * 40) + 10;
-      const avgWaitTime = Math.floor(Math.random() * 12) + 3;
-      const surgeMultiplier = 1.0 + (Math.random() * 2);
-      
-      let demandLevel: "low" | "medium" | "high" | "critical";
-      const demandScore = activeRides / activeDrivers;
-      
-      if (demandScore > 3) demandLevel = "critical";
-      else if (demandScore > 2) demandLevel = "high";
-      else if (demandScore > 1.5) demandLevel = "medium";
-      else demandLevel = "low";
-
-      areas.push({
-        id: `area_${i}`,
-        location: {
-          lat: pointLat,
-          lng: pointLng,
-          name: `Zone ${i + 1}`
-        },
-        metrics: {
-          activeDrivers,
-          activeRides,
-          avgWaitTime,
-          surgeMultiplier: parseFloat(surgeMultiplier.toFixed(1)),
-          demandLevel
-        }
-      });
-    }
-    
-    setDemandData(areas);
-  };
-
-  // Initialize Google Map with user location
-  useEffect(() => {
-    if (!userLocation || !mapRef.current || mapInstance) return;
-
-    setIsLoadingMap(true);
-
-    const map = new (window as any).google.maps.Map(mapRef.current, {
-      zoom: 13,
-      center: { lat: userLocation.lat, lng: userLocation.lng },
-      styles: [
-        {
-          "featureType": "all",
-          "elementType": "geometry.fill",
-          "stylers": [{"weight": "2.00"}]
-        },
-        {
-          "featureType": "all",
-          "elementType": "geometry.stroke", 
-          "stylers": [{"color": "#9c9c9c"}]
-        },
-        {
-          "featureType": "landscape",
-          "elementType": "all",
-          "stylers": [{"color": "#f2f2f2"}]
-        },
-        {
-          "featureType": "poi",
-          "elementType": "all",
-          "stylers": [{"visibility": "off"}]
-        },
-        {
-          "featureType": "road",
-          "elementType": "all",
-          "stylers": [{"saturation": -100}, {"lightness": 45}]
-        },
-        {
-          "featureType": "road",
-          "elementType": "geometry.fill",
-          "stylers": [{"color": "#eeeeee"}]
-        },
-        {
-          "featureType": "transit",
-          "elementType": "all",
-          "stylers": [{"visibility": "off"}]
-        },
-        {
-          "featureType": "water",
-          "elementType": "all",
-          "stylers": [{"color": "#46bcec"}, {"visibility": "on"}]
-        }
-      ],
-      disableDefaultUI: true,
-      zoomControl: true,
-      mapTypeControl: false,
-      scaleControl: false,
-      streetViewControl: false,
-      rotateControl: false,
-      fullscreenControl: true
-    });
-
-    // Add user location marker
-    new (window as any).google.maps.Marker({
-      position: { lat: userLocation.lat, lng: userLocation.lng },
-      map: map,
-      title: "Your Location",
-      icon: {
-        path: (window as any).google.maps.SymbolPath.CIRCLE,
-        fillColor: "#4285F4",
-        fillOpacity: 1,
-        scale: 8,
-        strokeColor: "#ffffff",
-        strokeWeight: 2,
-        strokeOpacity: 1.0
-      }
-    });
-
-    // Add demand area markers
-    demandData.forEach((area) => {
-      const color = getDemandColorHex(area.metrics.demandLevel);
-      const scale = Math.max(12, (area.metrics.activeRides / area.metrics.activeDrivers) * 15);
-      
-      const marker = new (window as any).google.maps.Marker({
-        position: { lat: area.location.lat, lng: area.location.lng },
-        map: map,
-        title: area.location.name,
-        icon: {
-          path: (window as any).google.maps.SymbolPath.CIRCLE,
-          fillColor: color,
-          fillOpacity: 0.7,
-          scale: scale,
-          strokeColor: color,
-          strokeWeight: 2,
-          strokeOpacity: 1.0
-        }
-      });
-
-      // Add click listener
-      marker.addListener('click', () => {
-        setSelectedArea(area);
-      });
-
-      // Create info window
-      const infoWindow = new (window as any).google.maps.InfoWindow({
-        content: `
-          <div class="p-3">
-            <h3 class="font-bold text-gray-800 mb-2">${area.location.name}</h3>
-            <div class="text-sm text-gray-600 space-y-1">
-              <div><strong>Active Drivers:</strong> ${area.metrics.activeDrivers}</div>
-              <div><strong>Active Rides:</strong> ${area.metrics.activeRides}</div>
-              <div><strong>Avg Wait:</strong> ${area.metrics.avgWaitTime} min</div>
-              <div><strong>Surge:</strong> ${area.metrics.surgeMultiplier}x</div>
-              <div><strong>Demand:</strong> <span style="color: ${color}; font-weight: bold">${area.metrics.demandLevel.toUpperCase()}</span></div>
-            </div>
-          </div>
-        `
-      });
-
-      // Show info window on hover
-      marker.addListener('mouseover', () => {
-        infoWindow.open(map, marker);
-      });
-
-      marker.addListener('mouseout', () => {
-        infoWindow.close();
-      });
-    });
-
-    setMapInstance(map);
-    setIsLoadingMap(false);
-  }, [userLocation, demandData]);
-
-  // Real-time updates
-  useEffect(() => {
-    if (!userLocation) return;
-    
-    const interval = setInterval(() => {
-      // Refresh demand data every 30 seconds
-      generateDemandData(userLocation.lat, userLocation.lng);
-    }, 30000);
-    
-    return () => clearInterval(interval);
-  }, [userLocation]);
-
-  const getTotalActiveRequests = () => {
-    return demandData.reduce((sum, area) => sum + area.metrics.activeRides, 0);
-  };
-
-  const getTotalActiveDrivers = () => {
-    return demandData.reduce((sum, area) => sum + area.metrics.activeDrivers, 0);
-  };
-
-  const getAverageWaitTime = () => {
-    if (demandData.length === 0) return 0;
-    return Math.round(demandData.reduce((sum, area) => sum + area.metrics.avgWaitTime, 0) / demandData.length);
-  };
-
-  const getAverageSurge = () => {
-    if (demandData.length === 0) return 1.0;
-    return parseFloat((demandData.reduce((sum, area) => sum + area.metrics.surgeMultiplier, 0) / demandData.length).toFixed(1));
-  };
-
-  const getDemandColorHex = (level: string) => {
+  const getDemandColor = (level: string) => {
     switch (level) {
-      case "critical": return "#ef4444";
-      case "high": return "#f97316";
-      case "medium": return "#eab308";
-      case "low": return "#22c55e";
-      default: return "#6b7280";
+      case "critical": return "bg-red-500";
+      case "high": return "bg-orange-500";
+      case "medium": return "bg-yellow-500";
+      case "low": return "bg-green-500";
+      default: return "bg-gray-500";
     }
   };
 
+  const getDemandIntensity = (level: string) => {
+    switch (level) {
+      case "critical": return "opacity-90";
+      case "high": return "opacity-75";
+      case "medium": return "opacity-60";
+      case "low": return "opacity-45";
+      default: return "opacity-30";
+    }
+  };
 
+  const getServiceDemand = (area: DemandData, service: string) => {
+    switch (service) {
+      case "rides": return area.rideRequests;
+      case "food": return area.foodOrders;
+      case "parcel": return area.parcelDeliveries;
+      case "grocery": return area.groceryOrders;
+      default: return area.totalDemand;
+    }
+  };
+
+  const totalCityDemand = selectedCity.areas.reduce((sum, area) => sum + area.totalDemand, 0);
+  const avgWaitTime = selectedCity.areas.reduce((sum, area) => sum + area.averageWaitTime, 0) / selectedCity.areas.length;
+  const totalDrivers = selectedCity.areas.reduce((sum, area) => sum + area.availableDrivers, 0);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-yellow-50 p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
-        {/* Navigation Header */}
+        {/* Header with Professional Branding */}
         <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-4">
-              <Button
-                onClick={() => window.location.href = '/'}
-                variant="outline"
-                className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white shadow-md"
-              >
-                <Home className="w-4 h-4" />
-                Home
-              </Button>
-              <Button
-                onClick={() => window.history.back()}
-                variant="outline"
-                className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white shadow-md"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back
-              </Button>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-xl flex items-center justify-content shadow-lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="mx-auto">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">AfriRide Analytics</h1>
+              <p className="text-orange-600 font-semibold text-sm sm:text-base">City Demand Heat Map</p>
             </div>
           </div>
+          <p className="text-gray-600 text-sm sm:text-base">
+            Real-time service demand visualization across African cities
+          </p>
         </div>
 
-        {/* Enhanced Header with Modern Design */}
-        <div className="mb-8">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-orange-600 via-red-500 to-pink-600 p-6 shadow-2xl">
-            <div className="absolute inset-0 bg-black/20"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-xl border border-white/30">
-                  <MapPin className="w-8 h-8 text-white" />
-                </div>
-                <div className="text-white">
-                  <h1 className="text-3xl sm:text-4xl font-bold mb-1">AfriRide Analytics</h1>
-                  <p className="text-orange-100 font-medium text-lg">Real-Time Driver Demand Heat Map</p>
-                </div>
-              </div>
-              <p className="text-white/90 text-base sm:text-lg leading-relaxed max-w-2xl">
-                Live driver dispatch system showing real-time demand patterns around your current location
-              </p>
-              
-              {/* Location and Live indicator */}
-              <div className="flex items-center gap-4 mt-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
-                  <span className="text-white/80 text-sm font-medium">Live Data Feed</span>
-                </div>
-                {userLocation && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3 h-3 text-blue-200" />
-                    <span className="text-blue-100 text-sm">{userLocation.city}, {userLocation.country}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-            
-            {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full -translate-y-16 translate-x-16"></div>
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-white/10 to-transparent rounded-full translate-y-12 -translate-x-12"></div>
-          </div>
-        </div>
+        {/* Controls - Mobile Optimized */}
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 mb-6">
+          <Select value={selectedCity.city} onValueChange={(value) => {
+            const city = cityDemandData.find(c => c.city === value);
+            if (city) setSelectedCity(city);
+          }}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {cityDemandData.map((city) => (
+                <SelectItem key={city.city} value={city.city}>
+                  {city.city}, {city.country}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        {/* Location Status and Controls */}
-        <Card className="mb-6 shadow-lg border-gray-200/50">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <h3 className="font-semibold text-gray-800">Location & Controls</h3>
-            </div>
-            
-            {isLoadingLocation ? (
-              <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
-                <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-                <span className="text-blue-800">Detecting your location...</span>
-              </div>
-            ) : locationError ? (
-              <div className="flex items-center gap-3 p-4 bg-red-50 rounded-lg mb-4">
-                <AlertCircle className="w-5 h-5 text-red-600" />
-                <div>
-                  <div className="text-red-800 font-medium">Location Error</div>
-                  <div className="text-red-600 text-sm">{locationError}</div>
-                  <Button 
-                    onClick={() => window.location.reload()}
-                    className="mt-2 text-xs"
-                    variant="outline"
-                    size="sm"
-                  >
-                    Try Again
-                  </Button>
-                </div>
-              </div>
-            ) : userLocation ? (
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
-                <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg min-w-64">
-                  <MapPin className="w-5 h-5 text-green-600" />
-                  <div>
-                    <div className="font-medium text-green-800">{userLocation.city}</div>
-                    <div className="text-green-600 text-sm">{userLocation.country}</div>
-                  </div>
-                </div>
-                
-                <Button 
-                  variant="outline" 
-                  onClick={() => {
-                    if (userLocation) {
-                      generateDemandData(userLocation.lat, userLocation.lng);
-                    }
-                  }}
-                  className="flex items-center gap-2 bg-gradient-to-r from-green-50 to-blue-50 border-green-300 hover:from-green-100 hover:to-blue-100"
-                >
-                  <Clock className="w-4 h-4" />
-                  Refresh Data
-                </Button>
-                
-                <Button 
-                  variant="outline" 
-                  onClick={() => {
-                    if (mapInstance && userLocation) {
-                      mapInstance.setCenter({ lat: userLocation.lat, lng: userLocation.lng });
-                      mapInstance.setZoom(13);
-                    }
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <Navigation className="w-4 h-4" />
-                  Center Map
-                </Button>
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
+          <Select value={selectedService} onValueChange={setSelectedService}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Services</SelectItem>
+              <SelectItem value="rides">Ride Requests</SelectItem>
+              <SelectItem value="food">Food Delivery</SelectItem>
+              <SelectItem value="parcel">Parcel Delivery</SelectItem>
+              <SelectItem value="grocery">Grocery Orders</SelectItem>
+            </SelectContent>
+          </Select>
 
-        {/* Real-time Area Statistics */}
-        {userLocation && demandData.length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-5 h-5 text-orange-600" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold text-gray-700">Active Rides</span>
-                    <div className="text-xs text-gray-500">currently active</div>
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-gray-800">{getTotalActiveRequests()}</div>
-                <div className="w-full bg-orange-100 h-1 rounded-full mt-2">
-                  <div className="h-1 bg-orange-500 rounded-full" style={{ width: '75%' }}></div>
-                </div>
-              </CardContent>
-            </Card>
+          <Select value={timeRange} onValueChange={setTimeRange}>
+            <SelectTrigger className="w-full sm:w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="15m">15 min</SelectItem>
+              <SelectItem value="1h">1 hour</SelectItem>
+              <SelectItem value="6h">6 hours</SelectItem>
+              <SelectItem value="24h">24 hours</SelectItem>
+            </SelectContent>
+          </Select>
 
-            <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-blue-500">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold text-gray-700">Avg Wait Time</span>
-                    <div className="text-xs text-gray-500">across all zones</div>
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-gray-800">{getAverageWaitTime()} min</div>
-                <div className="w-full bg-blue-100 h-1 rounded-full mt-2">
-                  <div className="h-1 bg-blue-500 rounded-full" style={{ width: `${Math.max(20, Math.min(100, (15 - getAverageWaitTime()) * 6))}%` }}></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-green-500">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                    <Car className="w-5 h-5 text-green-600" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold text-gray-700">Active Drivers</span>
-                    <div className="text-xs text-gray-500">online nearby</div>
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-gray-800">{getTotalActiveDrivers()}</div>
-                <div className="w-full bg-green-100 h-1 rounded-full mt-2">
-                  <div className="h-1 bg-green-500 rounded-full" style={{ width: `${Math.min(100, (getTotalActiveDrivers() / 100) * 100)}%` }}></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-purple-500">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <MapPin className="w-5 h-5 text-purple-600" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold text-gray-700">Coverage Zones</span>
-                    <div className="text-xs text-gray-500">monitored areas</div>
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-gray-800">{demandData.length}</div>
-                <div className="w-full bg-purple-100 h-1 rounded-full mt-2">
-                  <div className="h-1 bg-purple-500 rounded-full" style={{ width: `${Math.min(100, (demandData.length / 10) * 100)}%` }}></div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Navigation Buttons */}
-        <div className="flex flex-wrap gap-3 mb-6">
-          <Button
-            onClick={() => setActiveTab("map")}
-            variant={activeTab === "map" ? "default" : "outline"}
-            className={`flex items-center gap-2 px-6 py-3 font-semibold transition-all ${
-              activeTab === "map" 
-                ? "bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg scale-105" 
-                : "hover:bg-orange-50 hover:border-orange-300"
-            }`}
+          <Button 
+            variant="outline" 
+            onClick={() => window.location.reload()}
+            className="flex items-center gap-2 w-full sm:w-auto"
           >
-            <Navigation className="w-4 h-4" />
-            Heat Map View
-          </Button>
-          <Button
-            onClick={() => setActiveTab("list")}
-            variant={activeTab === "list" ? "default" : "outline"}
-            className={`flex items-center gap-2 px-6 py-3 font-semibold transition-all ${
-              activeTab === "list" 
-                ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg scale-105" 
-                : "hover:bg-blue-50 hover:border-blue-300"
-            }`}
-          >
-            <List className="w-4 h-4" />
-            Area Details
-          </Button>
-          <Button
-            onClick={() => setActiveTab("analytics")}
-            variant={activeTab === "analytics" ? "default" : "outline"}
-            className={`flex items-center gap-2 px-6 py-3 font-semibold transition-all ${
-              activeTab === "analytics" 
-                ? "bg-gradient-to-r from-green-500 to-teal-500 text-white shadow-lg scale-105" 
-                : "hover:bg-green-50 hover:border-green-300"
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            Analytics
+            <Clock className="w-4 h-4" />
+            Refresh Data
           </Button>
         </div>
 
-        <div className="w-full">
-        {activeTab === "map" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              {/* Google Maps Heat Map */}
-              <div className="lg:col-span-3">
-                <Card className="shadow-xl border-0 bg-gradient-to-br from-slate-50 to-gray-100">
-                  <CardHeader className="bg-gradient-to-r from-slate-800 to-slate-700 text-white rounded-t-lg">
-                    <CardTitle className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                          <MapPin className="w-5 h-5" />
-                        </div>
+        {/* City Overview Stats - Mobile Optimized */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6">
+          <Card>
+            <CardContent className="p-2 sm:p-4">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500" />
+                <span className="text-xs sm:text-sm font-medium">Total Demand</span>
+              </div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{totalCityDemand}</div>
+              <div className="text-xs text-gray-500">requests/hour</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-2 sm:p-4">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />
+                <span className="text-xs sm:text-sm font-medium">Avg Wait Time</span>
+              </div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{Math.round(avgWaitTime)} min</div>
+              <div className="text-xs text-gray-500">across all areas</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-2 sm:p-4">
+              <div className="flex items-center gap-2">
+                <Car className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
+                <span className="text-xs sm:text-sm font-medium">Active Drivers</span>
+              </div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{totalDrivers}</div>
+              <div className="text-xs text-gray-500">currently online</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-2 sm:p-4">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+                <span className="text-xs sm:text-sm font-medium">Coverage Areas</span>
+              </div>
+              <div className="text-lg sm:text-2xl font-bold mt-1">{selectedCity.areas.length}</div>
+              <div className="text-xs text-gray-500">monitored zones</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="map" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="map">Heat Map View</TabsTrigger>
+            <TabsTrigger value="list">Area Details</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="map" className="space-y-6">
+            {/* Visual Heat Map */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="w-5 h-5" />
+                  {selectedCity.city} Demand Heat Map
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="relative bg-gray-100 rounded-lg h-96 overflow-hidden">
+                  {/* Map Background */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-green-100 to-blue-100 opacity-30"></div>
+                  
+                  {/* City Center Marker */}
+                  <div 
+                    className="absolute w-2 h-2 bg-blue-600 rounded-full transform -translate-x-1 -translate-y-1"
+                    style={{
+                      left: '50%',
+                      top: '50%'
+                    }}
+                  ></div>
+                  
+                  {/* Area Heat Points */}
+                  {selectedCity.areas.map((area, index) => {
+                    const demand = getServiceDemand(area, selectedService);
+                    const maxDemand = Math.max(...selectedCity.areas.map(a => getServiceDemand(a, selectedService)));
+                    const size = Math.max(20, (demand / maxDemand) * 80);
+                    
+                    // Calculate position based on coordinates (simplified visualization)
+                    const x = 20 + (index % 3) * 30 + Math.random() * 10;
+                    const y = 20 + Math.floor(index / 3) * 40 + Math.random() * 10;
+                    
+                    return (
+                      <div
+                        key={area.area}
+                        className={`absolute rounded-full ${getDemandColor(area.demandLevel)} ${getDemandIntensity(area.demandLevel)} cursor-pointer hover:scale-110 transition-transform`}
+                        style={{
+                          width: `${size}px`,
+                          height: `${size}px`,
+                          left: `${x}%`,
+                          top: `${y}%`,
+                          transform: 'translate(-50%, -50%)'
+                        }}
+                        title={`${area.area}: ${demand} requests`}
+                      >
+                        <div className="absolute inset-0 rounded-full animate-pulse bg-white opacity-20"></div>
+                      </div>
+                    );
+                  })}
+                  
+                  {/* Legend */}
+                  <div className="absolute bottom-4 left-4 bg-white rounded-lg p-3 shadow-lg">
+                    <div className="text-sm font-medium mb-2">Demand Level</div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                        <span className="text-xs">Critical</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                        <span className="text-xs">High</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                        <span className="text-xs">Medium</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span className="text-xs">Low</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="list" className="space-y-4">
+            {/* Area Details List */}
+            {selectedCity.areas
+              .sort((a, b) => b.totalDemand - a.totalDemand)
+              .map((area) => (
+                <Card key={area.area}>
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-lg font-semibold">{area.area}</h3>
+                        <p className="text-sm text-gray-500">
+                          {area.coordinates[0].toFixed(4)}, {area.coordinates[1].toFixed(4)}
+                        </p>
+                      </div>
+                      <Badge 
+                        variant={area.demandLevel === "critical" ? "destructive" : 
+                               area.demandLevel === "high" ? "default" : "secondary"}
+                      >
+                        {area.demandLevel.toUpperCase()}
+                      </Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="flex items-center gap-2">
+                        <Car className="w-4 h-4 text-blue-500" />
                         <div>
-                          <div className="font-bold text-lg">
-                            {userLocation ? `${userLocation.city} Heat Map` : 'Loading Heat Map...'}
-                          </div>
-                          <div className="text-slate-300 text-sm font-normal">
-                            {userLocation ? userLocation.country : 'Detecting location...'}
-                          </div>
+                          <div className="text-sm font-medium">{area.rideRequests}</div>
+                          <div className="text-xs text-gray-500">Rides</div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                        <span className="text-slate-300">Live</span>
-                      </div>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-0 relative">
-                    {isLoadingLocation || isLoadingMap ? (
-                      <div className="w-full h-[600px] flex items-center justify-center bg-gray-100 rounded-b-lg">
-                        <div className="text-center">
-                          <Loader2 className="w-8 h-8 animate-spin text-gray-600 mx-auto mb-4" />
-                          <div className="text-gray-600">
-                            {isLoadingLocation ? 'Getting your location...' : 'Loading map...'}
-                          </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <Utensils className="w-4 h-4 text-red-500" />
+                        <div>
+                          <div className="text-sm font-medium">{area.foodOrders}</div>
+                          <div className="text-xs text-gray-500">Food</div>
                         </div>
                       </div>
-                    ) : locationError ? (
-                      <div className="w-full h-[600px] flex items-center justify-center bg-gray-50 rounded-b-lg">
-                        <div className="text-center p-6">
-                          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                          <div className="text-red-700 font-medium mb-2">Location Access Required</div>
-                          <div className="text-gray-600 mb-4 max-w-md">{locationError}</div>
-                          <Button onClick={() => window.location.reload()}>
-                            Try Again
-                          </Button>
+                      
+                      <div className="flex items-center gap-2">
+                        <Package className="w-4 h-4 text-purple-500" />
+                        <div>
+                          <div className="text-sm font-medium">{area.parcelDeliveries}</div>
+                          <div className="text-xs text-gray-500">Parcels</div>
                         </div>
                       </div>
-                    ) : (
-                      <div 
-                        ref={mapRef}
-                        className="w-full h-[600px] rounded-b-lg"
-                        style={{ minHeight: '600px' }}
-                      ></div>
-                    )}
-                    {/* Legend */}
-                    <div className="absolute bottom-4 left-4 bg-black/90 backdrop-blur-sm text-white rounded-lg p-4 shadow-xl border border-gray-600 z-10">
-                      <div className="text-sm font-semibold mb-3 text-gray-200">Driver Demand Levels</div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-4 h-4 bg-red-500 rounded-full shadow-lg shadow-red-500/40"></div>
-                          <span className="text-xs font-medium">Critical (250+ req/hr)</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-4 h-4 bg-orange-500 rounded-full shadow-lg shadow-orange-500/40"></div>
-                          <span className="text-xs font-medium">High (150-249 req/hr)</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-4 h-4 bg-yellow-500 rounded-full shadow-lg shadow-yellow-500/40"></div>
-                          <span className="text-xs font-medium">Medium (100-149 req/hr)</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-4 h-4 bg-green-500 rounded-full shadow-lg shadow-green-500/40"></div>
-                          <span className="text-xs font-medium">Low (&lt;100 req/hr)</span>
+                      
+                      <div className="flex items-center gap-2">
+                        <ShoppingCart className="w-4 h-4 text-green-500" />
+                        <div>
+                          <div className="text-sm font-medium">{area.groceryOrders}</div>
+                          <div className="text-xs text-gray-500">Grocery</div>
                         </div>
                       </div>
-                      <div className="mt-3 pt-2 border-t border-gray-600">
-                        <div className="text-xs text-gray-400">Click markers for area details</div>
-                      </div>
+                    </div>
+                    
+                    <div className="mt-4 flex items-center justify-between text-sm">
+                      <span>Wait Time: {area.averageWaitTime} min</span>
+                      <span>Drivers: {area.availableDrivers}</span>
+                      <span>Surge: {area.surgeMultiplier}x</span>
                     </div>
                   </CardContent>
                 </Card>
-              </div>
-              
-              {/* Selected Area Details */}
-              <div className="lg:col-span-1">
-                {selectedArea ? (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center justify-between">
-                        <span>{selectedArea.area}</span>
-                        <button 
-                          onClick={() => setSelectedArea(null)}
-                          className="text-gray-400 hover:text-gray-600 transition-colors"
-                        >
-                          ✕
-                        </button>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-blue-50 rounded-lg p-3">
-                          <div className="text-xs text-blue-600">Ride Requests</div>
-                          <div className="text-lg font-bold">{selectedArea.rideRequests}</div>
-                        </div>
-                        <div className="bg-red-50 rounded-lg p-3">
-                          <div className="text-xs text-red-600">Food Orders</div>
-                          <div className="text-lg font-bold">{selectedArea.foodOrders}</div>
-                        </div>
-                        <div className="bg-purple-50 rounded-lg p-3">
-                          <div className="text-xs text-purple-600">Parcels</div>
-                          <div className="text-lg font-bold">{selectedArea.parcelDeliveries}</div>
-                        </div>
-                        <div className="bg-green-50 rounded-lg p-3">
-                          <div className="text-xs text-green-600">Grocery</div>
-                          <div className="text-lg font-bold">{selectedArea.groceryOrders}</div>
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Total Demand:</span>
-                          <span className="font-semibold">{selectedArea.totalDemand} req/hr</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Avg Wait Time:</span>
-                          <span className="font-semibold">{selectedArea.averageWaitTime} min</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Available Drivers:</span>
-                          <span className="font-semibold">{selectedArea.availableDrivers}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Surge Multiplier:</span>
-                          <span className={`font-semibold ${selectedArea.surgeMultiplier > 1.5 ? 'text-red-600' : 'text-green-600'}`}>
-                            {selectedArea.surgeMultiplier}x
-                          </span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card>
-                    <CardContent className="p-6 text-center text-gray-500">
-                      <MapPin className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                      <p>Click on a heat point to view area details</p>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+              ))}
+          </TabsContent>
 
-        {activeTab === "list" && (
-          <div className="space-y-4">
-            {demandData.length === 0 ? (
-              <Card>
-                <CardContent className="p-8 text-center">
-                  <MapPin className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                  <p className="text-gray-500">No demand data available. Please enable location access.</p>
-                </CardContent>
-              </Card>
-            ) : (
-              demandData
-                .sort((a, b) => b.metrics.activeRides - a.metrics.activeRides)
-                .map((area) => (
-                  <Card key={area.id}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <h3 className="text-lg font-semibold">{area.location.name}</h3>
-                          <p className="text-sm text-gray-500">
-                            {area.location.lat.toFixed(4)}, {area.location.lng.toFixed(4)}
-                          </p>
-                        </div>
-                        <Badge 
-                          variant={area.metrics.demandLevel === "critical" ? "destructive" : 
-                                 area.metrics.demandLevel === "high" ? "default" : "secondary"}
-                        >
-                          {area.metrics.demandLevel.toUpperCase()}
-                        </Badge>
-                      </div>
-                      
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="flex items-center gap-2">
-                          <Car className="w-4 h-4 text-blue-500" />
-                          <div>
-                            <div className="text-sm font-medium">{area.metrics.activeDrivers}</div>
-                            <div className="text-xs text-gray-500">Active Drivers</div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <TrendingUp className="w-4 h-4 text-orange-500" />
-                          <div>
-                            <div className="text-sm font-medium">{area.metrics.activeRides}</div>
-                            <div className="text-xs text-gray-500">Active Rides</div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-purple-500" />
-                          <div>
-                            <div className="text-sm font-medium">{area.metrics.avgWaitTime} min</div>
-                            <div className="text-xs text-gray-500">Avg Wait</div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <Navigation className="w-4 h-4 text-green-500" />
-                          <div>
-                            <div className="text-sm font-medium">{area.metrics.surgeMultiplier}x</div>
-                            <div className="text-xs text-gray-500">Surge Rate</div>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="mt-4 flex items-center justify-between text-sm">
-                        <span className={`font-medium ${
-                          area.metrics.demandLevel === 'critical' ? 'text-red-600' :
-                          area.metrics.demandLevel === 'high' ? 'text-orange-600' :
-                          area.metrics.demandLevel === 'medium' ? 'text-yellow-600' : 'text-green-600'
-                        }`}>
-                          {area.metrics.demandLevel.charAt(0).toUpperCase() + area.metrics.demandLevel.slice(1)} Demand
-                        </span>
-                        <span className="text-gray-500">Ratio: {(area.metrics.activeRides / area.metrics.activeDrivers).toFixed(1)}</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
-            )}
-          </div>
-        )}
-
-        {activeTab === "analytics" && (
-          <div className="space-y-6">
+          <TabsContent value="analytics" className="space-y-6">
+            {/* Analytics Dashboard */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
@@ -881,7 +547,7 @@ export default function CityHeatMap() {
                       </div>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span>5:00 PM - 7:00 PM</span>
+                      <span>6:00 PM - 8:00 PM</span>
                       <div className="flex items-center gap-2">
                         <div className="w-24 h-2 bg-red-500 rounded"></div>
                         <span className="text-sm">Critical</span>
@@ -897,30 +563,42 @@ export default function CityHeatMap() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span>Ride Requests</span>
-                      <span className="font-semibold">45%</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span>Food Delivery</span>
-                      <span className="font-semibold">28%</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span>Grocery Orders</span>
-                      <span className="font-semibold">18%</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span>Parcel Delivery</span>
-                      <span className="font-semibold">9%</span>
-                    </div>
+                    {selectedCity.areas.slice(0, 1).map(area => {
+                      const total = area.totalDemand;
+                      return (
+                        <div key="distribution">
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Rides ({Math.round((area.rideRequests/total)*100)}%)</span>
+                            <span>{area.rideRequests}</span>
+                          </div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Food ({Math.round((area.foodOrders/total)*100)}%)</span>
+                            <span>{area.foodOrders}</span>
+                          </div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Parcels ({Math.round((area.parcelDeliveries/total)*100)}%)</span>
+                            <span>{area.parcelDeliveries}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span>Grocery ({Math.round((area.groceryOrders/total)*100)}%)</span>
+                            <span>{area.groceryOrders}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>
             </div>
-          </div>
-        )}
-        </div>
+          </TabsContent>
+        </Tabs>
       </div>
+
+      {/* Contextual Help */}
+      <ContextualHelp
+        steps={HELP_STEPS["city-heat-map"]}
+        page="city-heat-map"
+      />
     </div>
   );
 }
