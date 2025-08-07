@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain } from "lucide-react";
+import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain, Users, MessageCircle, CheckCircle, User } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { VoiceOrdering } from "@/components/voice-ordering";
@@ -65,12 +65,29 @@ interface CartItem {
   quantity: number;
 }
 
+interface PersonalShopper {
+  id: number;
+  name: string;
+  rating: string;
+  completedOrders: number;
+  distance: number;
+  estimatedTime: number;
+  specialties: string;
+  isAvailable: boolean;
+}
+
 export default function GroceryDeliveryPage() {
   const [selectedStore, setSelectedStore] = useState<GroceryStore | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
+  const [showShopperAssistant, setShowShopperAssistant] = useState(false);
+  const [selectedShopper, setSelectedShopper] = useState<PersonalShopper | null>(null);
+  const [shoppingList, setShoppingList] = useState<string>('');
+  const [shopperInstructions, setShopperInstructions] = useState('');
+  const [budget, setBudget] = useState('');
+  const [urgency, setUrgency] = useState('normal');
   const queryClient = useQueryClient();
 
   // Fetch grocery stores
@@ -103,6 +120,15 @@ export default function GroceryDeliveryPage() {
   });
   
   const products = productResponse?.products || [];
+
+  // Fetch available personal shoppers
+  const { data: shoppersResponse } = useQuery({
+    queryKey: ["/api/grocery/shoppers", selectedStore?.id],
+    queryFn: () => apiRequest(`/api/grocery/shoppers?storeId=${selectedStore?.id}`),
+    enabled: !!selectedStore && showShopperAssistant,
+  });
+  
+  const availableShoppers = shoppersResponse?.shoppers || [];
 
   // Create grocery order mutation
   const createOrderMutation = useMutation({
@@ -189,6 +215,40 @@ export default function GroceryDeliveryPage() {
     };
 
     createOrderMutation.mutate(orderData);
+  };
+
+  // Request personal shopper mutation
+  const requestShopperMutation = useMutation({
+    mutationFn: (requestData: any) => apiRequest("/api/grocery/shopper-request", "POST", requestData),
+    onSuccess: () => {
+      toast({ title: "Personal shopper requested!", description: "A shopper will contact you shortly." });
+      setShowShopperAssistant(false);
+      setShoppingList('');
+      setShopperInstructions('');
+      setBudget('');
+    },
+    onError: () => {
+      toast({ title: "Failed to request shopper", variant: "destructive" });
+    },
+  });
+
+  const requestPersonalShopper = () => {
+    if (!selectedStore || !shoppingList.trim()) {
+      toast({ title: "Please enter a shopping list", variant: "destructive" });
+      return;
+    }
+
+    const requestData = {
+      customerId: 1, // Default customer ID
+      storeId: selectedStore.id,
+      shopperId: selectedShopper?.id || null,
+      shoppingList: shoppingList.split('\n').filter(item => item.trim()),
+      specialInstructions: shopperInstructions,
+      budget: budget || '500',
+      urgency
+    };
+
+    requestShopperMutation.mutate(requestData);
   };
 
   if (!selectedStore) {
@@ -300,22 +360,33 @@ export default function GroceryDeliveryPage() {
           <p className="text-gray-600 dark:text-gray-400">{selectedStore.address}</p>
         </div>
         
-        <Button 
-          onClick={() => setShowCart(!showCart)}
-          className="relative"
-          variant={showCart ? "default" : "outline"}
-        >
-          <ShoppingCart className="h-4 w-4 mr-2" />
-          Cart ({cart.reduce((sum, item) => sum + item.quantity, 0)})
-          {cart.length > 0 && (
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full h-5 w-5 text-xs flex items-center justify-center">
-              {cart.reduce((sum, item) => sum + item.quantity, 0)}
-            </span>
-          )}
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            onClick={() => setShowShopperAssistant(!showShopperAssistant)}
+            variant={showShopperAssistant ? "default" : "outline"}
+            className="bg-green-500 hover:bg-green-600 text-white"
+          >
+            <Users className="h-4 w-4 mr-2" />
+            Personal Shopper
+          </Button>
+          
+          <Button 
+            onClick={() => setShowCart(!showCart)}
+            className="relative"
+            variant={showCart ? "default" : "outline"}
+          >
+            <ShoppingCart className="h-4 w-4 mr-2" />
+            Cart ({cart.reduce((sum, item) => sum + item.quantity, 0)})
+            {cart.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full h-5 w-5 text-xs flex items-center justify-center">
+                {cart.reduce((sum, item) => sum + item.quantity, 0)}
+              </span>
+            )}
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div className={`grid grid-cols-1 gap-6 ${showShopperAssistant ? 'lg:grid-cols-3' : showCart ? 'lg:grid-cols-4' : 'lg:grid-cols-4'}`}>
         {/* Sidebar - Categories and Search */}
         <div className="lg:col-span-1">
           <Card>
@@ -356,8 +427,108 @@ export default function GroceryDeliveryPage() {
           </Card>
         </div>
 
+        {/* Personal Shopper Assistant */}
+        {showShopperAssistant && (
+          <div className="lg:col-span-1">
+            <Card className="sticky top-4">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-green-500" />
+                  Personal Shopper
+                </CardTitle>
+                <CardDescription>
+                  Let our shoppers do the work for you!
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Shopping List</label>
+                  <textarea
+                    placeholder="Enter your shopping list...\n• Milk\n• Bread\n• Eggs"
+                    value={shoppingList}
+                    onChange={(e) => setShoppingList(e.target.value)}
+                    className="w-full h-24 p-2 border rounded resize-none text-sm"
+                  />
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Budget (ZAR)</label>
+                  <Input
+                    placeholder="e.g. 500"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    type="number"
+                  />
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Special Instructions</label>
+                  <Input
+                    placeholder="Fresh produce only, organic preferred..."
+                    value={shopperInstructions}
+                    onChange={(e) => setShopperInstructions(e.target.value)}
+                  />
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Urgency</label>
+                  <select 
+                    value={urgency} 
+                    onChange={(e) => setUrgency(e.target.value)}
+                    className="w-full p-2 border rounded text-sm"
+                  >
+                    <option value="normal">Normal (1-2 hours)</option>
+                    <option value="urgent">Urgent (30-60 min)</option>
+                    <option value="flexible">Flexible (Today)</option>
+                  </select>
+                </div>
+                
+                {availableShoppers.length > 0 && (
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Choose Shopper (Optional)</label>
+                    <div className="space-y-2 max-h-32 overflow-y-auto">
+                      {availableShoppers.slice(0, 3).map((shopper: PersonalShopper) => (
+                        <div 
+                          key={shopper.id}
+                          onClick={() => setSelectedShopper(shopper)}
+                          className={`p-2 border rounded cursor-pointer text-xs ${
+                            selectedShopper?.id === shopper.id ? 'border-green-500 bg-green-50' : 'hover:bg-gray-50'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{shopper.name}</span>
+                            <div className="flex items-center gap-1">
+                              <Star className="w-3 h-3 text-yellow-400" />
+                              <span>{shopper.rating}</span>
+                            </div>
+                          </div>
+                          <div className="text-gray-500">
+                            {shopper.distance}km • {shopper.completedOrders} orders
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                <Button 
+                  onClick={requestPersonalShopper}
+                  disabled={requestShopperMutation.isPending || !shoppingList.trim()}
+                  className="w-full bg-green-500 hover:bg-green-600"
+                >
+                  {requestShopperMutation.isPending ? 'Requesting...' : 'Request Shopper'}
+                </Button>
+                
+                <div className="text-xs text-gray-500 text-center">
+                  Service fee: R25 • Available shoppers: {availableShoppers.length}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         {/* Main Content - Products */}
-        <div className={`${showCart ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+        <div className={`${showShopperAssistant ? 'lg:col-span-1' : showCart ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
           {productsLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map(i => (
@@ -447,7 +618,7 @@ export default function GroceryDeliveryPage() {
         </div>
 
         {/* Cart Sidebar */}
-        {showCart && (
+        {showCart && !showShopperAssistant && (
           <div className="lg:col-span-1">
             <Card className="sticky top-4">
               <CardHeader>
