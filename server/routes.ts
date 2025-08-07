@@ -1700,37 +1700,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Simple distance filtering - in real app would use proper geospatial calculations
         filteredStores = stores.filter(store => {
-          // Use safe access for location fields
-          const storeLat = store.latitude || 0;
-          const storeLng = store.longitude || 0;
+          // Extract coordinates from location JSON field
+          const location = store.location as any;
+          const storeLat = location?.lat || 0;
+          const storeLng = location?.lng || 0;
           const distance = Math.abs(storeLat - latitude) + Math.abs(storeLng - longitude);
           return distance <= (searchRadius / 100); // Simplified distance check
         });
       }
 
       // Format stores for frontend with all necessary information
-      const formattedStores = filteredStores.map(store => ({
-        id: store.id,
-        name: store.name,
-        description: store.description,
-        address: store.address,
-        phone: store.phone,
-        email: store.email,
-        website: store.website || null,
-        operatingHours: store.openingHours || '08:00-20:00',
-        storeType: store.storeType || 'grocery',
-        chainId: store.chainId || null,
-        isActive: store.isActive ?? true,
-        acceptsOnlineOrders: store.acceptsOnlineOrders ?? true,
-        deliveryRadius: store.deliveryRadius || '25',
-        minimumOrderAmount: store.minimumOrder || '50.00',
-        deliveryFee: store.deliveryFee,
-        averageDeliveryTime: store.averageDeliveryTime || '60',
-        rating: store.rating,
-        logo: store.logo || null,
-        latitude: store.latitude || -26.2041,
-        longitude: store.longitude || 28.0473
-      }));
+      const formattedStores = filteredStores.map(store => {
+        const location = store.location as any;
+        
+        // Map store types to chain IDs for consistent branding
+        const getChainId = (name: string) => {
+          if (name.toLowerCase().includes('pick n pay')) return 'PNP';
+          if (name.toLowerCase().includes('checkers')) return 'CHECKERS';
+          if (name.toLowerCase().includes('woolworths')) return 'WOOLWORTHS';
+          if (name.toLowerCase().includes('spar')) return 'SPAR';
+          return 'OTHER';
+        };
+
+        return {
+          id: store.id,
+          name: store.name,
+          description: store.description,
+          address: store.address,
+          phone: store.phone,
+          email: store.email,
+          website: store.imageUrl || null,
+          operatingHours: '08:00-20:00',
+          storeType: store.storeType || 'supermarket',
+          chainId: getChainId(store.name),
+          isActive: store.isActive ?? true,
+          acceptsOnlineOrders: true,
+          deliveryRadius: 25,
+          minimumOrderAmount: store.minimumOrder || '50.00',
+          deliveryFee: store.deliveryFee || '30.00',
+          averageDeliveryTime: store.estimatedDeliveryTime || 45,
+          rating: parseFloat(store.rating || '4.0'),
+          logo: store.imageUrl || null,
+          latitude: location?.lat || -26.2041,
+          longitude: location?.lng || 28.0473,
+        };
+      });
 
       res.json({
         stores: formattedStores,
