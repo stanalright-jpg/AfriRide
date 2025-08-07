@@ -34,6 +34,7 @@ import SubscriptionPackages from "./pages/subscription-packages";
 import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
+import GroceryStorePage from "./pages/GroceryStorePage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
 import CityHeatMap from "./pages/city-heat-map-new";
 import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/contextual-help";
@@ -187,6 +188,7 @@ function Router() {
       <Route path="/food-delivery" component={FoodDelivery} />
       <Route path="/parcel-delivery" component={ParcelDelivery} />
       <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
+      <Route path="/grocery-store/:id" component={GroceryStorePage} />
       <Route path="/ai-features" component={AIFeaturesPage} />
       <Route path="/city-heat-map" component={CityHeatMap} />
       <Route path="/services" component={WorkingServiceSelector} />
