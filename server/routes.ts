@@ -1683,6 +1683,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all real stores from our seeded data
       const stores = await storage.getGroceryStores();
+
       
       if (!stores || stores.length === 0) {
         return res.status(404).json({ 
@@ -1691,6 +1692,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+
+      
       // If location provided, filter stores by distance (simplified)
       let filteredStores = stores;
       if (lat && lng) {
@@ -1702,10 +1705,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filteredStores = stores.filter(store => {
           // Extract coordinates from location JSON field
           const location = store.location as any;
-          const storeLat = location?.lat || 0;
-          const storeLng = location?.lng || 0;
+          const storeLat = location?.lat || -26.2041; // Default SA coordinates
+          const storeLng = location?.lng || 28.0473;
           const distance = Math.abs(storeLat - latitude) + Math.abs(storeLng - longitude);
-          return distance <= (searchRadius / 100); // Simplified distance check
+
+          return distance <= (searchRadius / 10); // More lenient distance check (was /100)
         });
       }
 

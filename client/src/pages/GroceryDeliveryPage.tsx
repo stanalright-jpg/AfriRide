@@ -255,15 +255,7 @@ export default function GroceryDeliveryPage() {
           </p>
         </div>
 
-        {/* Debug Info */}
-        <div className="mb-4 p-4 bg-blue-100 rounded">
-          <p>Loading: {storesLoading ? 'Yes' : 'No'}</p>
-          <p>Stores found: {stores.length}</p>
-          <p>Error: {storeResponse?.error || 'None'}</p>
-          {stores.length > 0 && (
-            <p>First store: {stores[0]?.name} ({stores[0]?.chainId})</p>
-          )}
-        </div>
+
 
         {/* Quick Store Tabs */}
         <div className="mb-8">
