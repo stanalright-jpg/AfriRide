@@ -274,12 +274,16 @@ export function DriverTraining() {
                     <video
                       className="w-full h-64 object-cover"
                       controls
+                      crossOrigin="anonymous"
                       onEnded={handleVideoComplete}
+                      onLoadStart={() => console.log('Video loading started')}
+                      onCanPlay={() => console.log('Video can play')}
                       onError={(e) => {
                         console.error('Video failed to load:', e);
+                        console.error('Video URL:', activeModule.videoUrl);
                         toast({
-                          title: "Video Error",
-                          description: "Unable to load training video. Please try again later.",
+                          title: "Video Error", 
+                          description: "Unable to load training video. You can mark as watched to continue.",
                           variant: "destructive"
                         });
                       }}
@@ -319,13 +323,24 @@ export function DriverTraining() {
                       </span>
                     </div>
                     
-                    <Button 
-                      onClick={handleStartQuiz}
-                      disabled={!videoWatched}
-                      className="bg-orange-500 hover:bg-orange-600"
-                    >
-                      Start Quiz
-                    </Button>
+                    <div className="space-x-2">
+                      {!videoWatched && (
+                        <Button 
+                          onClick={handleVideoComplete}
+                          variant="outline"
+                          size="sm"
+                        >
+                          Mark as Watched
+                        </Button>
+                      )}
+                      <Button 
+                        onClick={handleStartQuiz}
+                        disabled={!videoWatched}
+                        className="bg-orange-500 hover:bg-orange-600"
+                      >
+                        Start Quiz
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
