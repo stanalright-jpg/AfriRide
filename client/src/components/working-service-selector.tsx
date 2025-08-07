@@ -182,10 +182,10 @@ export default function WorkingServiceSelector() {
               <div style={{
                 fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
                 fontWeight: '900',
-                color: '#10b981',
-                textShadow: '0 2px 8px rgba(16, 185, 129, 0.3)'
+                color: 'black',
+                textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
               }}>10+</div>
-              <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
+              <div style={{ fontSize: '1.1rem', color: 'black', fontWeight: '500' }}>
                 African Cities
               </div>
             </div>
@@ -194,10 +194,10 @@ export default function WorkingServiceSelector() {
               <div style={{
                 fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
                 fontWeight: '900',
-                color: '#f59e0b',
-                textShadow: '0 2px 8px rgba(245, 158, 11, 0.3)'
+                color: 'black',
+                textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
               }}>50K+</div>
-              <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
+              <div style={{ fontSize: '1.1rem', color: 'black', fontWeight: '500' }}>
                 Active Users
               </div>
             </div>
@@ -206,10 +206,10 @@ export default function WorkingServiceSelector() {
               <div style={{
                 fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
                 fontWeight: '900',
-                color: '#ef4444',
-                textShadow: '0 2px 8px rgba(239, 68, 68, 0.3)'
+                color: 'black',
+                textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
               }}>5%</div>
-              <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
+              <div style={{ fontSize: '1.1rem', color: 'black', fontWeight: '500' }}>
                 Below Market Price
               </div>
             </div>
