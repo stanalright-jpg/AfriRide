@@ -35,7 +35,7 @@ import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
-import CityHeatMap from "./pages/city-heat-map";
+import CityHeatMap from "./pages/city-heat-map-new";
 import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/contextual-help";
 
 // Working AfriRide main page component
