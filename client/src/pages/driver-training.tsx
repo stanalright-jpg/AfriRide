@@ -45,6 +45,7 @@ export function DriverTraining() {
   const [selectedAnswers, setSelectedAnswers] = useState<number[]>([]);
   const [showQuiz, setShowQuiz] = useState(false);
   const [videoWatched, setVideoWatched] = useState(false);
+  const [videoError, setVideoError] = useState(false);
 
   // Fetch training modules
   const { data: modules = [], isLoading: modulesLoading } = useQuery({
@@ -119,6 +120,7 @@ export function DriverTraining() {
       setCurrentQuestion(0);
       setSelectedAnswers([]);
       setVideoWatched(false);
+      setVideoError(false);
     }
   });
 
@@ -153,6 +155,7 @@ export function DriverTraining() {
     setActiveModule(module);
     setShowQuiz(false);
     setVideoWatched(false);
+    setVideoError(false);
   };
 
   const handleVideoComplete = () => {
@@ -270,46 +273,82 @@ export function DriverTraining() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="relative bg-black rounded-lg overflow-hidden">
-                    <video
-                      className="w-full h-64 object-cover"
-                      controls
-                      crossOrigin="anonymous"
-                      onEnded={handleVideoComplete}
-                      onLoadStart={() => console.log('Video loading started')}
-                      onCanPlay={() => console.log('Video can play')}
-                      onError={(e) => {
-                        console.error('Video failed to load:', e);
-                        console.error('Video URL:', activeModule.videoUrl);
-                        toast({
-                          title: "Video Error", 
-                          description: "Unable to load training video. You can mark as watched to continue.",
-                          variant: "destructive"
-                        });
-                      }}
-                      preload="metadata"
-                    >
-                      <source src={activeModule.videoUrl} type="video/mp4" />
-                      <p className="text-white p-4">
-                        Your browser does not support the video tag. 
-                        <a href={activeModule.videoUrl} className="text-blue-400 underline ml-2" target="_blank" rel="noopener noreferrer">
-                          Click here to view the video in a new tab
-                        </a>
-                      </p>
-                    </video>
-                    
-                    {!videoWatched && (
-                      <div className="absolute top-4 right-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm">
-                        Watch to Continue
+                  {videoError ? (
+                    <div className="bg-gray-100 rounded-lg p-8 text-center">
+                      <div className="mb-4">
+                        <Play className="w-16 h-16 mx-auto text-gray-400" />
                       </div>
-                    )}
-                    
-                    {videoWatched && (
-                      <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm">
-                        ✓ Completed
+                      <h3 className="text-lg font-semibold mb-2">Training Content</h3>
+                      <p className="text-gray-600 mb-4">{activeModule.description}</p>
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <h4 className="font-medium text-blue-900 mb-2">Key Learning Points:</h4>
+                        <ul className="text-sm text-blue-800 space-y-1 text-left">
+                          {activeModule.title.includes("Safety") && (
+                            <>
+                              <li>• Always prioritize passenger and road safety</li>
+                              <li>• Conduct pre-trip vehicle inspections</li>
+                              <li>• Follow traffic rules and speed limits</li>
+                              <li>• Handle difficult situations professionally</li>
+                            </>
+                          )}
+                          {activeModule.title.includes("Service") && (
+                            <>
+                              <li>• Greet passengers warmly and professionally</li>
+                              <li>• Confirm destination before starting trip</li>
+                              <li>• Maintain clean and comfortable vehicle</li>
+                              <li>• Provide excellent customer service for 5-star ratings</li>
+                            </>
+                          )}
+                          {activeModule.title.includes("App") && (
+                            <>
+                              <li>• Tap 'Go Online' to start accepting rides</li>
+                              <li>• Accept rides quickly to maintain high acceptance rate</li>
+                              <li>• Use in-app navigation for efficient routes</li>
+                              <li>• Complete trip and request payment through app</li>
+                            </>
+                          )}
+                        </ul>
                       </div>
-                    )}
-                  </div>
+                      <Button 
+                        onClick={handleVideoComplete}
+                        className="bg-orange-500 hover:bg-orange-600"
+                      >
+                        Mark Content as Reviewed
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="relative bg-black rounded-lg overflow-hidden">
+                      <video
+                        className="w-full h-64 object-cover"
+                        controls
+                        onEnded={handleVideoComplete}
+                        onError={(e) => {
+                          console.error('Video failed to load:', e);
+                          setVideoError(true);
+                          toast({
+                            title: "Video Loading Issue", 
+                            description: "Showing alternative content format for this training module.",
+                          });
+                        }}
+                        preload="metadata"
+                      >
+                        <source src={activeModule.videoUrl} type="video/mp4" />
+                        Your browser does not support the video tag.
+                      </video>
+                      
+                      {!videoWatched && (
+                        <div className="absolute top-4 right-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm">
+                          Watch to Continue
+                        </div>
+                      )}
+                      
+                      {videoWatched && (
+                        <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm">
+                          ✓ Completed
+                        </div>
+                      )}
+                    </div>
+                  )}
                   
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
