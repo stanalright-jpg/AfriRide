@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckResultSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertRestaurantPartnerSchema, insertServiceTypeSchema, insertRestaurantServiceTypeSchema, insertRestaurantSchema, insertMenuItemSchema, insertFoodOrderSchema } from "@shared/schema";
+import { insertUserSchema, insertDriverSchema, insertRideSchema, insertRatingSchema, insertDriverDocumentSchema, insertBackgroundCheckResultSchema, insertMpesaTransactionSchema, insertPushTokenSchema, insertChatSessionSchema, insertChatMessageSchema, insertDriverTrainingProgressSchema, insertRestaurantPartnerSchema, insertServiceTypeSchema, insertRestaurantServiceTypeSchema, insertRestaurantSchema, insertMenuItemSchema, insertFoodOrderSchema } from "@shared/schema";
 import { sendEmail, emailTemplates } from "./email";
 import { mpesaService } from "./mpesa";
 import { notificationService } from "./notifications";
@@ -1060,7 +1060,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Training routes
+  app.get("/api/training/modules", async (req, res) => {
+    try {
+      const modules = await storage.getTrainingModules();
+      res.json(modules);
+    } catch (error) {
+      console.error("Error fetching training modules:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
 
+  app.get("/api/training/progress/:driverId", async (req, res) => {
+    try {
+      const driverId = parseInt(req.params.driverId);
+      const progress = await storage.getDriverTrainingProgress(driverId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching training progress:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/training/start", async (req, res) => {
+    try {
+      const { driverId, moduleId } = req.body;
+      
+      const progressData = insertDriverTrainingProgressSchema.parse({
+        driverId: parseInt(driverId),
+        moduleId: parseInt(moduleId),
+        status: "in_progress",
+        videoWatched: false,
+        quizScore: null,
+        quizAttempts: 0
+      });
+
+      const progress = await storage.createDriverTrainingProgress(progressData);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error starting training:", error);
+      res.status(500).json({ error: "Failed to start training" });
+    }
+  });
+
+  app.post("/api/training/complete", async (req, res) => {
+    try {
+      const { progressId, quizScore, videoWatched } = req.body;
+      
+      const updates = {
+        status: quizScore >= 80 ? "completed" : "failed",
+        quizScore: parseInt(quizScore),
+        videoWatched: Boolean(videoWatched),
+        quizAttempts: 1
+      };
+
+      const progress = await storage.updateDriverTrainingProgress(parseInt(progressId), updates);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error completing training:", error);
+      res.status(500).json({ error: "Failed to complete training" });
+    }
+  });
 
   // M-Pesa payment routes
   app.post("/api/mpesa/initiate", async (req, res) => {

@@ -1,21 +1,17 @@
 // Minimal working service selector - no imports that could cause conflicts
 export default function WorkingServiceSelector() {
-  console.log('WorkingServiceSelector rendering...');
-  
   const handleNavigation = (path: string) => {
-    console.log('Navigating to:', path);
     window.location.href = path;
   };
 
-  try {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
-        padding: '2rem 1rem',
-        fontFamily: 'system-ui, -apple-system, sans-serif'
-      }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+      padding: '2rem 1rem',
+      fontFamily: 'system-ui, -apple-system, sans-serif'
+    }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <div style={{ 
@@ -186,10 +182,10 @@ export default function WorkingServiceSelector() {
               <div style={{
                 fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
                 fontWeight: '900',
-                color: 'black',
-                textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                color: '#10b981',
+                textShadow: '0 2px 8px rgba(16, 185, 129, 0.3)'
               }}>10+</div>
-              <div style={{ fontSize: '1.1rem', color: 'black', fontWeight: '500' }}>
+              <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
                 African Cities
               </div>
             </div>
@@ -198,10 +194,10 @@ export default function WorkingServiceSelector() {
               <div style={{
                 fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
                 fontWeight: '900',
-                color: 'black',
-                textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                color: '#f59e0b',
+                textShadow: '0 2px 8px rgba(245, 158, 11, 0.3)'
               }}>50K+</div>
-              <div style={{ fontSize: '1.1rem', color: 'black', fontWeight: '500' }}>
+              <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
                 Active Users
               </div>
             </div>
@@ -210,10 +206,10 @@ export default function WorkingServiceSelector() {
               <div style={{
                 fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
                 fontWeight: '900',
-                color: 'black',
-                textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                color: '#ef4444',
+                textShadow: '0 2px 8px rgba(239, 68, 68, 0.3)'
               }}>5%</div>
-              <div style={{ fontSize: '1.1rem', color: 'black', fontWeight: '500' }}>
+              <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)', fontWeight: '500' }}>
                 Below Market Price
               </div>
             </div>
@@ -221,39 +217,5 @@ export default function WorkingServiceSelector() {
         </div>
       </div>
     </div>
-    );
-  } catch (error) {
-    console.error('WorkingServiceSelector error:', error);
-    return (
-      <div style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'white',
-        padding: '2rem',
-        textAlign: 'center'
-      }}>
-        <div>
-          <h1>AfriRide Landing Page Error</h1>
-          <p>There was an error loading the main page.</p>
-          <button 
-            onClick={() => window.location.href = '/test'}
-            style={{
-              padding: '1rem 2rem',
-              background: 'rgba(255,255,255,0.2)',
-              border: 'none',
-              borderRadius: '8px',
-              color: 'white',
-              cursor: 'pointer',
-              marginTop: '1rem'
-            }}
-          >
-            Try Test Page
-          </button>
-        </div>
-      </div>
-    );
-  }
+  );
 }
