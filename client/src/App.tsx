@@ -37,9 +37,13 @@ import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
 import CityHeatMap from "./pages/city-heat-map-new";
 import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/contextual-help";
+import { OnboardingTour, useOnboardingTour } from "@/components/onboarding-tour";
+import { QuickServicesWidget, QuickActionButton } from "@/components/quick-services-widget";
 
-// Working AfriRide main page component
+// Working AfriRide main page component  
 function TestApp() {
+  const { hasSeenTour, isTourOpen, startTour, closeTour, completeTour } = useOnboardingTour();
+  
   const services = [
     { id: 'city-heat-map', title: 'City Heat Map', emoji: '📊', desc: 'View real-time demand', color: '#3b82f6' },
     { id: 'passenger', title: 'Book a Ride', emoji: '🚗', desc: 'Request rides from drivers', color: '#10b981' },
@@ -117,6 +121,11 @@ function TestApp() {
           }}>
             Choose Your Service
           </div>
+        </div>
+
+        {/* Quick Services Widget */}
+        <div style={{ marginBottom: '2rem' }}>
+          <QuickServicesWidget compact={true} />
         </div>
 
         {/* Services Grid */}
@@ -203,7 +212,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={WorkingServiceSelector} />
+      <Route path="/" component={TestApp} />
       <Route path="/services" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />
@@ -228,17 +237,25 @@ function Router() {
       <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
       <Route path="/ai-features" component={AIFeaturesPage} />
       <Route path="/city-heat-map" component={CityHeatMap} />
-      <Route path="/test" component={TestApp} />
+      <Route path="/services" component={WorkingServiceSelector} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function AppContent() {
+  const { hasSeenTour, isTourOpen, startTour, closeTour, completeTour } = useOnboardingTour();
+  
   return (
     <div>
       <Router />
       <Toaster />
+      <QuickActionButton />
+      <OnboardingTour 
+        isOpen={isTourOpen} 
+        onClose={closeTour} 
+        onComplete={completeTour} 
+      />
     </div>
   );
 }

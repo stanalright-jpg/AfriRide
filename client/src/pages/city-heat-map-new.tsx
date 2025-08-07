@@ -60,8 +60,23 @@ export default function CityHeatMapNew() {
       setDemandZones(zones);
 
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load map");
+      const errorMsg = err instanceof Error ? err.message : "Failed to load map";
       console.error("Map initialization error:", err);
+      
+      // If Google Maps fails, still try to get location and show fallback
+      if (errorMsg.includes("Google Maps")) {
+        try {
+          const location = await getCurrentLocationFallback();
+          setUserLocation(location);
+          const zones = generateDemandZones(location.lat, location.lng);
+          setDemandZones(zones);
+          setError("Maps view unavailable - showing data view");
+        } catch (locationErr) {
+          setError("Unable to access location services");
+        }
+      } else {
+        setError(errorMsg);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -70,27 +85,66 @@ export default function CityHeatMapNew() {
   const loadGoogleMaps = (): Promise<void> => {
     return new Promise((resolve, reject) => {
       if ((window as any).google?.maps?.visualization) {
+        console.log('Google Maps already loaded');
         resolve();
         return;
       }
 
+      console.log('Loading Google Maps API...');
       const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=visualization&callback=initMap`;
-      script.async = true;
-      script.defer = true;
-
-      (window as any).initMap = () => {
-        console.log('Google Maps loaded');
+      
+      // Create unique callback name to avoid conflicts
+      const callbackName = `initMap_${Date.now()}`;
+      
+      (window as any)[callbackName] = () => {
+        console.log('Google Maps loaded successfully');
+        delete (window as any)[callbackName];
         resolve();
       };
 
-      script.onerror = () => reject(new Error("Failed to load Google Maps"));
-      document.head.appendChild(script);
-
-      // Cleanup
+      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=visualization&callback=${callbackName}`;
+      script.async = true;
+      script.defer = true;
+      
+      script.onerror = () => {
+        console.error('Failed to load Google Maps');
+        delete (window as any)[callbackName];
+        reject(new Error("Failed to load Google Maps"));
+      };
+      
+      // Add timeout as fallback
       setTimeout(() => {
-        if ((window as any).initMap) delete (window as any).initMap;
-      }, 5000);
+        if ((window as any)[callbackName]) {
+          console.error('Google Maps loading timeout');
+          delete (window as any)[callbackName];
+          reject(new Error("Google Maps loading timeout"));
+        }
+      }, 8000);
+
+      document.head.appendChild(script);
+    });
+  };
+
+  const getCurrentLocationFallback = (): Promise<UserLocation> => {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Geolocation not supported"));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          resolve({ 
+            lat: latitude, 
+            lng: longitude, 
+            city: "Current Location", 
+            country: "Unknown" 
+          });
+        },
+        () => reject(new Error("Location access denied")),
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 300000 }
+      );
     });
   };
 
