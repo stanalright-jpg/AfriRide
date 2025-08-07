@@ -270,19 +270,41 @@ export function DriverTraining() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="aspect-video bg-gray-900 rounded-lg flex items-center justify-center">
-                    <div className="text-center text-white">
-                      <Play className="w-16 h-16 mx-auto mb-4 opacity-70" />
-                      <p className="text-lg">Training Video: {activeModule.title}</p>
-                      <p className="text-sm opacity-70 mt-2">{activeModule.description}</p>
-                      <Button 
-                        className="mt-4" 
-                        onClick={handleVideoComplete}
-                        disabled={videoWatched}
-                      >
-                        {videoWatched ? 'Video Watched' : 'Mark as Watched'}
-                      </Button>
-                    </div>
+                  <div className="relative bg-black rounded-lg overflow-hidden">
+                    <video
+                      className="w-full h-64 object-cover"
+                      controls
+                      onEnded={handleVideoComplete}
+                      onError={(e) => {
+                        console.error('Video failed to load:', e);
+                        toast({
+                          title: "Video Error",
+                          description: "Unable to load training video. Please try again later.",
+                          variant: "destructive"
+                        });
+                      }}
+                      preload="metadata"
+                    >
+                      <source src={activeModule.videoUrl} type="video/mp4" />
+                      <p className="text-white p-4">
+                        Your browser does not support the video tag. 
+                        <a href={activeModule.videoUrl} className="text-blue-400 underline ml-2" target="_blank" rel="noopener noreferrer">
+                          Click here to view the video in a new tab
+                        </a>
+                      </p>
+                    </video>
+                    
+                    {!videoWatched && (
+                      <div className="absolute top-4 right-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm">
+                        Watch to Continue
+                      </div>
+                    )}
+                    
+                    {videoWatched && (
+                      <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm">
+                        ✓ Completed
+                      </div>
+                    )}
                   </div>
                   
                   <div className="flex justify-between items-center">

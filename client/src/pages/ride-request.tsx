@@ -37,7 +37,7 @@ export default function RideRequest() {
       });
       return response.json();
     },
-    enabled: !!dropoffLocation,
+    enabled: !!dropoffLocation && dropoffLocation.trim().length > 0,
   });
 
   const createRideMutation = useMutation({
@@ -242,7 +242,10 @@ export default function RideRequest() {
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-lg" style={{ color: option.color.replace('bg-', 'text-') }}>
-                      {formatCurrency(option.price, countryId)}
+                      {dropoffLocation && dropoffLocation.trim() ? 
+                        formatCurrency(option.price, countryId) : 
+                        "Enter destination"
+                      }
                     </p>
                     <p className="text-gray-500 text-sm">{option.time}</p>
                   </div>

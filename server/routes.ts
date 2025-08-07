@@ -155,6 +155,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Driver profile route for verification status checks
+  app.get("/api/drivers/profile/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const driver = await storage.getDriverByUserId(userId);
+      
+      if (!driver) {
+        return res.status(404).json({ message: "Driver profile not found" });
+      }
+      
+      res.json(driver);
+    } catch (error) {
+      console.error("Error fetching driver profile:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/drivers/online", async (req, res) => {
     try {
       const drivers = await storage.getOnlineDrivers();

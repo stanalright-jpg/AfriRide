@@ -16,14 +16,20 @@ export default function DriverDashboard() {
   const queryClient = useQueryClient();
   const [isOnline, setIsOnline] = useState(user?.isOnline || false);
 
+  // Check driver verification status
+  const { data: driverProfile } = useQuery({
+    queryKey: ["/api/drivers/profile", user?.id],
+    enabled: !!user?.id && user?.userType === 'driver',
+  });
+
   const { data: driverTrips = [] } = useQuery({
     queryKey: ["/api/rides/driver", user?.id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && driverProfile?.verificationStatus === 'approved',
   });
 
   const { data: activeRide } = useQuery({
     queryKey: ["/api/rides/driver", user?.id, "active"],
-    enabled: !!user?.id,
+    enabled: !!user?.id && driverProfile?.verificationStatus === 'approved',
     refetchInterval: 5000,
   });
 
@@ -38,9 +44,51 @@ export default function DriverDashboard() {
   });
 
   const handleStatusToggle = (online: boolean) => {
+    // Prevent going online if not approved
+    if (online && driverProfile?.verificationStatus !== 'approved') {
+      setLocation("/driver-verification");
+      return;
+    }
     setIsOnline(online);
     statusMutation.mutate(online);
   };
+
+  // Redirect to verification if not approved
+  if (user?.userType === 'driver' && driverProfile && driverProfile.verificationStatus !== 'approved') {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center p-6">
+        <Card className="max-w-md w-full">
+          <CardContent className="p-6 text-center">
+            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <UserCheck className="w-8 h-8 text-orange-600" />
+            </div>
+            <h2 className="text-xl font-semibold mb-2">Verification Required</h2>
+            <p className="text-gray-600 mb-4">
+              {driverProfile.verificationStatus === 'pending' && "Your driver verification is pending approval. Please wait for our team to review your documents."}
+              {driverProfile.verificationStatus === 'in_review' && "Your documents are under review. We'll notify you once the verification is complete."}
+              {driverProfile.verificationStatus === 'rejected' && "Your verification was rejected. Please update your documents and resubmit."}
+              {driverProfile.verificationStatus === 'suspended' && "Your driver account has been suspended. Contact support for assistance."}
+            </p>
+            <div className="space-y-3">
+              <Button 
+                onClick={() => setLocation("/driver-verification")}
+                className="w-full bg-orange-500 text-white hover:bg-orange-600"
+              >
+                {driverProfile.verificationStatus === 'rejected' ? 'Update Documents' : 'View Verification Status'}
+              </Button>
+              <Button 
+                onClick={() => setLocation("/auth")}
+                variant="outline"
+                className="w-full"
+              >
+                Sign Out
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (activeRide) {
     setLocation("/active-ride");
