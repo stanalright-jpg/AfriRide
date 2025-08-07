@@ -53,7 +53,6 @@ if (rootElement) {
               marginBottom: '3rem'
             }}>
               {[
-                { path: '/city-heat-map', title: 'City Heat Map', icon: '📊', desc: 'Real-time demand insights' },
                 { path: '/passenger', title: 'Book a Ride', icon: '🚗', desc: 'Safe & reliable transport' },
                 { path: '/food-delivery', title: 'Food Delivery', icon: '🍕', desc: 'Local restaurant orders' },
                 { path: '/grocery-delivery', title: 'Grocery Shopping', icon: '🛒', desc: 'Fresh groceries delivered' },
@@ -122,15 +121,15 @@ if (rootElement) {
                 textAlign: 'center'
               }}>
                 <div>
-                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#10b981' }}>10+</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: 'black' }}>10+</div>
                   <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)' }}>African Cities</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#f59e0b' }}>50K+</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: 'black' }}>50K+</div>
                   <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)' }}>Active Users</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#ef4444' }}>5%</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: 'black' }}>5%</div>
                   <div style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)' }}>Below Market</div>
                 </div>
               </div>

@@ -18,7 +18,6 @@ import { VoiceOrdering } from "@/components/voice-ordering";
 import { SmartShoppingList } from "@/components/smart-shopping-list";
 import { CompetitivePricing } from "@/components/competitive-pricing";
 import { VehicleVerification } from "@/components/vehicle-verification";
-import { MultiServiceTraining } from "@/components/multi-service-training";
 
 export default function AIFeaturesPage() {
   const [activeFeature, setActiveFeature] = useState("voice");
@@ -51,13 +50,6 @@ export default function AIFeaturesPage() {
       icon: Car,
       description: "11-year age limit verification",
       component: VehicleVerification
-    },
-    {
-      id: "training",
-      name: "Multi-Service Training",
-      icon: Award,
-      description: "Driver certification system",
-      component: MultiServiceTraining
     }
   ];
 
@@ -125,7 +117,6 @@ export default function AIFeaturesPage() {
                   {feature.id === "vehicle" && (
                     <VehicleVerification onVerificationComplete={handleVerificationComplete} />
                   )}
-                  {feature.id === "training" && <MultiServiceTraining />}
                 </CardContent>
               </Card>
             </TabsContent>
