@@ -930,28 +930,7 @@ export type DriverVehicle = typeof driverVehicles.$inferSelect;
 export type InsertDriverVehicle = z.infer<typeof insertDriverVehicleSchema>;
 
 // Driver training modules
-export const trainingModules = pgTable("training_modules", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description"),
-  videoUrl: text("video_url"),
-  quizQuestions: text("quiz_questions"), // JSON array of questions
-  isRequired: boolean("is_required").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-});
 
-// Driver training progress
-export const driverTrainingProgress = pgTable("driver_training_progress", {
-  id: serial("id").primaryKey(),
-  driverId: integer("driver_id").notNull().references(() => drivers.id),
-  moduleId: integer("module_id").notNull().references(() => trainingModules.id),
-  status: text("status").default("not_started"), // not_started, in_progress, completed, failed
-  videoWatched: boolean("video_watched").default(false),
-  quizScore: integer("quiz_score"),
-  quizAttempts: integer("quiz_attempts").default(0),
-  completedAt: timestamp("completed_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
 
 // Payment transactions table (South African payment methods)
 export const paymentTransactions = pgTable("payment_transactions", {
@@ -1028,16 +1007,7 @@ export const chatMessages = pgTable("chat_messages", {
 });
 
 // Insert schemas for new tables
-export const insertTrainingModuleSchema = createInsertSchema(trainingModules).omit({
-  id: true,
-  createdAt: true,
-});
 
-export const insertDriverTrainingProgressSchema = createInsertSchema(driverTrainingProgress).omit({
-  id: true,
-  createdAt: true,
-  completedAt: true,
-});
 
 export const insertPaymentTransactionSchema = createInsertSchema(paymentTransactions).omit({
   id: true,

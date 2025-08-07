@@ -24,7 +24,7 @@ import RideRequest from "@/pages/ride-request";
 import ActiveRide from "@/pages/active-ride";
 import NotFound from "@/pages/not-found";
 // import SuperAdminDashboard from "./pages/superadmin-dashboard"; // Temporarily disabled
-import { DriverTraining } from "./pages/driver-training";
+
 import { LiveChat } from "./pages/live-chat";
 import PaymentSelection from "./pages/payment-selection";
 import RideHistory from "./pages/ride-history";
@@ -181,17 +181,17 @@ function TestApp() {
           maxWidth: '24rem', 
           margin: '0 auto'
         }}>
-          <div style={{ textAlign: 'center', color: 'white' }}>
+          <div style={{ textAlign: 'center', color: 'black' }}>
             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>10+</div>
             <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>African Cities</div>
           </div>
-          <div style={{ textAlign: 'center', color: 'white' }}>
+          <div style={{ textAlign: 'center', color: 'black' }}>
             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>50K+</div>
             <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Active Users</div>
           </div>
-          <div style={{ textAlign: 'center', color: 'white' }}>
+          <div style={{ textAlign: 'center', color: 'black' }}>
             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>5%</div>
-            <div style={{ fontSize: '0.875rem', color: 'white', fontWeight: '600', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>Below Market</div>
+            <div style={{ fontSize: '0.875rem', color: 'black', fontWeight: '600', textShadow: '0 1px 2px rgba(255,255,255,0.5)' }}>Below Market</div>
           </div>
         </div>
       </div>
@@ -216,7 +216,7 @@ function Router() {
       <Route path="/ride-request" component={RideRequest} />
       <Route path="/active-ride" component={ActiveRide} />
       <Route path="/superadmin" component={() => <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}><div>SuperAdmin Dashboard Temporarily Disabled</div></div>} />
-      <Route path="/driver-training" component={DriverTraining} />
+
       <Route path="/live-chat" component={LiveChat} />
       <Route path="/payment" component={() => <div>Payment page under maintenance</div>} />
       <Route path="/ride-history" component={RideHistory} />
