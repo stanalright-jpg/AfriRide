@@ -1743,7 +1743,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Simple distance filtering - in real app would use proper geospatial calculations
         filteredStores = stores.filter(store => {
-          const distance = Math.abs(store.latitude - latitude) + Math.abs(store.longitude - longitude);
+          // Use safe access for location fields
+          const storeLat = store.latitude || 0;
+          const storeLng = store.longitude || 0;
+          const distance = Math.abs(storeLat - latitude) + Math.abs(storeLng - longitude);
           return distance <= (searchRadius / 100); // Simplified distance check
         });
       }
@@ -1756,20 +1759,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         address: store.address,
         phone: store.phone,
         email: store.email,
-        website: store.website,
-        operatingHours: store.operatingHours,
-        storeType: store.storeType,
-        chainId: store.chainId,
-        isActive: store.isActive,
-        acceptsOnlineOrders: store.acceptsOnlineOrders,
-        deliveryRadius: store.deliveryRadius,
-        minimumOrderAmount: store.minimumOrderAmount,
+        website: store.website || null,
+        operatingHours: store.openingHours || '08:00-20:00',
+        storeType: store.storeType || 'grocery',
+        chainId: store.chainId || null,
+        isActive: store.isActive ?? true,
+        acceptsOnlineOrders: store.acceptsOnlineOrders ?? true,
+        deliveryRadius: store.deliveryRadius || '25',
+        minimumOrderAmount: store.minimumOrder || '50.00',
         deliveryFee: store.deliveryFee,
-        averageDeliveryTime: store.averageDeliveryTime,
+        averageDeliveryTime: store.averageDeliveryTime || '60',
         rating: store.rating,
-        logo: store.logo,
-        latitude: store.latitude,
-        longitude: store.longitude
+        logo: store.logo || null,
+        latitude: store.latitude || -26.2041,
+        longitude: store.longitude || 28.0473
       }));
 
       res.json({
@@ -1781,7 +1784,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching grocery stores:", error);
       res.status(500).json({ 
         message: "Failed to fetch grocery stores",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1804,7 +1807,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching grocery categories:", error);
       res.status(500).json({ 
         message: "Failed to fetch categories",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1841,7 +1844,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching grocery products:", error);
       res.status(500).json({ 
         message: "Failed to fetch products",
-        error: error.message,
+        error: error instanceof Error ? error.message : "Unknown error",
         suggestion: "Ensure the store API is properly configured and accessible"
       });
     }
@@ -1862,7 +1865,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error calculating basket total:", error);
       res.status(500).json({ 
         message: "Failed to calculate basket total",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1882,7 +1885,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error creating grocery order:", error);
       res.status(500).json({ 
         message: "Failed to create order",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1902,7 +1905,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error getting delivery estimate:", error);
       res.status(500).json({ 
         message: "Failed to get delivery estimate",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1922,7 +1925,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error checking product availability:", error);
       res.status(500).json({ 
         message: "Failed to check availability",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1951,7 +1954,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error calculating competitive pricing:", error);
       res.status(500).json({ 
         message: "Failed to calculate pricing",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
@@ -1988,7 +1991,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error calculating bulk pricing:", error);
       res.status(500).json({ 
         message: "Failed to calculate bulk pricing",
-        error: error.message
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });

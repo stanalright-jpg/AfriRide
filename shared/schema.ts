@@ -493,7 +493,13 @@ export const insertBackgroundCheckResultSchema = createInsertSchema(backgroundCh
   requestedAt: true,
 });
 
-
+// Add missing type exports for verification system
+export type DriverDocument = typeof driverDocuments.$inferSelect;
+export type InsertDriverDocument = z.infer<typeof insertDriverDocumentSchema>;
+export type DriverVerificationStep = typeof driverVerificationSteps.$inferSelect;
+export type InsertDriverVerificationStep = z.infer<typeof insertDriverVerificationStepSchema>;
+export type BackgroundCheckResult = typeof backgroundCheckResults.$inferSelect;
+export type InsertBackgroundCheckResult = z.infer<typeof insertBackgroundCheckResultSchema>;
 
 // Food delivery system tables
 
