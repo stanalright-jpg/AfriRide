@@ -1,184 +1,109 @@
-import React from 'react';
-import { Route, Switch } from 'wouter';
-import GroceryDeliveryPage from './pages/GroceryDeliveryPage';
+import { Route, Switch } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { AuthProvider } from "@/contexts/auth-context";
+import { LanguageProvider } from "@/contexts/language-context";
+import { CountryProvider } from "@/components/country-selector";
 
-// Simple Home component
-function HomePage() {
+// Pages
+import Welcome from "@/pages/welcome";
+import Auth from "@/pages/auth";
+import PassengerDashboard from "@/pages/passenger-dashboard";
+import DriverDashboard from "@/pages/driver-dashboard";
+import RideRequest from "@/pages/ride-request";
+import ActiveRide from "@/pages/active-ride";
+import RideHistory from "@/pages/ride-history";
+import Profile from "@/pages/profile";
+import PaymentSelectionComponent from "@/pages/payment-selection";
+import FoodDelivery from "@/pages/food-delivery";
+import GroceryDeliveryPage from "@/pages/GroceryDeliveryPage";
+import GroceryStorePage from "@/pages/GroceryStorePage";
+import ParcelDelivery from "@/pages/parcel-delivery";
+import ScholarRides from "@/pages/scholar-rides";
+import SubscriptionPackages from "@/pages/subscription-packages";
+import LoyaltyProgram from "@/pages/loyalty-program";
+import DriverEarnings from "@/pages/driver-earnings";
+import DriverVerification from "@/pages/driver-verification";
+import FleetDashboard from "@/pages/fleet-dashboard";
+import AdminPanel from "@/pages/admin-panel";
+import SuperAdminDashboard from "@/pages/superadmin-dashboard";
+import { LiveChat } from "@/pages/live-chat";
+import CityHeatMap from "@/pages/city-heat-map";
+import CityHeatMapNew from "@/pages/city-heat-map-new";
+import AIFeaturesPage from "@/pages/AIFeaturesPage";
+import RideRequests from "@/pages/ride-requests";
+import NotFound from "@/pages/not-found";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+export default function App() {
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      color: 'white',
-      fontFamily: 'Arial, sans-serif'
-    }}>
-      <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <h1 style={{ fontSize: '3rem', marginBottom: '1rem' }}>
-          🚗 AfriRide
-        </h1>
-        <p style={{ fontSize: '1.2rem', marginBottom: '2rem' }}>
-          Your Journey, Our Priority
-        </p>
-        
-        <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button 
-            onClick={() => window.location.href = '/grocery-delivery'}
-            style={{
-              padding: '1rem 2rem',
-              background: 'rgba(255,255,255,0.2)',
-              border: '2px solid white',
-              borderRadius: '10px',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '1rem',
-              transition: 'all 0.3s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(255,255,255,0.3)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
-            }}
-          >
-            🛒 Grocery Delivery
-          </button>
-          
-          <button 
-            style={{
-              padding: '1rem 2rem',
-              background: 'rgba(255,255,255,0.9)',
-              border: '2px solid white',
-              borderRadius: '10px',
-              color: '#10b981',
-              cursor: 'pointer',
-              fontSize: '1rem',
-              fontWeight: 'bold',
-              transition: 'all 0.3s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'white';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
-            }}
-          >
-            🚗 Request Ride
-          </button>
-        </div>
-        
-        <div style={{ 
-          marginTop: '2rem', 
-          fontSize: '0.9rem', 
-          opacity: 0.7 
-        }}>
-          AfriRide - Connecting Africa, One Ride at a Time
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Error Boundary Component
-class ErrorBoundary extends React.Component {
-  constructor(props: any) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(error: any) {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: any, errorInfo: any) {
-    console.error('App Error:', error, errorInfo);
-  }
-
-  render() {
-    if ((this.state as any).hasError) {
-      return (
-        <div style={{
-          minHeight: '100vh',
-          background: 'linear-gradient(135deg, #ef4444 0%, #f59e0b 100%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'white',
-          fontFamily: 'Arial, sans-serif',
-          textAlign: 'center'
-        }}>
-          <div>
-            <h1>⚠️ Something went wrong</h1>
-            <p>Please refresh the page or contact support</p>
-            <button 
-              onClick={() => window.location.reload()}
-              style={{
-                padding: '1rem 2rem',
-                background: 'white',
-                border: 'none',
-                borderRadius: '10px',
-                color: '#ef4444',
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontWeight: 'bold',
-                marginTop: '1rem'
-              }}
-            >
-              Refresh Page
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    return (this.props as any).children;
-  }
-}
-
-function App() {
-  return (
-    <ErrorBoundary>
-      <Switch>
-        <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
-        <Route path="/" component={HomePage} />
-        <Route>
-          {/* 404 fallback */}
-          <div style={{
-            minHeight: '100vh',
-            background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            fontFamily: 'Arial, sans-serif',
-            textAlign: 'center'
-          }}>
-            <div>
-              <h1>🚗 AfriRide</h1>
-              <p>Page not found</p>
-              <button 
-                onClick={() => window.location.href = '/'}
-                style={{
-                  padding: '1rem 2rem',
-                  background: 'rgba(255,255,255,0.9)',
-                  border: 'none',
-                  borderRadius: '10px',
-                  color: '#10b981',
-                  cursor: 'pointer',
-                  fontSize: '1rem',
-                  fontWeight: 'bold',
-                  marginTop: '1rem'
-                }}
-              >
-                Go Home
-              </button>
+    <QueryClientProvider client={queryClient}>
+      <CountryProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <div className="min-h-screen bg-background">
+              <Switch>
+                {/* Welcome & Auth */}
+                <Route path="/" component={Welcome} />
+                <Route path="/auth" component={Auth} />
+                
+                {/* Core Ride Services */}
+                <Route path="/passenger" component={PassengerDashboard} />
+                <Route path="/driver" component={DriverDashboard} />
+                <Route path="/ride-request" component={RideRequest} />
+                <Route path="/active-ride" component={ActiveRide} />
+                <Route path="/ride-history" component={RideHistory} />
+                <Route path="/ride-requests" component={RideRequests} />
+                
+                {/* Super App Services */}
+                <Route path="/food-delivery" component={FoodDelivery} />
+                <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
+                <Route path="/grocery-store/:storeId" component={GroceryStorePage} />
+                <Route path="/parcel-delivery" component={ParcelDelivery} />
+                <Route path="/scholar-rides" component={ScholarRides} />
+                
+                {/* Premium Features */}
+                <Route path="/subscription-packages" component={SubscriptionPackages} />
+                <Route path="/loyalty-program" component={LoyaltyProgram} />
+                <Route path="/ai-features" component={AIFeaturesPage} />
+                <Route path="/live-chat" component={LiveChat} />
+                
+                {/* User Management */}
+                <Route path="/profile" component={Profile} />
+                <Route path="/payment">
+                  {() => <PaymentSelectionComponent rideId="" fareAmount={0} onPaymentSelected={() => {}} />}
+                </Route>
+                
+                {/* Driver Features */}
+                <Route path="/driver-earnings" component={DriverEarnings} />
+                <Route path="/driver-verification" component={DriverVerification} />
+                
+                {/* Fleet & Admin */}
+                <Route path="/fleet" component={FleetDashboard} />
+                <Route path="/admin" component={AdminPanel} />
+                <Route path="/superadmin" component={SuperAdminDashboard} />
+                
+                {/* Analytics & Insights */}
+                <Route path="/city-heat-map" component={CityHeatMap} />
+                <Route path="/heat-map" component={CityHeatMapNew} />
+                
+                {/* 404 */}
+                <Route component={NotFound} />
+              </Switch>
+              
+              <Toaster />
             </div>
-          </div>
-        </Route>
-      </Switch>
-    </ErrorBoundary>
+          </AuthProvider>
+        </LanguageProvider>
+      </CountryProvider>
+    </QueryClientProvider>
   );
 }
-
-export default App;
