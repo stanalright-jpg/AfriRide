@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain } from "lucide-react";
+import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain, Loader2 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { VoiceOrdering } from "@/components/voice-ordering";
 import { SmartShoppingList } from "@/components/smart-shopping-list";
 import { CompetitivePricing } from "@/components/competitive-pricing";
+import { useDebounce } from "@/hooks/useDebounce";
+import { GroceryCheckout } from "@/components/grocery-checkout";
 
 interface GroceryStore {
   id: number;
@@ -69,49 +71,117 @@ export default function GroceryDeliveryPage() {
   console.log('=== GroceryDeliveryPage Component Starting ===');
   const [selectedStore, setSelectedStore] = useState<GroceryStore | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300); // 300ms debounce
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
   const queryClient = useQueryClient();
 
   console.log('GroceryDeliveryPage loading...');
 
-  // Fetch grocery stores
-  const { data: storeResponse, isLoading: storesLoading } = useQuery({
-    queryKey: ["/api/grocery/stores"],
+  // Fetch grocery stores with optimized caching and error handling
+  const { data: storeResponse, isLoading: storesLoading, error: storesError } = useQuery({
+    queryKey: ["/api/grocery/stores", "-26.2041", "28.0473"],
     queryFn: async () => {
-      const response = await fetch("/api/grocery/stores?lat=-26.2041&lng=28.0473");
-      return response.json();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+      
+      try {
+        const response = await fetch("/api/grocery/stores?lat=-26.2041&lng=28.0473", {
+          signal: controller.signal,
+          headers: {
+            'Cache-Control': 'max-age=300', // 5 min cache
+          }
+        });
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
+      } catch (error) {
+        clearTimeout(timeoutId);
+        throw error;
+      }
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
   
   const stores = storeResponse?.stores || [];
   console.log('Stores loaded:', stores.length, 'selectedStore:', selectedStore);
-  console.log('storeResponse:', storeResponse);
+  
+  // Performance monitoring
+  if (storesError) {
+    console.error('Store loading error:', storesError);
+  }
 
-  // Fetch categories for selected store
+  // Fetch categories for selected store with optimized caching
   const { data: categoryResponse } = useQuery({
     queryKey: ["/api/grocery/categories", selectedStore?.id],
     queryFn: async () => {
-      const response = await fetch(`/api/grocery/categories?storeId=${selectedStore?.id}`);
-      return response.json();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      
+      try {
+        const response = await fetch(`/api/grocery/categories?storeId=${selectedStore?.id}`, {
+          signal: controller.signal,
+          headers: { 'Cache-Control': 'max-age=600' } // 10 min cache
+        });
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      } catch (error) {
+        clearTimeout(timeoutId);
+        throw error;
+      }
     },
     enabled: !!selectedStore,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 60 * 60 * 1000, // 1 hour
+    retry: 2,
   });
   
   const categories = categoryResponse?.categories || [];
 
-  // Fetch products for selected store
+  // Fetch products with debounced search and optimized caching
   const { data: productResponse, isLoading: productsLoading } = useQuery({
-    queryKey: ["/api/grocery/products", selectedStore?.id, selectedCategory, searchQuery],
+    queryKey: ["/api/grocery/products", selectedStore?.id, selectedCategory, debouncedSearchQuery],
     queryFn: async () => {
       let url = `/api/grocery/products?storeId=${selectedStore?.id}`;
       if (selectedCategory) url += `&categoryId=${selectedCategory}`;
-      if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
-      const response = await fetch(url);
-      return response.json();
+      if (debouncedSearchQuery) url += `&search=${encodeURIComponent(debouncedSearchQuery)}`;
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      
+      try {
+        const response = await fetch(url, {
+          signal: controller.signal,
+          headers: { 'Cache-Control': 'max-age=180' } // 3 min cache for products
+        });
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      } catch (error) {
+        clearTimeout(timeoutId);
+        throw error;
+      }
     },
     enabled: !!selectedStore,
+    staleTime: 3 * 60 * 1000, // 3 minutes
+    gcTime: 15 * 60 * 1000, // 15 minutes
+    retry: 2,
+    // Debounce search queries
+    select: (data) => data,
   });
   
   const products = productResponse?.products || [];
@@ -243,6 +313,22 @@ export default function GroceryDeliveryPage() {
     };
     return icons[chainId] || icons[chainId.toLowerCase()] || '🏪';
   };
+
+  // Show checkout if requested
+  if (showCheckout && selectedStore) {
+    return (
+      <GroceryCheckout
+        store={selectedStore}
+        cart={cart}
+        onOrderComplete={() => {
+          setCart([]);
+          setShowCheckout(false);
+          setSelectedStore(null);
+        }}
+        onBack={() => setShowCheckout(false)}
+      />
+    );
+  }
 
   console.log('=== About to render, selectedStore:', selectedStore, 'stores length:', stores.length, 'loading:', storesLoading);
   
@@ -620,10 +706,11 @@ export default function GroceryDeliveryPage() {
                     
                     <Button 
                       className="w-full mt-4"
-                      onClick={placeOrder}
-                      disabled={createOrderMutation.isPending}
+                      onClick={() => setShowCheckout(true)}
+                      disabled={getCartTotal().subtotal < parseFloat(selectedStore.minimumOrderAmount || "0")}
                     >
-                      {createOrderMutation.isPending ? 'Placing Order...' : 'Place Order'}
+                      {getCartTotal().subtotal < parseFloat(selectedStore.minimumOrderAmount || "0") ? 
+                      'Minimum Order Not Met' : 'Proceed to Checkout'}
                     </Button>
                   </>
                 )}

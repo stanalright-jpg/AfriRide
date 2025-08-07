@@ -1676,10 +1676,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Grocery delivery routes
+  // Grocery delivery routes with caching headers
   app.get("/api/grocery/stores", async (req, res) => {
     try {
       const { lat, lng, radius } = req.query;
+      
+      // Set cache headers for better performance
+      res.set({
+        'Cache-Control': 'public, max-age=300, s-maxage=600', // 5 min browser, 10 min CDN
+        'ETag': `"stores-${Date.now() - (Date.now() % 300000)}"`, // ETag changes every 5 minutes
+        'Vary': 'Accept-Encoding'
+      });
       
       // Get all real stores from our seeded data
       const stores = await storage.getGroceryStores();
@@ -1772,6 +1779,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Store ID required" });
       }
 
+      // Set cache headers for categories
+      res.set({
+        'Cache-Control': 'public, max-age=600, s-maxage=1200', // 10 min browser, 20 min CDN
+        'ETag': `"categories-${storeId}-${Date.now() - (Date.now() % 600000)}"`,
+        'Vary': 'Accept-Encoding'
+      });
+
       const categories = await storage.getGroceryCategoriesByStore(parseInt(storeId as string));
       res.json({
         categories,
@@ -1794,6 +1808,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!storeId) {
         return res.status(400).json({ message: "Store ID required" });
       }
+
+      // Set cache headers for products (shorter cache for search results)
+      const cacheTime = search ? 180 : 300; // 3 min for search, 5 min for categories
+      res.set({
+        'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime * 2}`,
+        'ETag': `"products-${storeId}-${categoryId || 'all'}-${search || 'none'}-${Date.now() - (Date.now() % (cacheTime * 1000))}"`,
+        'Vary': 'Accept-Encoding'
+      });
 
       let products;
       
