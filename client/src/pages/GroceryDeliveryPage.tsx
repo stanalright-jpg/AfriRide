@@ -76,7 +76,10 @@ export default function GroceryDeliveryPage() {
   // Fetch grocery stores
   const { data: storeResponse, isLoading: storesLoading } = useQuery({
     queryKey: ["/api/grocery/stores"],
-    queryFn: () => apiRequest("/api/grocery/stores?lat=-26.2041&lng=28.0473"),
+    queryFn: async () => {
+      const response = await fetch("/api/grocery/stores?lat=-26.2041&lng=28.0473");
+      return response.json();
+    },
   });
   
   const stores = storeResponse?.stores || [];
@@ -84,7 +87,10 @@ export default function GroceryDeliveryPage() {
   // Fetch categories for selected store
   const { data: categoryResponse } = useQuery({
     queryKey: ["/api/grocery/categories", selectedStore?.id],
-    queryFn: () => apiRequest(`/api/grocery/categories?storeId=${selectedStore?.id}`),
+    queryFn: async () => {
+      const response = await fetch(`/api/grocery/categories?storeId=${selectedStore?.id}`);
+      return response.json();
+    },
     enabled: !!selectedStore,
   });
   
@@ -93,11 +99,12 @@ export default function GroceryDeliveryPage() {
   // Fetch products for selected store
   const { data: productResponse, isLoading: productsLoading } = useQuery({
     queryKey: ["/api/grocery/products", selectedStore?.id, selectedCategory, searchQuery],
-    queryFn: () => {
+    queryFn: async () => {
       let url = `/api/grocery/products?storeId=${selectedStore?.id}`;
       if (selectedCategory) url += `&categoryId=${selectedCategory}`;
       if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
-      return apiRequest(url);
+      const response = await fetch(url);
+      return response.json();
     },
     enabled: !!selectedStore,
   });
@@ -106,7 +113,14 @@ export default function GroceryDeliveryPage() {
 
   // Create grocery order mutation
   const createOrderMutation = useMutation({
-    mutationFn: (orderData: any) => apiRequest("/api/grocery/orders", "POST", orderData),
+    mutationFn: async (orderData: any) => {
+      const response = await fetch("/api/grocery/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderData),
+      });
+      return response.json();
+    },
     onSuccess: () => {
       toast({ title: "Order placed successfully!" });
       setCart([]);
