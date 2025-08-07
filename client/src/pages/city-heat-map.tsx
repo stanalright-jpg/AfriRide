@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, TrendingUp, Clock, Car, Utensils, Package, ShoppingCart } from "lucide-react";
+import { MapPin, TrendingUp, Clock, Car, Utensils, Package, ShoppingCart, Navigation, BarChart3, List } from "lucide-react";
 
 interface DemandData {
   area: string;
@@ -229,11 +229,191 @@ export default function CityHeatMap() {
   const [selectedService, setSelectedService] = useState<string>("all");
   const [timeRange, setTimeRange] = useState<string>("1h");
   const [selectedArea, setSelectedArea] = useState<DemandData | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("map");
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [mapInstance, setMapInstance] = useState<any>(null);
 
-  // Simulate real-time updates
+  // Initialize Google Maps
+  useEffect(() => {
+    const initMap = () => {
+      if (mapRef.current && !mapInstance) {
+        const map = new (window as any).google.maps.Map(mapRef.current, {
+          zoom: selectedCity.zoom,
+          center: { lat: selectedCity.center[0], lng: selectedCity.center[1] },
+          styles: [
+            {
+              "featureType": "all",
+              "elementType": "geometry.fill",
+              "stylers": [{"weight": "2.00"}]
+            },
+            {
+              "featureType": "all",
+              "elementType": "geometry.stroke",
+              "stylers": [{"color": "#9c9c9c"}]
+            },
+            {
+              "featureType": "all",
+              "elementType": "labels.text",
+              "stylers": [{"visibility": "on"}]
+            },
+            {
+              "featureType": "landscape",
+              "elementType": "all",
+              "stylers": [{"color": "#f2f2f2"}]
+            },
+            {
+              "featureType": "landscape",
+              "elementType": "geometry.fill",
+              "stylers": [{"color": "#ffffff"}]
+            },
+            {
+              "featureType": "landscape.man_made",
+              "elementType": "geometry.fill",
+              "stylers": [{"color": "#ffffff"}]
+            },
+            {
+              "featureType": "poi",
+              "elementType": "all",
+              "stylers": [{"visibility": "off"}]
+            },
+            {
+              "featureType": "road",
+              "elementType": "all",
+              "stylers": [{"saturation": -100}, {"lightness": 45}]
+            },
+            {
+              "featureType": "road",
+              "elementType": "geometry.fill",
+              "stylers": [{"color": "#eeeeee"}]
+            },
+            {
+              "featureType": "road",
+              "elementType": "labels.text.fill",
+              "stylers": [{"color": "#7b7b7b"}]
+            },
+            {
+              "featureType": "road",
+              "elementType": "labels.text.stroke",
+              "stylers": [{"color": "#ffffff"}]
+            },
+            {
+              "featureType": "road.highway",
+              "elementType": "all",
+              "stylers": [{"visibility": "simplified"}]
+            },
+            {
+              "featureType": "road.arterial",
+              "elementType": "labels.icon",
+              "stylers": [{"visibility": "off"}]
+            },
+            {
+              "featureType": "transit",
+              "elementType": "all",
+              "stylers": [{"visibility": "off"}]
+            },
+            {
+              "featureType": "water",
+              "elementType": "all",
+              "stylers": [{"color": "#46bcec"}, {"visibility": "on"}]
+            },
+            {
+              "featureType": "water",
+              "elementType": "geometry.fill",
+              "stylers": [{"color": "#c8d7d4"}]
+            },
+            {
+              "featureType": "water",
+              "elementType": "labels.text.fill",
+              "stylers": [{"color": "#070707"}]
+            },
+            {
+              "featureType": "water",
+              "elementType": "labels.text.stroke",
+              "stylers": [{"color": "#ffffff"}]
+            }
+          ],
+          disableDefaultUI: true,
+          zoomControl: true,
+          mapTypeControl: false,
+          scaleControl: false,
+          streetViewControl: false,
+          rotateControl: false,
+          fullscreenControl: true
+        });
+
+        // Add heat map markers for each area
+        selectedCity.areas.forEach((area) => {
+          const demand = getServiceDemand(area, selectedService);
+          const maxDemand = Math.max(...selectedCity.areas.map(a => getServiceDemand(a, selectedService)));
+          const intensity = demand / maxDemand;
+          
+          // Create custom marker
+          const marker = new (window as any).google.maps.Marker({
+            position: { lat: area.coordinates[0], lng: area.coordinates[1] },
+            map: map,
+            title: area.area,
+            icon: {
+              path: (window as any).google.maps.SymbolPath.CIRCLE,
+              fillColor: getDemandColorHex(area.demandLevel),
+              fillOpacity: 0.8,
+              scale: Math.max(15, intensity * 30),
+              strokeColor: getDemandColorHex(area.demandLevel),
+              strokeWeight: 3,
+              strokeOpacity: 1.0
+            }
+          });
+
+          // Add click listener
+          marker.addListener('click', () => {
+            setSelectedArea(area);
+          });
+
+          // Create info window
+          const infoWindow = new (window as any).google.maps.InfoWindow({
+            content: `
+              <div class="p-2">
+                <h3 class="font-bold text-gray-800">${area.area}</h3>
+                <div class="text-sm text-gray-600 mt-2">
+                  <div><strong>Total Demand:</strong> ${area.totalDemand} req/hr</div>
+                  <div><strong>Wait Time:</strong> ${area.averageWaitTime} min</div>
+                  <div><strong>Available Drivers:</strong> ${area.availableDrivers}</div>
+                  <div><strong>Surge:</strong> ${area.surgeMultiplier}x</div>
+                </div>
+              </div>
+            `
+          });
+
+          // Show info window on hover
+          marker.addListener('mouseover', () => {
+            infoWindow.open(map, marker);
+          });
+
+          marker.addListener('mouseout', () => {
+            infoWindow.close();
+          });
+        });
+
+        setMapInstance(map);
+      }
+    };
+
+    // Load Google Maps if not already loaded
+    if (!(window as any).google?.maps) {
+      const script = document.createElement('script');
+      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=places,geometry`;
+      script.async = true;
+      script.defer = true;
+      script.onload = initMap;
+      document.head.appendChild(script);
+    } else {
+      initMap();
+    }
+  }, [selectedCity, selectedService]);
+
+  // Real-time updates simulation
   useEffect(() => {
     const interval = setInterval(() => {
-      console.log("Updating heat map data...");
+      console.log("Updating driver demand heat map data...");
     }, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -265,24 +445,45 @@ export default function CityHeatMap() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-yellow-50 p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-xl flex items-center justify-center shadow-lg">
-              <MapPin className="w-6 h-6 text-white" />
+        {/* Enhanced Header with Modern Design */}
+        <div className="mb-8">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-orange-600 via-red-500 to-pink-600 p-6 shadow-2xl">
+            <div className="absolute inset-0 bg-black/20"></div>
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-xl border border-white/30">
+                  <MapPin className="w-8 h-8 text-white" />
+                </div>
+                <div className="text-white">
+                  <h1 className="text-3xl sm:text-4xl font-bold mb-1">AfriRide Analytics</h1>
+                  <p className="text-orange-100 font-medium text-lg">City Demand Heat Map</p>
+                </div>
+              </div>
+              <p className="text-white/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+                Driver dispatch system showing real-time demand patterns and fleet optimization data across African cities
+              </p>
+              
+              {/* Live indicator */}
+              <div className="flex items-center gap-2 mt-4">
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
+                <span className="text-white/80 text-sm font-medium">Live Data Feed</span>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">AfriRide Analytics</h1>
-              <p className="text-orange-600 font-semibold text-sm sm:text-base">City Demand Heat Map</p>
-            </div>
+            
+            {/* Decorative elements */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full -translate-y-16 translate-x-16"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-white/10 to-transparent rounded-full translate-y-12 -translate-x-12"></div>
           </div>
-          <p className="text-gray-600 text-sm sm:text-base">
-            Real-time service demand visualization across African cities
-          </p>
         </div>
 
-        {/* Controls */}
-        <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 mb-6">
+        {/* Enhanced Controls */}
+        <Card className="mb-6 shadow-lg border-gray-200/50">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <h3 className="font-semibold text-gray-800">Control Panel</h3>
+            </div>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
           <Select value={selectedCity.city} onValueChange={(value) => {
             const city = cityDemandData.find(c => c.city === value);
             if (city) setSelectedCity(city);
@@ -324,200 +525,186 @@ export default function CityHeatMap() {
             </SelectContent>
           </Select>
 
-          <Button 
-            variant="outline" 
-            onClick={() => window.location.reload()}
-            className="flex items-center gap-2 w-full sm:w-auto"
+              <Button 
+                variant="outline" 
+                onClick={() => window.location.reload()}
+                className="flex items-center gap-2 w-full sm:w-auto bg-gradient-to-r from-green-50 to-blue-50 border-green-300 hover:from-green-100 hover:to-blue-100"
+              >
+                <Clock className="w-4 h-4" />
+                Refresh Data
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Enhanced City Overview Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-orange-600" />
+                </div>
+                <div>
+                  <span className="text-sm font-semibold text-gray-700">Total Demand</span>
+                  <div className="text-xs text-gray-500">requests/hour</div>
+                </div>
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold text-gray-800">{totalCityDemand.toLocaleString()}</div>
+              <div className="w-full bg-orange-100 h-1 rounded-full mt-2">
+                <div className="h-1 bg-orange-500 rounded-full" style={{ width: '75%' }}></div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-blue-500">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <Clock className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <span className="text-sm font-semibold text-gray-700">Avg Wait Time</span>
+                  <div className="text-xs text-gray-500">across all areas</div>
+                </div>
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold text-gray-800">{Math.round(avgWaitTime)} min</div>
+              <div className="w-full bg-blue-100 h-1 rounded-full mt-2">
+                <div className="h-1 bg-blue-500 rounded-full" style={{ width: `${Math.max(20, Math.min(100, (15 - avgWaitTime) * 6))}%` }}></div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-green-500">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                  <Car className="w-5 h-5 text-green-600" />
+                </div>
+                <div>
+                  <span className="text-sm font-semibold text-gray-700">Active Drivers</span>
+                  <div className="text-xs text-gray-500">currently online</div>
+                </div>
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold text-gray-800">{totalDrivers}</div>
+              <div className="w-full bg-green-100 h-1 rounded-full mt-2">
+                <div className="h-1 bg-green-500 rounded-full" style={{ width: `${Math.min(100, (totalDrivers / 100) * 100)}%` }}></div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-purple-500">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                  <MapPin className="w-5 h-5 text-purple-600" />
+                </div>
+                <div>
+                  <span className="text-sm font-semibold text-gray-700">Coverage Areas</span>
+                  <div className="text-xs text-gray-500">monitored zones</div>
+                </div>
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold text-gray-800">{selectedCity.areas.length}</div>
+              <div className="w-full bg-purple-100 h-1 rounded-full mt-2">
+                <div className="h-1 bg-purple-500 rounded-full" style={{ width: `${Math.min(100, (selectedCity.areas.length / 10) * 100)}%` }}></div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Navigation Buttons */}
+        <div className="flex flex-wrap gap-3 mb-6">
+          <Button
+            onClick={() => setActiveTab("map")}
+            variant={activeTab === "map" ? "default" : "outline"}
+            className={`flex items-center gap-2 px-6 py-3 font-semibold transition-all ${
+              activeTab === "map" 
+                ? "bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg scale-105" 
+                : "hover:bg-orange-50 hover:border-orange-300"
+            }`}
           >
-            <Clock className="w-4 h-4" />
-            Refresh Data
+            <Navigation className="w-4 h-4" />
+            Heat Map View
+          </Button>
+          <Button
+            onClick={() => setActiveTab("list")}
+            variant={activeTab === "list" ? "default" : "outline"}
+            className={`flex items-center gap-2 px-6 py-3 font-semibold transition-all ${
+              activeTab === "list" 
+                ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg scale-105" 
+                : "hover:bg-blue-50 hover:border-blue-300"
+            }`}
+          >
+            <List className="w-4 h-4" />
+            Area Details
+          </Button>
+          <Button
+            onClick={() => setActiveTab("analytics")}
+            variant={activeTab === "analytics" ? "default" : "outline"}
+            className={`flex items-center gap-2 px-6 py-3 font-semibold transition-all ${
+              activeTab === "analytics" 
+                ? "bg-gradient-to-r from-green-500 to-teal-500 text-white shadow-lg scale-105" 
+                : "hover:bg-green-50 hover:border-green-300"
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            Analytics
           </Button>
         </div>
 
-        {/* City Overview Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6">
-          <Card>
-            <CardContent className="p-2 sm:p-4">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500" />
-                <span className="text-xs sm:text-sm font-medium">Total Demand</span>
-              </div>
-              <div className="text-lg sm:text-2xl font-bold mt-1">{totalCityDemand}</div>
-              <div className="text-xs text-gray-500">requests/hour</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-2 sm:p-4">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />
-                <span className="text-xs sm:text-sm font-medium">Avg Wait Time</span>
-              </div>
-              <div className="text-lg sm:text-2xl font-bold mt-1">{Math.round(avgWaitTime)} min</div>
-              <div className="text-xs text-gray-500">across all areas</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-2 sm:p-4">
-              <div className="flex items-center gap-2">
-                <Car className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
-                <span className="text-xs sm:text-sm font-medium">Active Drivers</span>
-              </div>
-              <div className="text-lg sm:text-2xl font-bold mt-1">{totalDrivers}</div>
-              <div className="text-xs text-gray-500">currently online</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-2 sm:p-4">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
-                <span className="text-xs sm:text-sm font-medium">Coverage Areas</span>
-              </div>
-              <div className="text-lg sm:text-2xl font-bold mt-1">{selectedCity.areas.length}</div>
-              <div className="text-xs text-gray-500">monitored zones</div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Tabs defaultValue="map" className="w-full">
-          <TabsList className="mb-6">
-            <TabsTrigger value="map">Interactive Heat Map</TabsTrigger>
-            <TabsTrigger value="list">Area Details</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="map" className="space-y-6">
+        <div className="w-full">
+        {activeTab === "map" && (
+          <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              {/* Heat Map */}
+              {/* Google Maps Heat Map */}
               <div className="lg:col-span-3">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <MapPin className="w-5 h-5" />
-                      {selectedCity.city} Interactive Demand Heat Map
+                <Card className="shadow-xl border-0 bg-gradient-to-br from-slate-50 to-gray-100">
+                  <CardHeader className="bg-gradient-to-r from-slate-800 to-slate-700 text-white rounded-t-lg">
+                    <CardTitle className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                          <MapPin className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-lg">{selectedCity.city} Heat Map</div>
+                          <div className="text-slate-300 text-sm font-normal">{selectedCity.country}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm">
+                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span className="text-slate-300">Real-time</span>
+                      </div>
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="relative bg-gradient-to-br from-slate-900 via-gray-800 to-slate-900 rounded-lg h-[500px] overflow-hidden border-2 border-gray-700">
-                      {/* Map Background with Streets */}
-                      <div className="absolute inset-0 opacity-30">
-                        <div className="w-full h-full" style={{
-                          backgroundImage: `
-                            linear-gradient(rgba(59, 130, 246, 0.3) 1px, transparent 1px),
-                            linear-gradient(90deg, rgba(59, 130, 246, 0.3) 1px, transparent 1px),
-                            radial-gradient(circle at 25% 25%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
-                            radial-gradient(circle at 75% 75%, rgba(239, 68, 68, 0.1) 0%, transparent 50%)
-                          `,
-                          backgroundSize: '30px 30px, 30px 30px, 200px 200px, 200px 200px'
-                        }}></div>
-                      </div>
-                      
-                      {/* Street-like lines */}
-                      <div className="absolute inset-0 opacity-20">
-                        <div className="absolute top-1/4 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
-                        <div className="absolute top-2/4 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
-                        <div className="absolute top-3/4 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
-                        <div className="absolute left-1/4 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-blue-400 to-transparent"></div>
-                        <div className="absolute left-2/4 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-blue-400 to-transparent"></div>
-                        <div className="absolute left-3/4 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-blue-400 to-transparent"></div>
-                      </div>
-                  
-                      {/* City Center Marker */}
-                      <div 
-                        className="absolute w-3 h-3 bg-blue-400 rounded-full transform -translate-x-1/2 -translate-y-1/2 animate-pulse shadow-lg shadow-blue-400/50"
-                        style={{ left: '50%', top: '50%' }}
-                      >
-                        <div className="absolute inset-0 bg-blue-400 rounded-full animate-ping"></div>
-                      </div>
-                      
-                      {/* Area Heat Points */}
-                      {selectedCity.areas.map((area, index) => {
-                        const demand = getServiceDemand(area, selectedService);
-                        const maxDemand = Math.max(...selectedCity.areas.map(a => getServiceDemand(a, selectedService)));
-                        const intensity = demand / maxDemand;
-                        const size = Math.max(30, intensity * 100);
-                        
-                        // Improved positioning with circular distribution
-                        const angle = (index * 2 * Math.PI) / selectedCity.areas.length;
-                        const radius = 35 + (intensity * 20);
-                        const x = 50 + radius * Math.cos(angle);
-                        const y = 50 + radius * Math.sin(angle);
-                        
-                        return (
-                          <div
-                            key={area.area}
-                            className="absolute cursor-pointer group"
-                            style={{
-                              left: `${Math.max(5, Math.min(95, x))}%`,
-                              top: `${Math.max(5, Math.min(95, y))}%`,
-                              transform: 'translate(-50%, -50%)'
-                            }}
-                            onClick={() => setSelectedArea(selectedArea === area ? null : area)}
-                          >
-                            {/* Main heat circle */}
-                            <div
-                              className="rounded-full transition-all duration-300 group-hover:scale-110"
-                              style={{
-                                width: `${size}px`,
-                                height: `${size}px`,
-                                background: `radial-gradient(circle, ${getDemandColorHex(area.demandLevel)}${Math.round(intensity * 80 + 20).toString(16)}, ${getDemandColorHex(area.demandLevel)}20)`,
-                                border: `2px solid ${getDemandColorHex(area.demandLevel)}`,
-                                boxShadow: `0 0 ${size/2}px ${getDemandColorHex(area.demandLevel)}40, inset 0 0 ${size/4}px rgba(255,255,255,0.2)`
-                              }}
-                            >
-                              {/* Pulsing center */}
-                              <div 
-                                className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 rounded-full animate-pulse"
-                                style={{
-                                  width: `${size/3}px`,
-                                  height: `${size/3}px`,
-                                  background: getDemandColorHex(area.demandLevel),
-                                  boxShadow: `0 0 ${size/6}px ${getDemandColorHex(area.demandLevel)}`
-                                }}
-                              ></div>
-                            </div>
-                            
-                            {/* Area label */}
-                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 bg-black/80 text-white text-xs px-2 py-1 rounded backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                              {area.area}
-                              <br />
-                              <span className="text-gray-300">{demand} requests</span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      
-                      {/* Legend */}
-                      <div className="absolute bottom-4 left-4 bg-black/80 backdrop-blur-sm text-white rounded-lg p-3 shadow-xl border border-gray-600">
-                        <div className="text-sm font-semibold mb-2 text-gray-200">Demand Level</div>
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-red-500 rounded-full shadow-lg shadow-red-500/40"></div>
-                            <span className="text-xs font-medium">Critical (250+ req/hr)</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-orange-500 rounded-full shadow-lg shadow-orange-500/40"></div>
-                            <span className="text-xs font-medium">High (150-249 req/hr)</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-yellow-500 rounded-full shadow-lg shadow-yellow-500/40"></div>
-                            <span className="text-xs font-medium">Medium (100-149 req/hr)</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-green-500 rounded-full shadow-lg shadow-green-500/40"></div>
-                            <span className="text-xs font-medium">Low (&lt;100 req/hr)</span>
-                          </div>
+                  <CardContent className="p-0">
+                    <div 
+                      ref={mapRef}
+                      className="w-full h-[600px] rounded-b-lg"
+                      style={{ minHeight: '600px' }}
+                    ></div>
+                    {/* Legend */}
+                    <div className="absolute bottom-4 left-4 bg-black/90 backdrop-blur-sm text-white rounded-lg p-4 shadow-xl border border-gray-600 z-10">
+                      <div className="text-sm font-semibold mb-3 text-gray-200">Driver Demand Levels</div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-red-500 rounded-full shadow-lg shadow-red-500/40"></div>
+                          <span className="text-xs font-medium">Critical (250+ req/hr)</span>
                         </div>
-                        <div className="mt-3 pt-2 border-t border-gray-600">
-                          <div className="text-xs text-gray-400">
-                            <div className="flex items-center gap-1">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                              <span>City Center</span>
-                            </div>
-                          </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-orange-500 rounded-full shadow-lg shadow-orange-500/40"></div>
+                          <span className="text-xs font-medium">High (150-249 req/hr)</span>
                         </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-yellow-500 rounded-full shadow-lg shadow-yellow-500/40"></div>
+                          <span className="text-xs font-medium">Medium (100-149 req/hr)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-green-500 rounded-full shadow-lg shadow-green-500/40"></div>
+                          <span className="text-xs font-medium">Low (&lt;100 req/hr)</span>
+                        </div>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-gray-600">
+                        <div className="text-xs text-gray-400">Click markers for area details</div>
                       </div>
                     </div>
                   </CardContent>
@@ -591,9 +778,11 @@ export default function CityHeatMap() {
                 )}
               </div>
             </div>
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="list" className="space-y-4">
+        {activeTab === "list" && (
+          <div className="space-y-4">
             {selectedCity.areas
               .sort((a, b) => b.totalDemand - a.totalDemand)
               .map((area) => (
@@ -656,9 +845,11 @@ export default function CityHeatMap() {
                   </CardContent>
                 </Card>
               ))}
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="analytics" className="space-y-6">
+        {activeTab === "analytics" && (
+          <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
@@ -717,8 +908,9 @@ export default function CityHeatMap() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
+        </div>
       </div>
     </div>
   );
