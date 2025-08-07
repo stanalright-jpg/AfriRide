@@ -43,70 +43,28 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
     {
       id: "welcome",
       title: "Welcome to AfriRide!",
-      description: "Your all-in-one African super app for rides, food, groceries, and deliveries. Let's explore the key features that make AfriRide special.",
+      description: "Your simple app for rides, food, and deliveries across Africa.",
       icon: <Car className="w-8 h-8 text-orange-500" />,
       position: "center"
     },
     {
-      id: "ride-booking",
-      title: "Book Your Ride",
-      description: "Get rides across South Africa with multiple vehicle types. From budget-friendly shared rides to premium comfort - we've got you covered.",
+      id: "services",
+      title: "Our Services",
+      description: "Book rides, order food, shop groceries, or start driving to earn money.",
       icon: <MapPin className="w-8 h-8 text-blue-500" />,
       position: "center"
     },
     {
-      id: "food-delivery",
-      title: "Food Delivery",
-      description: "Order from your favorite restaurants and get fresh meals delivered to your door. Browse cuisines from traditional African to international favorites.",
-      icon: <ShoppingCart className="w-8 h-8 text-green-500" />,
-      position: "center"
-    },
-    {
-      id: "grocery-delivery",
-      title: "Grocery Shopping",
-      description: "Shop from major South African supermarkets including Pick n Pay, Checkers, Woolworths Food, and SPAR - all in one app.",
-      icon: <Package className="w-8 h-8 text-purple-500" />,
-      position: "center"
-    },
-    {
-      id: "local-payments",
-      title: "Local Payment Options",
-      description: "Pay your way with Ozow, SnapScan, PayFast, M-Pesa, or cash. We support the payment methods South Africans trust.",
-      icon: <CreditCard className="w-8 h-8 text-yellow-500" />,
-      position: "center"
-    },
-    {
-      id: "ai-support",
-      title: "AI-Powered Support",
-      description: "Get instant help with our intelligent chat assistant. Available 24/7 to answer questions and resolve issues quickly.",
-      icon: <MessageCircle className="w-8 h-8 text-pink-500" />,
-      position: "center"
-    },
-    {
-      id: "heat-map",
-      title: "Live City Heat Map",
-      description: "See real-time demand across your city. Perfect for drivers to find the busiest areas and passengers to understand wait times.",
-      icon: <BarChart3 className="w-8 h-8 text-red-500" />,
-      position: "center"
-    },
-    {
-      id: "loyalty-rewards",
-      title: "Loyalty & Rewards",
-      description: "Earn points with every ride and order. Get streak bonuses, tier benefits, and exclusive discounts as a loyal AfriRide user.",
-      icon: <Gift className="w-8 h-8 text-indigo-500" />,
-      position: "center"
-    },
-    {
-      id: "quick-widgets",
-      title: "One-Tap Quick Services",
-      description: "Access your most-used services instantly with our quick action widgets. No need to navigate through menus - just tap and go!",
-      icon: <Smartphone className="w-8 h-8 text-cyan-500" />,
+      id: "payments",
+      title: "Easy Payments",
+      description: "Pay with Ozow, SnapScan, PayFast, or cash - whatever works for you.",
+      icon: <CreditCard className="w-8 h-8 text-green-500" />,
       position: "center"
     },
     {
       id: "complete",
-      title: "You're All Set!",
-      description: "Welcome to the AfriRide family! Start exploring and enjoy the convenience of having all your transport and delivery needs in one app.",
+      title: "Ready to Go!",
+      description: "That's it! Choose a service to get started.",
       icon: <CheckCircle className="w-8 h-8 text-green-600" />,
       position: "center"
     }
@@ -191,43 +149,15 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
               {currentTourStep.description}
             </p>
 
-            {/* Special content for specific steps */}
-            {currentStep === 3 && (
+            {/* Special content for payment step */}
+            {currentStep === 2 && (
               <div className="mb-6">
-                <div className="text-sm font-medium mb-3 text-gray-700">Featured Stores:</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Badge variant="outline" className="justify-center py-2">Pick n Pay</Badge>
-                  <Badge variant="outline" className="justify-center py-2">Checkers</Badge>
-                  <Badge variant="outline" className="justify-center py-2">Woolworths</Badge>
-                  <Badge variant="outline" className="justify-center py-2">SPAR</Badge>
-                </div>
-              </div>
-            )}
-
-            {currentStep === 4 && (
-              <div className="mb-6">
-                <div className="text-sm font-medium mb-3 text-gray-700">Supported Payments:</div>
                 <div className="grid grid-cols-2 gap-2">
                   <Badge variant="outline" className="justify-center py-2">Ozow</Badge>
                   <Badge variant="outline" className="justify-center py-2">SnapScan</Badge>
                   <Badge variant="outline" className="justify-center py-2">PayFast</Badge>
                   <Badge variant="outline" className="justify-center py-2">Cash</Badge>
                 </div>
-              </div>
-            )}
-
-            {currentStep === 7 && (
-              <div className="mb-6 bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-lg border border-yellow-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <Star className="w-4 h-4 text-yellow-500" />
-                  <span className="text-sm font-medium text-gray-700">Loyalty Benefits</span>
-                </div>
-                <ul className="text-sm text-gray-600 space-y-1">
-                  <li>• Ride streak bonuses</li>
-                  <li>• Tier-based discounts</li>
-                  <li>• Exclusive promotions</li>
-                  <li>• Priority support</li>
-                </ul>
               </div>
             )}
 
