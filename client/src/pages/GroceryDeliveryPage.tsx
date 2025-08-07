@@ -315,7 +315,7 @@ export default function GroceryDeliveryPage() {
                   'woolworths': 'WOOLWORTHS',
                   'spar': 'SPAR'
                 };
-                return nameToChain[s.name.toLowerCase()]?.includes(chainId);
+                return nameToChain[s.name.toLowerCase()] === chainId;
               });
               const displayName = chainId === 'PNP' ? 'Pick n Pay' : 
                                   chainId === 'CHECKERS' ? 'Checkers' :
