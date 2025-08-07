@@ -1,93 +1,118 @@
-import { Route, Switch } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { AuthProvider } from "@/contexts/auth-context";
-import { LanguageProvider } from "@/contexts/language-context";
-import { CountryProvider } from "@/components/country-selector";
+import React from 'react';
 
-// Core pages that definitely exist
-import Welcome from "@/pages/welcome";
-import Auth from "@/pages/auth";
-import GroceryDeliveryPage from "@/pages/GroceryDeliveryPage";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      refetchOnWindowFocus: false,
-    },
-  },
-});
-
-// Simple fallback component for missing pages
-function ComingSoon({ pageName }: { pageName: string }) {
+// Simplest possible working React component
+function App() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-600 via-orange-500 to-red-500 flex items-center justify-center text-white">
-      <div className="text-center p-8">
-        <h1 className="text-4xl font-bold mb-4">🚗 AfriRide</h1>
-        <p className="text-xl mb-4">{pageName} Coming Soon!</p>
-        <button 
-          onClick={() => window.location.href = '/'}
-          className="px-6 py-3 bg-white text-green-600 font-bold rounded-lg hover:bg-gray-100 transition-all"
-        >
-          ← Back to Home
-        </button>
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: 'white',
+      fontFamily: 'Arial, sans-serif',
+      textAlign: 'center'
+    }}>
+      <div>
+        <h1 style={{ fontSize: '3rem', marginBottom: '1rem' }}>
+          🚗 AfriRide
+        </h1>
+        <p style={{ fontSize: '1.2rem', marginBottom: '2rem' }}>
+          Your Journey, Our Priority
+        </p>
+        
+        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button 
+            onClick={() => window.location.href = '/grocery-delivery'}
+            style={{
+              padding: '1rem 2rem',
+              background: 'rgba(255,255,255,0.2)',
+              border: '2px solid white',
+              borderRadius: '10px',
+              color: 'white',
+              cursor: 'pointer',
+              fontSize: '1rem'
+            }}
+          >
+            🛒 Grocery Delivery
+          </button>
+          
+          <button 
+            onClick={() => alert('AfriRide app is working!')}
+            style={{
+              padding: '1rem 2rem',
+              background: 'white',
+              border: '2px solid white',
+              borderRadius: '10px',
+              color: '#10b981',
+              cursor: 'pointer',
+              fontSize: '1rem',
+              fontWeight: 'bold'
+            }}
+          >
+            🚗 Test Button
+          </button>
+        </div>
+        
+        {/* Show grocery content if on grocery page */}
+        {window.location.pathname === '/grocery-delivery' && (
+          <div style={{
+            marginTop: '2rem',
+            padding: '1.5rem',
+            background: 'rgba(255,255,255,0.1)',
+            borderRadius: '15px',
+            maxWidth: '800px'
+          }}>
+            <h2 style={{ fontSize: '2rem', marginBottom: '1rem' }}>🛒 Grocery Delivery</h2>
+            <div style={{ 
+              display: 'grid', 
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+              gap: '1rem',
+              marginBottom: '1rem'
+            }}>
+              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
+                <div>🥖 Pick n Pay</div>
+                <small>R45 delivery</small>
+              </div>
+              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
+                <div>🛍️ Checkers</div>
+                <small>R49.99 delivery</small>
+              </div>
+              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
+                <div>🌿 Woolworths</div>
+                <small>R59.99 delivery</small>
+              </div>
+              <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.1)', borderRadius: '10px' }}>
+                <div>🏪 SPAR</div>
+                <small>R45 delivery</small>
+              </div>
+            </div>
+            <button 
+              onClick={() => window.location.href = '/'}
+              style={{
+                padding: '0.75rem 1.5rem',
+                background: 'rgba(255,255,255,0.2)',
+                border: '2px solid white',
+                borderRadius: '8px',
+                color: 'white',
+                cursor: 'pointer'
+              }}
+            >
+              ← Back to Home
+            </button>
+          </div>
+        )}
+        
+        <div style={{ 
+          marginTop: '2rem', 
+          fontSize: '0.9rem', 
+          opacity: 0.8 
+        }}>
+          App loaded successfully at {new Date().toLocaleTimeString()}
+        </div>
       </div>
     </div>
   );
 }
 
-export default function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <CountryProvider>
-        <LanguageProvider>
-          <AuthProvider>
-            <div className="min-h-screen bg-background">
-              <Switch>
-                {/* Working pages */}
-                <Route path="/" component={Welcome} />
-                <Route path="/auth" component={Auth} />
-                <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
-                
-                {/* Placeholder for other pages */}
-                <Route path="/passenger">
-                  {() => <ComingSoon pageName="Passenger Dashboard" />}
-                </Route>
-                <Route path="/driver">
-                  {() => <ComingSoon pageName="Driver Dashboard" />}
-                </Route>
-                <Route path="/food-delivery">
-                  {() => <ComingSoon pageName="Food Delivery" />}
-                </Route>
-                <Route path="/parcel-delivery">
-                  {() => <ComingSoon pageName="Parcel Delivery" />}
-                </Route>
-                
-                {/* 404 fallback */}
-                <Route>
-                  {() => (
-                    <div className="min-h-screen bg-gradient-to-br from-green-600 via-orange-500 to-red-500 flex items-center justify-center text-white">
-                      <div className="text-center">
-                        <h1 className="text-4xl font-bold mb-4">🚗 AfriRide</h1>
-                        <p className="text-xl mb-4">Page not found</p>
-                        <button 
-                          onClick={() => window.location.href = '/'}
-                          className="px-6 py-3 bg-white text-green-600 font-bold rounded-lg hover:bg-gray-100"
-                        >
-                          Go Home
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </Route>
-              </Switch>
-              
-              <Toaster />
-            </div>
-          </AuthProvider>
-        </LanguageProvider>
-      </CountryProvider>
-    </QueryClientProvider>
-  );
-}
+export default App;
