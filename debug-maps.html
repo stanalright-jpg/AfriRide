@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Google Maps</title>
+    <style>
+        #map { height: 400px; width: 100%; border: 2px solid red; }
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .log { margin: 5px 0; padding: 5px; background: #f0f0f0; }
+        .error { background: #ffeeee; color: red; }
+        .success { background: #eeffee; color: green; }
+    </style>
+</head>
+<body>
+    <h2>Google Maps Debug Test</h2>
+    <div id="logs"></div>
+    <div id="map"></div>
+    
+    <script>
+        function log(message, type = 'log') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = new Date().toLocaleTimeString() + ': ' + message;
+            document.getElementById('logs').appendChild(div);
+            console.log(message);
+        }
+        
+        log('Starting Google Maps test...');
+        
+        // Check if geolocation is available
+        if (navigator.geolocation) {
+            log('Geolocation is available', 'success');
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    log(`Location: ${position.coords.latitude}, ${position.coords.longitude}`, 'success');
+                },
+                (error) => {
+                    log(`Geolocation error: ${error.message}`, 'error');
+                }
+            );
+        } else {
+            log('Geolocation not available', 'error');
+        }
+        
+        function initMap() {
+            log('initMap called', 'success');
+            
+            if (typeof google === 'undefined') {
+                log('Google object not found', 'error');
+                return;
+            }
+            
+            log('Google object found', 'success');
+            
+            if (!google.maps) {
+                log('Google Maps not available', 'error');
+                return;
+            }
+            
+            log('Google Maps available', 'success');
+            
+            if (!google.maps.visualization) {
+                log('Visualization library not loaded', 'error');
+            } else {
+                log('Visualization library loaded', 'success');
+            }
+            
+            try {
+                const map = new google.maps.Map(document.getElementById("map"), {
+                    zoom: 10,
+                    center: { lat: -26.2041, lng: 28.0473 }, // Johannesburg
+                    mapTypeId: "roadmap"
+                });
+                
+                log('Map created successfully', 'success');
+                
+                // Add a test marker
+                const marker = new google.maps.Marker({
+                    position: { lat: -26.2041, lng: 28.0473 },
+                    map: map,
+                    title: "Test Marker"
+                });
+                
+                log('Marker added', 'success');
+                
+                // Test heat map if available
+                if (google.maps.visualization) {
+                    const heatMapData = [
+                        new google.maps.LatLng(-26.2041, 28.0473),
+                        new google.maps.LatLng(-26.2141, 28.0573)
+                    ];
+                    
+                    const heatmap = new google.maps.visualization.HeatmapLayer({
+                        data: heatMapData,
+                        map: map
+                    });
+                    
+                    log('Heat map layer created', 'success');
+                }
+                
+            } catch (error) {
+                log(`Error creating map: ${error.message}`, 'error');
+            }
+        }
+        
+        function handleError() {
+            log('Google Maps script failed to load', 'error');
+        }
+        
+        window.initMap = initMap;
+        window.gm_authFailure = function() {
+            log('Google Maps authentication failed - check API key', 'error');
+        };
+    </script>
+    
+    <script async defer 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=visualization&callback=initMap"
+        onerror="handleError()">
+    </script>
+</body>
+</html>

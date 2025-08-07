@@ -133,17 +133,37 @@ export default function CityHeatMap() {
       );
     };
 
-    // Load Google Maps with visualization library for heat maps
-    if (!(window as any).google?.maps) {
+    // Load Google Maps with proper callback handling
+    const loadMaps = () => {
+      if ((window as any).google?.maps?.Map && (window as any).google?.maps?.visualization) {
+        console.log('Google Maps already available');
+        getCurrentLocation();
+        return;
+      }
+
+      console.log('Loading Google Maps API...');
       const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=places,geometry,visualization`;
+      
+      // Create global callback
+      (window as any).initGoogleMaps = () => {
+        console.log('Google Maps loaded successfully');
+        setTimeout(() => getCurrentLocation(), 100); // Small delay to ensure full load
+      };
+      
+      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=visualization,places,geometry&callback=initGoogleMaps`;
       script.async = true;
       script.defer = true;
-      script.onload = getCurrentLocation;
+      
+      script.onerror = () => {
+        console.error('Failed to load Google Maps script');
+        setLocationError("Failed to load maps. Please check your connection and try again.");
+        setIsLoadingLocation(false);
+      };
+      
       document.head.appendChild(script);
-    } else {
-      getCurrentLocation();
-    }
+    };
+
+    loadMaps();
   }, []);
 
   // Generate realistic demand data around user location
@@ -204,24 +224,36 @@ export default function CityHeatMap() {
 
     // Ensure Google Maps is fully loaded
     if (!(window as any).google?.maps?.Map) {
-      console.error('Google Maps not loaded');
+      console.error('Google Maps not available');
       setIsLoadingMap(false);
       return;
     }
 
     try {
+      console.log('Creating map instance...');
+      
+      // Ensure the container has proper dimensions
+      if (mapRef.current) {
+        mapRef.current.style.width = '100%';
+        mapRef.current.style.height = '600px';
+        mapRef.current.style.minHeight = '600px';
+      }
+      
       const map = new (window as any).google.maps.Map(mapRef.current, {
-        zoom: 13,
+        zoom: 12,
         center: { lat: userLocation.lat, lng: userLocation.lng },
         mapTypeId: 'roadmap',
         disableDefaultUI: false,
         zoomControl: true,
-        mapTypeControl: true,
-        scaleControl: true,
+        mapTypeControl: false,
+        scaleControl: false,
         streetViewControl: false,
         rotateControl: false,
-        fullscreenControl: true
+        fullscreenControl: true,
+        gestureHandling: 'auto'
       });
+
+      console.log('Map instance created, adding markers and heat layer...');
 
       // Add user location marker (blue dot)
       const userMarker = new (window as any).google.maps.Marker({
@@ -341,11 +373,19 @@ export default function CityHeatMap() {
         });
       });
 
-      // Wait for map to be fully loaded
+      // Wait for map to be fully loaded and ready
       (window as any).google.maps.event.addListenerOnce(map, 'idle', () => {
-        console.log('Map loaded and idle');
+        console.log('Map is idle and ready');
         setIsLoadingMap(false);
       });
+
+      // Additional check - set timeout as fallback
+      setTimeout(() => {
+        if (isLoadingMap) {
+          console.log('Map loading timeout - setting as ready');
+          setIsLoadingMap(false);
+        }
+      }, 3000);
 
       setMapInstance(map);
     } catch (error) {
