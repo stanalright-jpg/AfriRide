@@ -1686,7 +1686,7 @@ export class MemStorage implements IStorage {
         id: 1,
         title: "Driver Safety and Road Rules",
         description: "Essential safety protocols and traffic regulations for professional drivers",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        videoUrl: "",
         quizQuestions: JSON.stringify([
           {
             question: "What should you do if a passenger appears intoxicated?",
@@ -1706,7 +1706,7 @@ export class MemStorage implements IStorage {
         id: 2,
         title: "Customer Service Excellence",
         description: "Providing exceptional service to ensure 5-star ratings",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        videoUrl: "",
         quizQuestions: JSON.stringify([
           {
             question: "What's the best way to greet a passenger?",
@@ -1721,7 +1721,7 @@ export class MemStorage implements IStorage {
         id: 3,
         title: "AfriRide App Navigation",
         description: "Master the driver app features and functions",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        videoUrl: "",
         quizQuestions: JSON.stringify([
           {
             question: "How do you go online to accept rides?",

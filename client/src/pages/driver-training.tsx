@@ -273,82 +273,114 @@ export function DriverTraining() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {videoError ? (
-                    <div className="bg-gray-100 rounded-lg p-8 text-center">
-                      <div className="mb-4">
-                        <Play className="w-16 h-16 mx-auto text-gray-400" />
+                  <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-6">
+                    <div className="mb-4">
+                      <Book className="w-12 h-12 mx-auto text-orange-600 mb-3" />
+                      <h3 className="text-xl font-semibold text-center mb-2">Training Module</h3>
+                      <p className="text-gray-600 text-center">{activeModule.description}</p>
+                    </div>
+
+                    <div className="bg-white border border-orange-200 rounded-lg p-5 mb-4">
+                      <h4 className="font-semibold text-orange-900 mb-3 flex items-center">
+                        <CheckCircle className="w-5 h-5 mr-2" />
+                        Essential Knowledge for AfriRide Drivers
+                      </h4>
+                      
+                      <div className="space-y-3 text-sm">
+                        {activeModule.title.includes("Safety") && (
+                          <>
+                            <div className="bg-red-50 border-l-4 border-red-400 p-3">
+                              <p className="font-medium text-red-800">Safety First</p>
+                              <ul className="mt-1 text-red-700 space-y-1">
+                                <li>• Always prioritize passenger and road safety</li>
+                                <li>• Conduct pre-trip vehicle inspections daily</li>
+                                <li>• Follow all traffic rules and speed limits</li>
+                                <li>• Handle difficult situations professionally and calmly</li>
+                                <li>• Report any incidents immediately to AfriRide support</li>
+                              </ul>
+                            </div>
+                            <div className="bg-blue-50 border-l-4 border-blue-400 p-3">
+                              <p className="font-medium text-blue-800">Vehicle Requirements</p>
+                              <ul className="mt-1 text-blue-700 space-y-1">
+                                <li>• Keep vehicle clean and well-maintained</li>
+                                <li>• Ensure working seat belts for all passengers</li>
+                                <li>• Maintain proper insurance and registration</li>
+                                <li>• Regular vehicle safety checks</li>
+                              </ul>
+                            </div>
+                          </>
+                        )}
+                        
+                        {activeModule.title.includes("Service") && (
+                          <>
+                            <div className="bg-green-50 border-l-4 border-green-400 p-3">
+                              <p className="font-medium text-green-800">Customer Excellence</p>
+                              <ul className="mt-1 text-green-700 space-y-1">
+                                <li>• Greet passengers warmly and professionally</li>
+                                <li>• Always confirm destination before starting</li>
+                                <li>• Maintain a clean, comfortable vehicle environment</li>
+                                <li>• Be courteous and respectful at all times</li>
+                                <li>• Assist with luggage when appropriate</li>
+                              </ul>
+                            </div>
+                            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3">
+                              <p className="font-medium text-yellow-800">5-Star Service Tips</p>
+                              <ul className="mt-1 text-yellow-700 space-y-1">
+                                <li>• Arrive promptly at pickup location</li>
+                                <li>• Offer water or mints if available</li>
+                                <li>• Play appropriate music at comfortable volume</li>
+                                <li>• Take efficient routes to save time</li>
+                              </ul>
+                            </div>
+                          </>
+                        )}
+                        
+                        {activeModule.title.includes("App") && (
+                          <>
+                            <div className="bg-purple-50 border-l-4 border-purple-400 p-3">
+                              <p className="font-medium text-purple-800">App Navigation</p>
+                              <ul className="mt-1 text-purple-700 space-y-1">
+                                <li>• Tap 'Go Online' to start accepting rides</li>
+                                <li>• Accept ride requests quickly (within 15 seconds)</li>
+                                <li>• Use in-app navigation for efficient routes</li>
+                                <li>• Update ride status as you progress</li>
+                                <li>• Complete payment through the app</li>
+                              </ul>
+                            </div>
+                            <div className="bg-indigo-50 border-l-4 border-indigo-400 p-3">
+                              <p className="font-medium text-indigo-800">Performance Metrics</p>
+                              <ul className="mt-1 text-indigo-700 space-y-1">
+                                <li>• Maintain 90%+ acceptance rate</li>
+                                <li>• Keep cancellation rate below 5%</li>
+                                <li>• Aim for 4.5+ star rating</li>
+                                <li>• Complete rides promptly and efficiently</li>
+                              </ul>
+                            </div>
+                          </>
+                        )}
                       </div>
-                      <h3 className="text-lg font-semibold mb-2">Training Content</h3>
-                      <p className="text-gray-600 mb-4">{activeModule.description}</p>
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                        <h4 className="font-medium text-blue-900 mb-2">Key Learning Points:</h4>
-                        <ul className="text-sm text-blue-800 space-y-1 text-left">
-                          {activeModule.title.includes("Safety") && (
-                            <>
-                              <li>• Always prioritize passenger and road safety</li>
-                              <li>• Conduct pre-trip vehicle inspections</li>
-                              <li>• Follow traffic rules and speed limits</li>
-                              <li>• Handle difficult situations professionally</li>
-                            </>
-                          )}
-                          {activeModule.title.includes("Service") && (
-                            <>
-                              <li>• Greet passengers warmly and professionally</li>
-                              <li>• Confirm destination before starting trip</li>
-                              <li>• Maintain clean and comfortable vehicle</li>
-                              <li>• Provide excellent customer service for 5-star ratings</li>
-                            </>
-                          )}
-                          {activeModule.title.includes("App") && (
-                            <>
-                              <li>• Tap 'Go Online' to start accepting rides</li>
-                              <li>• Accept rides quickly to maintain high acceptance rate</li>
-                              <li>• Use in-app navigation for efficient routes</li>
-                              <li>• Complete trip and request payment through app</li>
-                            </>
-                          )}
-                        </ul>
-                      </div>
+                    </div>
+
+                    <div className="text-center">
                       <Button 
                         onClick={handleVideoComplete}
-                        className="bg-orange-500 hover:bg-orange-600"
+                        className="bg-orange-500 hover:bg-orange-600 px-8 py-3"
+                        disabled={videoWatched}
                       >
-                        Mark Content as Reviewed
+                        {videoWatched ? (
+                          <>
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                            Content Reviewed
+                          </>
+                        ) : (
+                          <>
+                            <Book className="w-4 h-4 mr-2" />
+                            Mark as Read & Understood
+                          </>
+                        )}
                       </Button>
                     </div>
-                  ) : (
-                    <div className="relative bg-black rounded-lg overflow-hidden">
-                      <video
-                        className="w-full h-64 object-cover"
-                        controls
-                        onEnded={handleVideoComplete}
-                        onError={(e) => {
-                          console.error('Video failed to load:', e);
-                          setVideoError(true);
-                          toast({
-                            title: "Video Loading Issue", 
-                            description: "Showing alternative content format for this training module.",
-                          });
-                        }}
-                        preload="metadata"
-                      >
-                        <source src={activeModule.videoUrl} type="video/mp4" />
-                        Your browser does not support the video tag.
-                      </video>
-                      
-                      {!videoWatched && (
-                        <div className="absolute top-4 right-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm">
-                          Watch to Continue
-                        </div>
-                      )}
-                      
-                      {videoWatched && (
-                        <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm">
-                          ✓ Completed
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  </div>
                   
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
