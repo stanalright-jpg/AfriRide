@@ -378,11 +378,10 @@ export type DriverWithVerification = Driver & {
 };
 
 // Additional types for new features
-// Training module types commented out - tables not defined yet
-// export type TrainingModule = typeof trainingModules.$inferSelect;
-// export type InsertTrainingModule = z.infer<typeof insertTrainingModuleSchema>;
-// export type DriverTrainingProgress = typeof driverTrainingProgress.$inferSelect;
-// export type InsertDriverTrainingProgress = z.infer<typeof insertDriverTrainingProgressSchema>;
+export type TrainingModule = typeof trainingModules.$inferSelect;
+export type InsertTrainingModule = z.infer<typeof insertTrainingModuleSchema>;
+export type DriverTrainingProgress = typeof driverTrainingProgress.$inferSelect;
+export type InsertDriverTrainingProgress = z.infer<typeof insertDriverTrainingProgressSchema>;
 export type MpesaTransaction = typeof mpesaTransactions.$inferSelect;
 export type InsertMpesaTransaction = z.infer<typeof insertMpesaTransactionSchema>;
 export type PushToken = typeof pushTokens.$inferSelect;
@@ -393,8 +392,8 @@ export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 
 export type DriverWithTraining = Driver & {
-  // trainingProgress?: DriverTrainingProgress[];
-  // trainingModules?: TrainingModule[];
+  trainingProgress?: DriverTrainingProgress[];
+  trainingModules?: TrainingModule[];
 };
 
 // Wallet transactions table
@@ -628,7 +627,6 @@ export const groceryStores = pgTable("grocery_stores", {
   phone: text("phone").notNull(),
   email: text("email"),
   storeType: text("store_type").notNull(), // 'supermarket', 'convenience', 'organic', 'butchery', 'bakery', 'pharmacy'
-  chainId: text("chain_id"), // 'PNP', 'CHECKERS', 'WOOLWORTHS', 'SPAR'
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalRatings: integer("total_ratings").default(0),
   isActive: boolean("is_active").default(true),
