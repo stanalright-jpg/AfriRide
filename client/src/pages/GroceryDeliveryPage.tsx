@@ -66,6 +66,7 @@ interface CartItem {
 }
 
 export default function GroceryDeliveryPage() {
+  console.log('=== GroceryDeliveryPage Component Starting ===');
   const [selectedStore, setSelectedStore] = useState<GroceryStore | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
@@ -74,8 +75,6 @@ export default function GroceryDeliveryPage() {
   const queryClient = useQueryClient();
 
   console.log('GroceryDeliveryPage loading...');
-  console.log('selectedStore:', selectedStore);
-  console.log('stores:', stores.length);
 
   // Fetch grocery stores
   const { data: storeResponse, isLoading: storesLoading } = useQuery({
@@ -87,7 +86,7 @@ export default function GroceryDeliveryPage() {
   });
   
   const stores = storeResponse?.stores || [];
-  console.log('Stores loaded:', stores.length, stores);
+  console.log('Stores loaded:', stores.length, 'selectedStore:', selectedStore);
   console.log('storeResponse:', storeResponse);
 
   // Fetch categories for selected store
@@ -245,7 +244,10 @@ export default function GroceryDeliveryPage() {
     return icons[chainId] || icons[chainId.toLowerCase()] || '🏪';
   };
 
+  console.log('=== About to render, selectedStore:', selectedStore, 'stores length:', stores.length, 'loading:', storesLoading);
+  
   if (!selectedStore) {
+    console.log('=== Rendering store selection view ===');
     return (
       <div className="container mx-auto px-4 py-6">
         {/* Header */}
