@@ -1,0 +1,81 @@
+Instruction for Replit Agent: Comprehensive Testing for Afriride App (Pre-Go-Live)
+Dear Agent,
+
+Please conduct a full and detailed QA test of the Afriride app in preparation for live deployment. The following tasks must be completed and verified:
+
+🧪 1. Full Functionality Test
+Test all user flows (passenger, driver, fleet owner, female-only ride, grocery, parcel delivery, courier, large loads).
+
+Ensure the booking, location, ride tracking, payments, and driver selection features work.
+
+Verify registration, login, logout, profile updates, and password reset work on all user types.
+
+Test the fleet owner dashboard and driver onboarding processes, including verification uploads.
+
+🔗 2. Links & Navigation
+Check every page link, button, menu item, and internal/external navigation.
+
+Identify and fix any broken links or 404 errors.
+
+Ensure all buttons are responsive and routes work as expected.
+
+🎥 3. Training Videos
+Locate all training videos.
+
+Fix issues where videos are not playing (likely due to broken embed codes or missing files).
+
+Ensure they load quickly, are clickable, and play completely on both mobile and desktop.
+
+🧭 4. Mobile & Cross-Device Compatibility
+Test across Android and iOS devices.
+
+Ensure responsive design and app installation (PWA or APK) options function on mobile.
+
+App icons, splash screen, and screen scaling must all display properly.
+
+🔐 5. Driver & Vehicle Verification
+Ensure the upload and validation of documents, driver licenses, criminal check documents, and vehicle papers works end-to-end.
+
+Test approval workflows and notifications.
+
+💳 6. Payment Integrations
+Test and confirm all South African-friendly payment methods (Ozow, SnapScan, PayFast, EFT, Card Payments).
+
+Simulate payment success/failure paths and ensure the app responds correctly.
+
+🛠 7. Feature Testing
+Ensure the following features are tested and functional:
+
+Female-only rides
+
+Grocery deliveries
+
+Parcel & large item delivery
+
+Courier services
+
+Ride rating and reviews
+
+Admin panel visibility of users and rides
+
+In-app notifications and messages
+
+📈 8. SEO & Performance
+Run basic SEO checks: meta tags, page titles, mobile readiness.
+
+Test speed and loading time of core features.
+
+✅ Deliverable
+Please return with:
+
+A list of bugs found and fixed.
+
+A confirmation that the app is ready for deployment.
+
+Screenshots or screen recordings of fixed areas, especially videos and navigation flows.
+
+Let me know once the testing is complete and the app is stable for go-live.
+
+Best regards,
+Stanley Maake
+Founder, Afriride
