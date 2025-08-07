@@ -207,28 +207,36 @@ export default function GroceryDeliveryPage() {
 
   // Store logo mapping
   const storeLogos: { [key: string]: string } = {
-    'pick-n-pay': '#e31e24', // Pick n Pay red
-    'checkers': '#00a651', // Checkers green
-    'woolworths': '#000000', // Woolworths black
-    'spar': '#ff6600', // SPAR orange
+    'PNP': '#e31e24', // Pick n Pay red
+    'CHECKERS': '#00a651', // Checkers green  
+    'WOOLWORTHS': '#000000', // Woolworths black
+    'SPAR': '#ff6600', // SPAR orange
+    'pick-n-pay': '#e31e24', // Alternative mapping
+    'checkers': '#00a651',
+    'woolworths': '#000000', 
+    'spar': '#ff6600',
     'shoprite': '#0066cc', // Shoprite blue
     'massmart': '#d32f2f', // Massmart red
   };
 
   const getStoreColor = (chainId: string) => {
-    return storeLogos[chainId] || '#6b7280';
+    return storeLogos[chainId] || storeLogos[chainId.toLowerCase()] || '#6b7280';
   };
 
   const getStoreIcon = (chainId: string) => {
     const icons: { [key: string]: string } = {
-      'pick-n-pay': '🛒',
+      'PNP': '🛒',
+      'CHECKERS': '✓', 
+      'WOOLWORTHS': '🌿',
+      'SPAR': '⭐',
+      'pick-n-pay': '🛒', // Alternative mapping
       'checkers': '✓',
       'woolworths': '🌿',
       'spar': '⭐',
       'shoprite': '🏪',
       'massmart': '🏬',
     };
-    return icons[chainId] || '🏪';
+    return icons[chainId] || icons[chainId.toLowerCase()] || '🏪';
   };
 
   if (!selectedStore) {
@@ -247,8 +255,11 @@ export default function GroceryDeliveryPage() {
         {/* Quick Store Tabs */}
         <div className="mb-8">
           <div className="flex flex-wrap justify-center gap-3 mb-6">
-            {['pick-n-pay', 'checkers', 'woolworths', 'spar'].map((chainId) => {
+            {['PNP', 'CHECKERS', 'WOOLWORTHS', 'SPAR'].map((chainId) => {
               const storeOfChain = stores.find((s: GroceryStore) => s.chainId === chainId);
+              const displayName = chainId === 'PNP' ? 'Pick n Pay' : 
+                                  chainId === 'CHECKERS' ? 'Checkers' :
+                                  chainId === 'WOOLWORTHS' ? 'Woolworths' : 'SPAR';
               return (
                 <button
                   key={chainId}
@@ -271,9 +282,7 @@ export default function GroceryDeliveryPage() {
                         className="font-semibold text-sm"
                         style={{ color: getStoreColor(chainId) }}
                       >
-                        {chainId.split('-').map(word => 
-                          word.charAt(0).toUpperCase() + word.slice(1)
-                        ).join(' ')}
+                        {displayName}
                       </div>
                       {storeOfChain && (
                         <div className="text-xs text-gray-600">
