@@ -66,8 +66,8 @@ export function DriverBadges({ driverId }: DriverBadgesProps) {
     );
   }
 
-  const averageRating = lastRatings.length > 0 
-    ? (lastRatings.reduce((sum: number, rating: any) => sum + rating.rating, 0) / lastRatings.length).toFixed(1)
+  const averageRating = Array.isArray(lastRatings) && lastRatings.length > 0 
+    ? (lastRatings.reduce((sum: number, rating: any) => sum + (rating?.rating || 0), 0) / lastRatings.length).toFixed(1)
     : "0.0";
 
   return (
@@ -88,11 +88,11 @@ export function DriverBadges({ driverId }: DriverBadgesProps) {
               <span className="font-medium">{averageRating}</span>
             </div>
             <span className="text-sm text-muted-foreground">
-              Based on last {lastRatings.length} trips
+              Based on last {Array.isArray(lastRatings) ? lastRatings.length : 0} trips
             </span>
           </div>
           
-          {lastRatings.length > 0 && (
+          {Array.isArray(lastRatings) && lastRatings.length > 0 && (
             <div className="flex gap-1 mt-2">
               {lastRatings.slice(0, 5).map((rating: any, index: number) => (
                 <div key={index} className="flex">

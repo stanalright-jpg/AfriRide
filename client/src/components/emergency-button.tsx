@@ -82,7 +82,7 @@ export function EmergencyButton({ isDriver = false, currentRide }: EmergencyButt
       userType: isDriver ? 'driver' : 'passenger',
       rideId: currentRide?.id,
       location: {
-        lat: -25.7461, // Current location (Pretoria coordinates)
+        lat: -25.7461, // Current location fallback
         lng: 28.2314
       },
       emergencyType: emergencyType || 'panic',

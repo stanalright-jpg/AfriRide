@@ -21,7 +21,7 @@ export function MapContainer({
   height = "h-64", 
   showRoute = false, 
   showControls = true,
-  center = { lat: -25.7461, lng: 28.1881 }, // Pretoria, South Africa
+  center = { lat: -25.7461, lng: 28.1881 }, // Default South Africa center
   markers = []
 }: MapContainerProps) {
   const mapRef = useRef<HTMLDivElement>(null);

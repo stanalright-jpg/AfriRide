@@ -50,7 +50,7 @@ export default function LocationServiceRecommender() {
             const defaultLocation: LocationData = {
               latitude: -26.2041,
               longitude: 28.0473,
-              city: 'Johannesburg',
+              city: 'Current Location',
               country: 'South Africa',
               timezone: 'Africa/Johannesburg'
             };

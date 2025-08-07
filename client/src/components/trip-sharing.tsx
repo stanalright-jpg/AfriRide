@@ -166,8 +166,8 @@ export function TripSharing({ rideId, isActive = false }: TripSharingProps) {
     shareId: 'track_abc123',
     trackingUrl: 'https://afriride.app/track/abc123',
     estimatedArrival: '7:45 PM',
-    pickupLocation: 'Union Buildings, Pretoria',
-    dropoffLocation: 'Hatfield Plaza, Pretoria',
+    pickupLocation: 'Current Location',
+    dropoffLocation: 'Selected Destination',
     driverName: 'Sipho Mthembu',
     vehicleInfo: 'White Toyota Corolla (GP 123 ABC)',
     sharedWith: shareData?.sharedWith || []

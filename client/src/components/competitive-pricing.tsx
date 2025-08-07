@@ -10,7 +10,7 @@ export function CompetitivePricing() {
     refetchInterval: 300000, // Refresh every 5 minutes
   });
 
-  if (isLoading || !pricing) {
+  if (isLoading || !pricing || typeof pricing !== 'object') {
     return (
       <Card>
         <CardContent className="p-6">
@@ -28,43 +28,43 @@ export function CompetitivePricing() {
     {
       name: "Ride Base Rate",
       icon: Car,
-      afriride: pricing.afriride.rideBase,
-      savings: pricing.savings.rideBase,
+      afriride: pricing?.afriride?.rideBase || 'R15.00',
+      savings: pricing?.savings?.rideBase || '5%',
       unit: ""
     },
     {
       name: "Ride Per KM",
       icon: Car,
-      afriride: pricing.afriride.ridePerKm,
-      savings: pricing.savings.ridePerKm,
+      afriride: pricing?.afriride?.ridePerKm || 'R8.50',
+      savings: pricing?.savings?.ridePerKm || '5%',
       unit: "/km"
     },
     {
       name: "Food Delivery",
       icon: Utensils,
-      afriride: pricing.afriride.foodDelivery,
-      savings: pricing.savings.foodDelivery,
+      afriride: pricing?.afriride?.foodDelivery || 'R12.00',
+      savings: pricing?.savings?.foodDelivery || '10%',
       unit: ""
     },
     {
       name: "Grocery Delivery",
       icon: ShoppingCart,
-      afriride: pricing.afriride.groceryDelivery,
-      savings: pricing.savings.groceryDelivery,
+      afriride: pricing?.afriride?.groceryDelivery || 'R15.00',
+      savings: pricing?.savings?.groceryDelivery || '15%',
       unit: ""
     },
     {
       name: "Parcel Delivery",
       icon: Package,
-      afriride: pricing.afriride.parcelDelivery,
-      savings: pricing.savings.parcelDelivery,
+      afriride: pricing?.afriride?.parcelDelivery || 'R25.00',
+      savings: pricing?.savings?.parcelDelivery || '8%',
       unit: ""
     },
     {
       name: "Scooter Delivery",
       icon: TrendingDown,
-      afriride: pricing.afriride.scooterDelivery,
-      savings: pricing.savings.scooterDelivery,
+      afriride: pricing?.afriride?.scooterDelivery || 'R5.00',
+      savings: pricing?.savings?.scooterDelivery || '20%',
       unit: "",
       badge: "ECO"
     }

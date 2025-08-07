@@ -1,0 +1,124 @@
+✅ Agent Instructions for AfriRide App Deployment
+Objective: Conduct a comprehensive test and prepare the AfriRide app for live deployment.
+
+1. 🔎 Full App Testing (QA)
+Scope:
+
+Test every page for broken links, 404 errors, navigation issues.
+
+Ensure training videos and all embedded media play correctly.
+
+Validate all buttons, menus, and modals perform intended actions.
+
+Cross-browser and device testing: Chrome, Safari, Android, iOS.
+
+Language toggle must apply across all pages (Zulu, Xhosa, French, English, etc.)
+
+2. 📍 Location Services
+Remove hardcoded location references like Johannesburg.
+
+Enable real-time GPS tracking to use current user location for:
+
+Driver/rider matching
+
+Delivery pickups
+
+Map and routing visuals
+
+3. 🗃️ Remove Dummy Data
+Delete or disable all placeholder/fake profiles, test listings, or dummy ride requests.
+
+Replace with live data integrations where necessary (driver database, user signups).
+
+Ensure dashboards, logs, and metrics reflect real-time app activity.
+
+4. 💳 Payments & Monetisation
+Activate South African-friendly payment methods:
+
+Ozow (instant EFT)
+
+SnapScan
+
+Zapper
+
+Card (VISA/Mastercard)
+
+Bank Transfer (via PayFast)
+
+Test driver earnings interface and payouts system.
+
+Ensure fleet owners can manage & view earnings per vehicle/driver.
+
+5. 🧠 UX & UI Enhancements
+Improve mobile interface responsiveness.
+
+Optimize dashboard design for:
+
+Riders
+
+Drivers
+
+Fleet Owners
+
+Courier clients
+
+Clean, intuitive layout — prioritize ease of booking and driver selection.
+
+Ensure dark mode, button accessibility, font clarity, and load speed.
+
+6. 🔐 Security & Verification
+Confirm driver document upload and validation works:
+
+Driver’s license
+
+Criminal background check
+
+Vehicle registration
+
+Secure user data with encryption where needed.
+
+Enable two-factor authentication (2FA) for both admin and drivers.
+
+7. 🚘 Feature Checklist
+✅ Female-only ride selection
+
+✅ Courier (documents/parcels)
+
+✅ Grocery delivery
+
+✅ Large item transport
+
+✅ Rider & driver reviews
+
+✅ Push notifications
+
+✅ In-app chat
+
+✅ SOS/Panic button
+
+8. 📦 Prepare for APK & App Store Deployment
+Generate signed APK for Android.
+
+Prepare iOS build (using Expo or Flutter if used).
+
+Add required metadata (icons, descriptions, categories).
+
+Conduct a test flight or beta version deployment.
+
+9. 📈 SEO & Discoverability
+Set meta titles and descriptions for the landing site.
+
+Add relevant keywords: ride-hailing, South Africa, AfriRide, township transport, women safe rides, courier delivery SA
+
+Ensure sitemap and robots.txt are correctly configured.
+
+✅ Deliverables:
+✔️ Working web and mobile version
+
+✔️ APK for Android install
+
+✔️ Test report (errors fixed, current status)
+
+✔️ Admin dashboard access credentials
+
+✔️ Deployment log
