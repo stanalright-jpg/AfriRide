@@ -24,6 +24,20 @@ interface CartItem {
 
 export default function GroceryDeliveryPage() {
   console.log('=== GroceryDeliveryPage Component Starting ===');
+  
+  // Simple test render first
+  if (true) {
+    return (
+      <div style={{ padding: '20px', backgroundColor: 'white', minHeight: '100vh' }}>
+        <h1 style={{ color: 'black', fontSize: '24px' }}>🛒 Grocery Delivery Test</h1>
+        <p style={{ color: 'black' }}>This is a test to see if the component renders</p>
+        <div style={{ color: 'black', marginTop: '10px' }}>
+          If you can see this, the routing works and the component is loading!
+        </div>
+      </div>
+    );
+  }
+  
   const [selectedStore, setSelectedStore] = useState<GroceryStore | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebounce(searchQuery, 300); // 300ms debounce
