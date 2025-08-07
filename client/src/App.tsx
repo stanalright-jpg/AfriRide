@@ -35,20 +35,18 @@ import FoodDelivery from "./pages/food-delivery";
 import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
-import CityHeatMap from "./pages/city-heat-map-new";
+import CityHeatMap from "./pages/city-heat-map";
 import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/contextual-help";
-import { OnboardingTour, useOnboardingTour } from "@/components/onboarding-tour";
-import { QuickServicesWidget, QuickActionButton } from "@/components/quick-services-widget";
 
-// Working AfriRide main page component  
+// Working AfriRide main page component
 function TestApp() {
-  const { hasSeenTour, isTourOpen, startTour, closeTour, completeTour } = useOnboardingTour();
-  
   const services = [
-    { id: 'passenger', title: 'Book Ride', emoji: '🚗', desc: 'Get a ride', color: '#10b981' },
-    { id: 'food-delivery', title: 'Order Food', emoji: '🍕', desc: 'From restaurants', color: '#f59e0b' },
-    { id: 'grocery-delivery', title: 'Buy Groceries', emoji: '🛒', desc: 'Shop online', color: '#8b5cf6' },
-    { id: 'driver', title: 'Drive & Earn', emoji: '💰', desc: 'Make money', color: '#d97706' }
+    { id: 'city-heat-map', title: 'City Heat Map', emoji: '📊', desc: 'View real-time demand', color: '#3b82f6' },
+    { id: 'passenger', title: 'Book a Ride', emoji: '🚗', desc: 'Request rides from drivers', color: '#10b981' },
+    { id: 'food-delivery', title: 'Food Delivery', emoji: '🍕', desc: 'Order from restaurants', color: '#f59e0b' },
+    { id: 'grocery-delivery', title: 'Grocery Delivery', emoji: '🛒', desc: 'Shop groceries', color: '#8b5cf6' },
+    { id: 'parcel-delivery', title: 'Parcel Delivery', emoji: '📦', desc: 'Send packages', color: '#ef4444' },
+    { id: 'driver', title: 'Drive & Earn', emoji: '💰', desc: 'Join as a driver', color: '#d97706' }
   ];
 
   return (
@@ -57,69 +55,99 @@ function TestApp() {
       background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
       padding: '1.5rem'
     }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        {/* Simple Header */}
-        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <h1 style={{ 
-            fontSize: '2.5rem', 
-            margin: '0 0 0.5rem 0', 
-            fontWeight: '600',
-            color: 'white',
-            textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+      <div style={{ maxWidth: '1024px', margin: '0 auto' }}>
+        {/* Header with Logo */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'white' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <div style={{
+              width: '80px',
+              height: '80px',
+              marginRight: '1rem',
+              borderRadius: '12px',
+              overflow: 'hidden',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+              border: '2px solid rgba(255,255,255,0.2)',
+              background: 'transparent'
+            }}>
+              <img 
+                src="/logo.png"
+                alt="AfriRide Logo"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover'
+                }}
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                }}
+              />
+            </div>
+            <h1 style={{ 
+              fontSize: 'clamp(2.5rem, 6vw, 4rem)',
+              fontWeight: '800',
+              margin: 0,
+              background: 'linear-gradient(45deg, #ffffff, #f0fdf4)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              textShadow: '0 4px 8px rgba(0,0,0,0.3)',
+              letterSpacing: '-0.02em'
+            }}>
+              AfriRide
+            </h1>
+          </div>
+          <div style={{ 
+            fontSize: 'clamp(1rem, 3vw, 1.25rem)', 
+            opacity: 0.95,
+            fontWeight: '500',
+            marginTop: '0.5rem',
+            marginBottom: '1rem'
           }}>
-            AfriRide
-          </h1>
-          <p style={{ 
-            fontSize: '1rem', 
-            margin: 0,
-            color: 'white',
-            opacity: 0.9
+            Africa's Super App
+          </div>
+          <div style={{ 
+            fontSize: 'clamp(0.9rem, 2.5vw, 1rem)', 
+            opacity: 0.9,
+            padding: '0.5rem 1rem',
+            background: 'rgba(255,255,255,0.1)',
+            borderRadius: '20px',
+            display: 'inline-block',
+            backdropFilter: 'blur(10px)'
           }}>
-            Your ride, food, and delivery app
-          </p>
+            Choose Your Service
+          </div>
         </div>
-
-
 
         {/* Services Grid */}
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', 
-          gap: '1rem',
-          marginBottom: '2rem',
-          maxWidth: '800px',
-          margin: '0 auto 2rem'
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+          gap: '1.5rem',
+          marginBottom: '3rem'
         }}>
           {services.map((service) => (
             <div
               key={service.id}
-              onClick={() => {
-                if (service.id === 'passenger') {
-                  window.location.href = '/passenger';
-                } else if (service.id === 'driver') {
-                  window.location.href = '/driver';
-                } else {
-                  window.location.href = `/${service.id}`;
-                }
-              }}
+              onClick={() => window.location.href = `/${service.id}`}
               style={{
-                background: 'rgba(255,255,255,0.95)',
-                border: '1px solid rgba(0,0,0,0.1)',
-                borderRadius: '8px',
+                background: 'rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '12px',
                 padding: '1.5rem',
                 textAlign: 'center',
                 cursor: 'pointer',
-                color: '#333',
-                transition: 'all 0.2s ease',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                color: 'white',
+                transition: 'all 0.3s ease'
               }}
               onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
                 e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
               }}
               onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
               }}
             >
               <div style={{
@@ -145,15 +173,26 @@ function TestApp() {
           ))}
         </div>
 
-        {/* Simple Footer */}
+        {/* Stats */}
         <div style={{ 
-          textAlign: 'center',
-          color: 'white',
-          opacity: 0.8,
-          fontSize: '0.9rem',
-          marginTop: '1rem'
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(3, 1fr)', 
+          gap: '1rem', 
+          maxWidth: '24rem', 
+          margin: '0 auto'
         }}>
-          Trusted by thousands across Africa
+          <div style={{ textAlign: 'center', color: 'black' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>10+</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>African Cities</div>
+          </div>
+          <div style={{ textAlign: 'center', color: 'black' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>50K+</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.8 }}>Active Users</div>
+          </div>
+          <div style={{ textAlign: 'center', color: 'black' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>5%</div>
+            <div style={{ fontSize: '0.875rem', color: 'black', fontWeight: '600', textShadow: '0 1px 2px rgba(255,255,255,0.5)' }}>Below Market</div>
+          </div>
         </div>
       </div>
     </div>
@@ -164,7 +203,7 @@ function Router() {
   console.log('Router loading...');
   return (
     <Switch>
-      <Route path="/" component={TestApp} />
+      <Route path="/" component={WorkingServiceSelector} />
       <Route path="/services" component={SimpleServiceSelector} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/simple-welcome" component={SimpleWelcome} />
@@ -189,24 +228,17 @@ function Router() {
       <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
       <Route path="/ai-features" component={AIFeaturesPage} />
       <Route path="/city-heat-map" component={CityHeatMap} />
-      <Route path="/services" component={WorkingServiceSelector} />
+      <Route path="/test" component={TestApp} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function AppContent() {
-  const { hasSeenTour, isTourOpen, startTour, closeTour, completeTour } = useOnboardingTour();
-  
   return (
     <div>
       <Router />
       <Toaster />
-      <OnboardingTour 
-        isOpen={isTourOpen} 
-        onClose={closeTour} 
-        onComplete={completeTour} 
-      />
     </div>
   );
 }

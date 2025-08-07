@@ -5,14 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain, Loader2 } from "lucide-react";
+import { ShoppingCart, Search, Store, Clock, Star, Truck, Plus, Minus, Mic, Brain } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { VoiceOrdering } from "@/components/voice-ordering";
 import { SmartShoppingList } from "@/components/smart-shopping-list";
 import { CompetitivePricing } from "@/components/competitive-pricing";
-import { useDebounce } from "@/hooks/useDebounce";
-import { GroceryCheckout } from "@/components/grocery-checkout";
 
 interface GroceryStore {
   id: number;
@@ -68,134 +66,47 @@ interface CartItem {
 }
 
 export default function GroceryDeliveryPage() {
-  console.log('=== GroceryDeliveryPage Component Starting ===');
   const [selectedStore, setSelectedStore] = useState<GroceryStore | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearchQuery = useDebounce(searchQuery, 300); // 300ms debounce
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
-  const [showCheckout, setShowCheckout] = useState(false);
   const queryClient = useQueryClient();
 
-  console.log('GroceryDeliveryPage loading...');
-
-  // Fetch grocery stores with optimized caching and error handling
-  const { data: storeResponse, isLoading: storesLoading, error: storesError } = useQuery({
-    queryKey: ["/api/grocery/stores", "-26.2041", "28.0473"],
-    queryFn: async () => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
-      
-      try {
-        const response = await fetch("/api/grocery/stores?lat=-26.2041&lng=28.0473", {
-          signal: controller.signal,
-          headers: {
-            'Cache-Control': 'max-age=300', // 5 min cache
-          }
-        });
-        clearTimeout(timeoutId);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-        
-        return response.json();
-      } catch (error) {
-        clearTimeout(timeoutId);
-        throw error;
-      }
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
-    retry: 3,
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+  // Fetch grocery stores
+  const { data: storeResponse, isLoading: storesLoading } = useQuery({
+    queryKey: ["/api/grocery/stores"],
+    queryFn: () => apiRequest("/api/grocery/stores?lat=-26.2041&lng=28.0473"),
   });
   
   const stores = storeResponse?.stores || [];
-  console.log('Stores loaded:', stores.length, 'selectedStore:', selectedStore);
-  
-  // Performance monitoring
-  if (storesError) {
-    console.error('Store loading error:', storesError);
-  }
 
-  // Fetch categories for selected store with optimized caching
+  // Fetch categories for selected store
   const { data: categoryResponse } = useQuery({
     queryKey: ["/api/grocery/categories", selectedStore?.id],
-    queryFn: async () => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
-      
-      try {
-        const response = await fetch(`/api/grocery/categories?storeId=${selectedStore?.id}`, {
-          signal: controller.signal,
-          headers: { 'Cache-Control': 'max-age=600' } // 10 min cache
-        });
-        clearTimeout(timeoutId);
-        
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      } catch (error) {
-        clearTimeout(timeoutId);
-        throw error;
-      }
-    },
+    queryFn: () => apiRequest(`/api/grocery/categories?storeId=${selectedStore?.id}`),
     enabled: !!selectedStore,
-    staleTime: 10 * 60 * 1000, // 10 minutes
-    gcTime: 60 * 60 * 1000, // 1 hour
-    retry: 2,
   });
   
   const categories = categoryResponse?.categories || [];
 
-  // Fetch products with debounced search and optimized caching
+  // Fetch products for selected store
   const { data: productResponse, isLoading: productsLoading } = useQuery({
-    queryKey: ["/api/grocery/products", selectedStore?.id, selectedCategory, debouncedSearchQuery],
-    queryFn: async () => {
+    queryKey: ["/api/grocery/products", selectedStore?.id, selectedCategory, searchQuery],
+    queryFn: () => {
       let url = `/api/grocery/products?storeId=${selectedStore?.id}`;
       if (selectedCategory) url += `&categoryId=${selectedCategory}`;
-      if (debouncedSearchQuery) url += `&search=${encodeURIComponent(debouncedSearchQuery)}`;
-      
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
-      
-      try {
-        const response = await fetch(url, {
-          signal: controller.signal,
-          headers: { 'Cache-Control': 'max-age=180' } // 3 min cache for products
-        });
-        clearTimeout(timeoutId);
-        
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      } catch (error) {
-        clearTimeout(timeoutId);
-        throw error;
-      }
+      if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
+      return apiRequest(url);
     },
     enabled: !!selectedStore,
-    staleTime: 3 * 60 * 1000, // 3 minutes
-    gcTime: 15 * 60 * 1000, // 15 minutes
-    retry: 2,
-    // Debounce search queries
-    select: (data) => data,
   });
   
   const products = productResponse?.products || [];
 
   // Create grocery order mutation
   const createOrderMutation = useMutation({
-    mutationFn: async (orderData: any) => {
-      const response = await fetch("/api/grocery/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderData),
-      });
-      return response.json();
-    },
+    mutationFn: (orderData: any) => apiRequest("/api/grocery/orders", "POST", orderData),
     onSuccess: () => {
       toast({ title: "Order placed successfully!" });
       setCart([]);
@@ -280,199 +191,94 @@ export default function GroceryDeliveryPage() {
     createOrderMutation.mutate(orderData);
   };
 
-  // Store logo mapping
-  const storeLogos: { [key: string]: string } = {
-    'PNP': '#e31e24', // Pick n Pay red
-    'CHECKERS': '#00a651', // Checkers green  
-    'WOOLWORTHS': '#000000', // Woolworths black
-    'SPAR': '#ff6600', // SPAR orange
-    'pick-n-pay': '#e31e24', // Alternative mapping
-    'checkers': '#00a651',
-    'woolworths': '#000000', 
-    'spar': '#ff6600',
-    'shoprite': '#0066cc', // Shoprite blue
-    'massmart': '#d32f2f', // Massmart red
-  };
-
-  const getStoreColor = (chainId: string) => {
-    return storeLogos[chainId] || storeLogos[chainId.toLowerCase()] || '#6b7280';
-  };
-
-  const getStoreIcon = (chainId: string) => {
-    const icons: { [key: string]: string } = {
-      'PNP': '🛒',
-      'CHECKERS': '✓', 
-      'WOOLWORTHS': '🌿',
-      'SPAR': '⭐',
-      'pick-n-pay': '🛒', // Alternative mapping
-      'checkers': '✓',
-      'woolworths': '🌿',
-      'spar': '⭐',
-      'shoprite': '🏪',
-      'massmart': '🏬',
-    };
-    return icons[chainId] || icons[chainId.toLowerCase()] || '🏪';
-  };
-
-  // Show checkout if requested
-  if (showCheckout && selectedStore) {
-    return (
-      <GroceryCheckout
-        store={selectedStore}
-        cart={cart}
-        onOrderComplete={() => {
-          setCart([]);
-          setShowCheckout(false);
-          setSelectedStore(null);
-        }}
-        onBack={() => setShowCheckout(false)}
-      />
-    );
-  }
-
-  console.log('=== About to render, selectedStore:', selectedStore, 'stores length:', stores.length, 'loading:', storesLoading);
-  
   if (!selectedStore) {
-    console.log('=== Rendering store selection view ===');
     return (
-      <div className="container mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="text-center mb-8">
+      <div className="container mx-auto px-4 py-8">
+        <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             🛒 Grocery Delivery
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Choose your favorite store and get fresh groceries delivered
+            Fresh groceries delivered to your doorstep
           </p>
         </div>
 
-
-
-        {/* Quick Store Tabs */}
-        <div className="mb-8">
-          <div className="flex flex-wrap justify-center gap-3 mb-6">
-            {['PNP', 'CHECKERS', 'WOOLWORTHS', 'SPAR'].map((chainId) => {
-              const storeOfChain = stores.find((s: GroceryStore) => s.chainId === chainId);
-              const displayName = chainId === 'PNP' ? 'Pick n Pay' : 
-                                  chainId === 'CHECKERS' ? 'Checkers' :
-                                  chainId === 'WOOLWORTHS' ? 'Woolworths' : 'SPAR';
-              return (
-                <button
-                  key={chainId}
-                  onClick={() => storeOfChain && setSelectedStore(storeOfChain)}
-                  disabled={!storeOfChain}
-                  className={`px-6 py-3 rounded-lg border-2 transition-all duration-200 ${
-                    storeOfChain 
-                      ? 'hover:shadow-md cursor-pointer' 
-                      : 'opacity-50 cursor-not-allowed'
-                  }`}
-                  style={{
-                    borderColor: getStoreColor(chainId),
-                    backgroundColor: storeOfChain ? `${getStoreColor(chainId)}10` : '#f5f5f5'
-                  }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">{getStoreIcon(chainId)}</span>
-                    <div className="text-left">
-                      <div 
-                        className="font-semibold text-sm"
-                        style={{ color: getStoreColor(chainId) }}
-                      >
-                        {displayName}
-                      </div>
-                      {storeOfChain && (
-                        <div className="text-xs text-gray-600">
-                          Delivery R{storeOfChain.deliveryFee}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {storesLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3, 4].map(i => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map(i => (
               <Card key={i} className="animate-pulse">
-                <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded-t-lg"></div>
+                <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded-t-lg"></div>
                 <CardContent className="p-4">
                   <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
-                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
-                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+                  <div className="flex justify-between">
+                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
+                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
+                  </div>
                 </CardContent>
               </Card>
             ))}
           </div>
         ) : (
-          <>
-            <h2 className="text-xl font-semibold mb-4 text-center">Available Stores</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {stores.map((store: GroceryStore) => (
-                <Card 
-                  key={store.id} 
-                  className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-orange-300"
-                  onClick={() => setSelectedStore(store)}
-                >
-                  {/* Store Header with Brand Colors */}
-                  <div 
-                    className="relative h-24 rounded-t-lg flex items-center justify-center"
-                    style={{ backgroundColor: `${getStoreColor(store.chainId)}15` }}
-                  >
-                    <div className="text-center">
-                      <div className="text-3xl mb-1">{getStoreIcon(store.chainId)}</div>
-                      <h3 
-                        className="font-bold text-lg"
-                        style={{ color: getStoreColor(store.chainId) }}
-                      >
-                        {store.name}
-                      </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {stores.map((store: GroceryStore) => (
+              <Card key={store.id} className="cursor-pointer hover:shadow-lg transition-shadow">
+                <div className="relative">
+                  {store.logo ? (
+                    <img 
+                      src={store.logo} 
+                      alt={store.name}
+                      className="w-full h-48 object-cover rounded-t-lg"
+                    />
+                  ) : (
+                    <div className="w-full h-48 bg-gradient-to-br from-green-400 to-green-600 rounded-t-lg flex items-center justify-center">
+                      <Store className="h-16 w-16 text-white" />
                     </div>
-                    {store.acceptsOnlineOrders && (
-                      <Badge className="absolute top-2 right-2 bg-green-500 text-white">
-                        Online
-                      </Badge>
-                    )}
+                  )}
+                  <div className="absolute top-2 right-2">
+                    <Badge variant="secondary" className="bg-white/90">
+                      {store.storeType}
+                    </Badge>
+                  </div>
+                </div>
+                
+                <CardContent className="p-4">
+                  <div className="mb-2">
+                    <h3 className="font-semibold text-lg">{store.name}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      {store.description}
+                    </p>
                   </div>
                   
-                  <CardContent className="p-4">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1">
-                          <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                          <span className="text-sm font-medium">{store.rating.toFixed(1)}</span>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs text-gray-500">Delivery</div>
-                          <div className="text-sm font-medium">R{store.deliveryFee}</div>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-between text-xs text-gray-600">
-                        <div className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          <span>{store.averageDeliveryTime} min</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span>Min R{store.minimumOrderAmount}</span>
-                        </div>
-                      </div>
-                      
-                      <Button 
-                        className="w-full text-white" 
-                        size="sm"
-                        style={{ backgroundColor: getStoreColor(store.chainId) }}
-                      >
-                        Shop Now
-                      </Button>
+                  <div className="flex items-center mb-2">
+                    <Star className="h-4 w-4 text-yellow-400 mr-1" />
+                    <span className="text-sm font-medium">{store.rating}</span>
+                    <span className="text-sm text-gray-500 ml-1">
+                      ({store.rating.toFixed(1)} rating)
+                    </span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between text-sm mb-4">
+                    <div className="flex items-center">
+                      <Truck className="h-4 w-4 mr-1" />
+                      <span>R{store.deliveryFee} delivery</span>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </>
+                    <div className="flex items-center">
+                      <Clock className="h-4 w-4 mr-1" />
+                      <span>{store.averageDeliveryTime} min</span>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    onClick={() => setSelectedStore(store)}
+                    className="w-full"
+                  >
+                    Shop Now
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         )}
       </div>
     );
@@ -706,11 +512,10 @@ export default function GroceryDeliveryPage() {
                     
                     <Button 
                       className="w-full mt-4"
-                      onClick={() => setShowCheckout(true)}
-                      disabled={getCartTotal().subtotal < parseFloat(selectedStore.minimumOrderAmount || "0")}
+                      onClick={placeOrder}
+                      disabled={createOrderMutation.isPending}
                     >
-                      {getCartTotal().subtotal < parseFloat(selectedStore.minimumOrderAmount || "0") ? 
-                      'Minimum Order Not Met' : 'Proceed to Checkout'}
+                      {createOrderMutation.isPending ? 'Placing Order...' : 'Place Order'}
                     </Button>
                   </>
                 )}

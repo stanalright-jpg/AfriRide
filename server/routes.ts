@@ -1676,21 +1676,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Grocery delivery routes with caching headers
+  // Grocery delivery routes
   app.get("/api/grocery/stores", async (req, res) => {
     try {
       const { lat, lng, radius } = req.query;
       
-      // Set cache headers for better performance
-      res.set({
-        'Cache-Control': 'public, max-age=300, s-maxage=600', // 5 min browser, 10 min CDN
-        'ETag': `"stores-${Date.now() - (Date.now() % 300000)}"`, // ETag changes every 5 minutes
-        'Vary': 'Accept-Encoding'
-      });
-      
       // Get all real stores from our seeded data
       const stores = await storage.getGroceryStores();
-
       
       if (!stores || stores.length === 0) {
         return res.status(404).json({ 
@@ -1699,8 +1691,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-
-      
       // If location provided, filter stores by distance (simplified)
       let filteredStores = stores;
       if (lat && lng) {
@@ -1710,52 +1700,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Simple distance filtering - in real app would use proper geospatial calculations
         filteredStores = stores.filter(store => {
-          // Extract coordinates from location JSON field
-          const location = store.location as any;
-          const storeLat = location?.lat || -26.2041; // Default SA coordinates
-          const storeLng = location?.lng || 28.0473;
+          // Use safe access for location fields
+          const storeLat = store.latitude || 0;
+          const storeLng = store.longitude || 0;
           const distance = Math.abs(storeLat - latitude) + Math.abs(storeLng - longitude);
-
-          return distance <= (searchRadius / 10); // More lenient distance check (was /100)
+          return distance <= (searchRadius / 100); // Simplified distance check
         });
       }
 
       // Format stores for frontend with all necessary information
-      const formattedStores = filteredStores.map(store => {
-        const location = store.location as any;
-        
-        // Map store types to chain IDs for consistent branding
-        const getChainId = (name: string) => {
-          if (name.toLowerCase().includes('pick n pay')) return 'PNP';
-          if (name.toLowerCase().includes('checkers')) return 'CHECKERS';
-          if (name.toLowerCase().includes('woolworths')) return 'WOOLWORTHS';
-          if (name.toLowerCase().includes('spar')) return 'SPAR';
-          return 'OTHER';
-        };
-
-        return {
-          id: store.id,
-          name: store.name,
-          description: store.description,
-          address: store.address,
-          phone: store.phone,
-          email: store.email,
-          website: store.imageUrl || null,
-          operatingHours: '08:00-20:00',
-          storeType: store.storeType || 'supermarket',
-          chainId: getChainId(store.name),
-          isActive: store.isActive ?? true,
-          acceptsOnlineOrders: true,
-          deliveryRadius: 25,
-          minimumOrderAmount: store.minimumOrder || '50.00',
-          deliveryFee: store.deliveryFee || '30.00',
-          averageDeliveryTime: store.estimatedDeliveryTime || 45,
-          rating: parseFloat(store.rating || '4.0'),
-          logo: store.imageUrl || null,
-          latitude: location?.lat || -26.2041,
-          longitude: location?.lng || 28.0473,
-        };
-      });
+      const formattedStores = filteredStores.map(store => ({
+        id: store.id,
+        name: store.name,
+        description: store.description,
+        address: store.address,
+        phone: store.phone,
+        email: store.email,
+        website: store.website || null,
+        operatingHours: store.openingHours || '08:00-20:00',
+        storeType: store.storeType || 'grocery',
+        chainId: store.chainId || null,
+        isActive: store.isActive ?? true,
+        acceptsOnlineOrders: store.acceptsOnlineOrders ?? true,
+        deliveryRadius: store.deliveryRadius || '25',
+        minimumOrderAmount: store.minimumOrder || '50.00',
+        deliveryFee: store.deliveryFee,
+        averageDeliveryTime: store.averageDeliveryTime || '60',
+        rating: store.rating,
+        logo: store.logo || null,
+        latitude: store.latitude || -26.2041,
+        longitude: store.longitude || 28.0473
+      }));
 
       res.json({
         stores: formattedStores,
@@ -1779,13 +1754,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Store ID required" });
       }
 
-      // Set cache headers for categories
-      res.set({
-        'Cache-Control': 'public, max-age=600, s-maxage=1200', // 10 min browser, 20 min CDN
-        'ETag': `"categories-${storeId}-${Date.now() - (Date.now() % 600000)}"`,
-        'Vary': 'Accept-Encoding'
-      });
-
       const categories = await storage.getGroceryCategoriesByStore(parseInt(storeId as string));
       res.json({
         categories,
@@ -1808,14 +1776,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!storeId) {
         return res.status(400).json({ message: "Store ID required" });
       }
-
-      // Set cache headers for products (shorter cache for search results)
-      const cacheTime = search ? 180 : 300; // 3 min for search, 5 min for categories
-      res.set({
-        'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime * 2}`,
-        'ETag': `"products-${storeId}-${categoryId || 'all'}-${search || 'none'}-${Date.now() - (Date.now() % (cacheTime * 1000))}"`,
-        'Vary': 'Accept-Encoding'
-      });
 
       let products;
       

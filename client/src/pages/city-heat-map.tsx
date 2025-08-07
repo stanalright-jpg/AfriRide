@@ -133,37 +133,17 @@ export default function CityHeatMap() {
       );
     };
 
-    // Load Google Maps with proper callback handling
-    const loadMaps = () => {
-      if ((window as any).google?.maps?.Map && (window as any).google?.maps?.visualization) {
-        console.log('Google Maps already available');
-        getCurrentLocation();
-        return;
-      }
-
-      console.log('Loading Google Maps API...');
+    // Load Google Maps first, then get location
+    if (!(window as any).google?.maps) {
       const script = document.createElement('script');
-      
-      // Create global callback
-      (window as any).initGoogleMaps = () => {
-        console.log('Google Maps loaded successfully');
-        setTimeout(() => getCurrentLocation(), 100); // Small delay to ensure full load
-      };
-      
-      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=visualization,places,geometry&callback=initGoogleMaps`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=places,geometry`;
       script.async = true;
       script.defer = true;
-      
-      script.onerror = () => {
-        console.error('Failed to load Google Maps script');
-        setLocationError("Failed to load maps. Please check your connection and try again.");
-        setIsLoadingLocation(false);
-      };
-      
+      script.onload = getCurrentLocation;
       document.head.appendChild(script);
-    };
-
-    loadMaps();
+    } else {
+      getCurrentLocation();
+    }
   }, []);
 
   // Generate realistic demand data around user location
@@ -215,183 +195,135 @@ export default function CityHeatMap() {
     setDemandData(areas);
   };
 
-  // Initialize Google Map with user location and heat map
+  // Initialize Google Map with user location
   useEffect(() => {
     if (!userLocation || !mapRef.current || mapInstance) return;
-    
-    console.log('Initializing map for location:', userLocation);
+
     setIsLoadingMap(true);
 
-    // Ensure Google Maps is fully loaded
-    if (!(window as any).google?.maps?.Map) {
-      console.error('Google Maps not available');
-      setIsLoadingMap(false);
-      return;
-    }
+    const map = new (window as any).google.maps.Map(mapRef.current, {
+      zoom: 13,
+      center: { lat: userLocation.lat, lng: userLocation.lng },
+      styles: [
+        {
+          "featureType": "all",
+          "elementType": "geometry.fill",
+          "stylers": [{"weight": "2.00"}]
+        },
+        {
+          "featureType": "all",
+          "elementType": "geometry.stroke", 
+          "stylers": [{"color": "#9c9c9c"}]
+        },
+        {
+          "featureType": "landscape",
+          "elementType": "all",
+          "stylers": [{"color": "#f2f2f2"}]
+        },
+        {
+          "featureType": "poi",
+          "elementType": "all",
+          "stylers": [{"visibility": "off"}]
+        },
+        {
+          "featureType": "road",
+          "elementType": "all",
+          "stylers": [{"saturation": -100}, {"lightness": 45}]
+        },
+        {
+          "featureType": "road",
+          "elementType": "geometry.fill",
+          "stylers": [{"color": "#eeeeee"}]
+        },
+        {
+          "featureType": "transit",
+          "elementType": "all",
+          "stylers": [{"visibility": "off"}]
+        },
+        {
+          "featureType": "water",
+          "elementType": "all",
+          "stylers": [{"color": "#46bcec"}, {"visibility": "on"}]
+        }
+      ],
+      disableDefaultUI: true,
+      zoomControl: true,
+      mapTypeControl: false,
+      scaleControl: false,
+      streetViewControl: false,
+      rotateControl: false,
+      fullscreenControl: true
+    });
 
-    try {
-      console.log('Creating map instance...');
-      
-      // Ensure the container has proper dimensions
-      if (mapRef.current) {
-        mapRef.current.style.width = '100%';
-        mapRef.current.style.height = '600px';
-        mapRef.current.style.minHeight = '600px';
+    // Add user location marker
+    new (window as any).google.maps.Marker({
+      position: { lat: userLocation.lat, lng: userLocation.lng },
+      map: map,
+      title: "Your Location",
+      icon: {
+        path: (window as any).google.maps.SymbolPath.CIRCLE,
+        fillColor: "#4285F4",
+        fillOpacity: 1,
+        scale: 8,
+        strokeColor: "#ffffff",
+        strokeWeight: 2,
+        strokeOpacity: 1.0
       }
+    });
+
+    // Add demand area markers
+    demandData.forEach((area) => {
+      const color = getDemandColorHex(area.metrics.demandLevel);
+      const scale = Math.max(12, (area.metrics.activeRides / area.metrics.activeDrivers) * 15);
       
-      const map = new (window as any).google.maps.Map(mapRef.current, {
-        zoom: 12,
-        center: { lat: userLocation.lat, lng: userLocation.lng },
-        mapTypeId: 'roadmap',
-        disableDefaultUI: false,
-        zoomControl: true,
-        mapTypeControl: false,
-        scaleControl: false,
-        streetViewControl: false,
-        rotateControl: false,
-        fullscreenControl: true,
-        gestureHandling: 'auto'
-      });
-
-      console.log('Map instance created, adding markers and heat layer...');
-
-      // Add user location marker (blue dot)
-      const userMarker = new (window as any).google.maps.Marker({
-        position: { lat: userLocation.lat, lng: userLocation.lng },
+      const marker = new (window as any).google.maps.Marker({
+        position: { lat: area.location.lat, lng: area.location.lng },
         map: map,
-        title: "Your Location",
+        title: area.location.name,
         icon: {
           path: (window as any).google.maps.SymbolPath.CIRCLE,
-          fillColor: "#4285F4",
-          fillOpacity: 1,
-          scale: 10,
-          strokeColor: "#ffffff",
-          strokeWeight: 3,
+          fillColor: color,
+          fillOpacity: 0.7,
+          scale: scale,
+          strokeColor: color,
+          strokeWeight: 2,
           strokeOpacity: 1.0
-        },
-        zIndex: 1000
-      });
-
-      // Create heat map data points
-      const heatmapData = [];
-      
-      demandData.forEach((area) => {
-        // Add multiple points around each area to create heat zones
-        const baseIntensity = area.metrics.activeRides / Math.max(area.metrics.activeDrivers, 1);
-        const weight = Math.min(Math.max(baseIntensity * 0.5, 0.1), 1.0);
-        
-        // Main heat point
-        heatmapData.push({
-          location: new (window as any).google.maps.LatLng(area.location.lat, area.location.lng),
-          weight: weight
-        });
-        
-        // Add surrounding points to create broader heat zones
-        const radius = 0.005; // ~500m radius
-        for (let i = 0; i < 6; i++) {
-          const angle = (i * Math.PI * 2) / 6;
-          const offsetLat = area.location.lat + radius * Math.cos(angle);
-          const offsetLng = area.location.lng + radius * Math.sin(angle);
-          
-          heatmapData.push({
-            location: new (window as any).google.maps.LatLng(offsetLat, offsetLng),
-            weight: weight * 0.6
-          });
         }
       });
 
-      // Create and configure heat map layer if visualization library is available
-      if ((window as any).google.maps.visualization && heatmapData.length > 0) {
-        const heatmap = new (window as any).google.maps.visualization.HeatmapLayer({
-          data: heatmapData,
-          map: map,
-          radius: 40,
-          opacity: 0.6,
-          gradient: [
-            'rgba(0, 255, 255, 0)',
-            'rgba(0, 255, 255, 1)',
-            'rgba(0, 191, 255, 1)',
-            'rgba(0, 127, 255, 1)',
-            'rgba(0, 63, 255, 1)',
-            'rgba(0, 0, 255, 1)',
-            'rgba(0, 0, 223, 1)',
-            'rgba(0, 0, 191, 1)',
-            'rgba(0, 0, 159, 1)',
-            'rgba(0, 0, 127, 1)',
-            'rgba(63, 0, 91, 1)',
-            'rgba(127, 0, 63, 1)',
-            'rgba(191, 0, 31, 1)',
-            'rgba(255, 0, 0, 1)'
-          ]
-        });
-        console.log('Heat map layer created with', heatmapData.length, 'data points');
-      } else {
-        console.warn('Visualization library not available or no heat map data');
-      }
+      // Add click listener
+      marker.addListener('click', () => {
+        setSelectedArea(area);
+      });
 
-      // Add individual demand markers with custom icons
-      demandData.forEach((area, index) => {
-        const color = getDemandColorHex(area.metrics.demandLevel);
-        const intensity = area.metrics.activeRides / Math.max(area.metrics.activeDrivers, 1);
-        const markerSize = Math.max(8, Math.min(20, intensity * 12));
-        
-        const marker = new (window as any).google.maps.Marker({
-          position: { lat: area.location.lat, lng: area.location.lng },
-          map: map,
-          title: area.location.name,
-          icon: {
-            path: (window as any).google.maps.SymbolPath.CIRCLE,
-            fillColor: color,
-            fillOpacity: 0.9,
-            scale: markerSize,
-            strokeColor: '#ffffff',
-            strokeWeight: 2,
-            strokeOpacity: 1.0
-          },
-          zIndex: 500 + intensity * 100
-        });
-
-        // Create info window
-        const infoWindow = new (window as any).google.maps.InfoWindow({
-          content: `
-            <div style="padding: 12px; min-width: 200px;">
-              <h3 style="margin: 0 0 8px 0; font-weight: bold; color: #333;">${area.location.name}</h3>
-              <div style="font-size: 14px; color: #666; line-height: 1.4;">
-                <div style="margin: 4px 0;"><strong>Active Drivers:</strong> ${area.metrics.activeDrivers}</div>
-                <div style="margin: 4px 0;"><strong>Active Rides:</strong> ${area.metrics.activeRides}</div>
-                <div style="margin: 4px 0;"><strong>Avg Wait:</strong> ${area.metrics.avgWaitTime} min</div>
-                <div style="margin: 4px 0;"><strong>Surge Rate:</strong> ${area.metrics.surgeMultiplier}x</div>
-                <div style="margin: 4px 0;"><strong>Demand:</strong> <span style="color: ${color}; font-weight: bold; text-transform: uppercase;">${area.metrics.demandLevel}</span></div>
-              </div>
+      // Create info window
+      const infoWindow = new (window as any).google.maps.InfoWindow({
+        content: `
+          <div class="p-3">
+            <h3 class="font-bold text-gray-800 mb-2">${area.location.name}</h3>
+            <div class="text-sm text-gray-600 space-y-1">
+              <div><strong>Active Drivers:</strong> ${area.metrics.activeDrivers}</div>
+              <div><strong>Active Rides:</strong> ${area.metrics.activeRides}</div>
+              <div><strong>Avg Wait:</strong> ${area.metrics.avgWaitTime} min</div>
+              <div><strong>Surge:</strong> ${area.metrics.surgeMultiplier}x</div>
+              <div><strong>Demand:</strong> <span style="color: ${color}; font-weight: bold">${area.metrics.demandLevel.toUpperCase()}</span></div>
             </div>
-          `
-        });
-
-        marker.addListener('click', () => {
-          setSelectedArea(area);
-          infoWindow.open(map, marker);
-        });
+          </div>
+        `
       });
 
-      // Wait for map to be fully loaded and ready
-      (window as any).google.maps.event.addListenerOnce(map, 'idle', () => {
-        console.log('Map is idle and ready');
-        setIsLoadingMap(false);
+      // Show info window on hover
+      marker.addListener('mouseover', () => {
+        infoWindow.open(map, marker);
       });
 
-      // Additional check - set timeout as fallback
-      setTimeout(() => {
-        if (isLoadingMap) {
-          console.log('Map loading timeout - setting as ready');
-          setIsLoadingMap(false);
-        }
-      }, 3000);
+      marker.addListener('mouseout', () => {
+        infoWindow.close();
+      });
+    });
 
-      setMapInstance(map);
-    } catch (error) {
-      console.error('Error initializing map:', error);
-      setIsLoadingMap(false);
-    }
+    setMapInstance(map);
+    setIsLoadingMap(false);
   }, [userLocation, demandData]);
 
   // Real-time updates
@@ -718,75 +650,58 @@ export default function CityHeatMap() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 relative">
-                    {isLoadingLocation ? (
+                    {isLoadingLocation || isLoadingMap ? (
                       <div className="w-full h-[600px] flex items-center justify-center bg-gray-100 rounded-b-lg">
                         <div className="text-center">
-                          <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
-                          <div className="text-gray-700 font-medium">Detecting your location...</div>
-                          <div className="text-gray-500 text-sm mt-2">Please allow location access</div>
+                          <Loader2 className="w-8 h-8 animate-spin text-gray-600 mx-auto mb-4" />
+                          <div className="text-gray-600">
+                            {isLoadingLocation ? 'Getting your location...' : 'Loading map...'}
+                          </div>
                         </div>
                       </div>
                     ) : locationError ? (
-                      <div className="w-full h-[600px] flex items-center justify-center bg-red-50 rounded-b-lg">
+                      <div className="w-full h-[600px] flex items-center justify-center bg-gray-50 rounded-b-lg">
                         <div className="text-center p-6">
                           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
                           <div className="text-red-700 font-medium mb-2">Location Access Required</div>
                           <div className="text-gray-600 mb-4 max-w-md">{locationError}</div>
-                          <Button onClick={() => window.location.reload()} className="bg-blue-600 hover:bg-blue-700">
-                            Enable Location & Retry
+                          <Button onClick={() => window.location.reload()}>
+                            Try Again
                           </Button>
                         </div>
                       </div>
-                    ) : !userLocation ? (
-                      <div className="w-full h-[600px] flex items-center justify-center bg-gray-50 rounded-b-lg">
-                        <div className="text-center p-6">
-                          <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                          <div className="text-gray-600">Waiting for location access...</div>
-                        </div>
-                      </div>
                     ) : (
-                      <div className="relative w-full h-[600px]">
-                        <div 
-                          ref={mapRef}
-                          className="w-full h-full rounded-b-lg"
-                        />
-                        {/* Real-time Legend */}
-                        <div className="absolute bottom-4 left-4 bg-black/90 backdrop-blur-sm text-white rounded-lg p-4 shadow-xl border border-gray-600 z-10">
-                          <div className="text-sm font-semibold mb-3 text-gray-200">Live Driver Demand</div>
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-red-500 rounded-full shadow-lg"></div>
-                              <span className="text-xs font-medium">Critical Demand</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-orange-500 rounded-full shadow-lg"></div>
-                              <span className="text-xs font-medium">High Demand</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-yellow-500 rounded-full shadow-lg"></div>
-                              <span className="text-xs font-medium">Medium Demand</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-green-500 rounded-full shadow-lg"></div>
-                              <span className="text-xs font-medium">Low Demand</span>
-                            </div>
-                            <div className="flex items-center gap-2 mt-3 pt-2 border-t border-gray-600">
-                              <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                              <span className="text-xs text-gray-300">Your Location</span>
-                            </div>
-                          </div>
-                        </div>
-                        {/* Map Loading Overlay */}
-                        {isLoadingMap && (
-                          <div className="absolute inset-0 bg-white/80 flex items-center justify-center rounded-b-lg">
-                            <div className="text-center">
-                              <Loader2 className="w-6 h-6 animate-spin text-blue-600 mx-auto mb-2" />
-                              <div className="text-gray-600 text-sm">Loading map...</div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                      <div 
+                        ref={mapRef}
+                        className="w-full h-[600px] rounded-b-lg"
+                        style={{ minHeight: '600px' }}
+                      ></div>
                     )}
+                    {/* Legend */}
+                    <div className="absolute bottom-4 left-4 bg-black/90 backdrop-blur-sm text-white rounded-lg p-4 shadow-xl border border-gray-600 z-10">
+                      <div className="text-sm font-semibold mb-3 text-gray-200">Driver Demand Levels</div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-red-500 rounded-full shadow-lg shadow-red-500/40"></div>
+                          <span className="text-xs font-medium">Critical (250+ req/hr)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-orange-500 rounded-full shadow-lg shadow-orange-500/40"></div>
+                          <span className="text-xs font-medium">High (150-249 req/hr)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-yellow-500 rounded-full shadow-lg shadow-yellow-500/40"></div>
+                          <span className="text-xs font-medium">Medium (100-149 req/hr)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 bg-green-500 rounded-full shadow-lg shadow-green-500/40"></div>
+                          <span className="text-xs font-medium">Low (&lt;100 req/hr)</span>
+                        </div>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-gray-600">
+                        <div className="text-xs text-gray-400">Click markers for area details</div>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
