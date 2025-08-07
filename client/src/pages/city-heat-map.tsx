@@ -198,140 +198,160 @@ export default function CityHeatMap() {
   // Initialize Google Map with user location and heat map
   useEffect(() => {
     if (!userLocation || !mapRef.current || mapInstance) return;
-
+    
+    console.log('Initializing map for location:', userLocation);
     setIsLoadingMap(true);
 
-    const map = new (window as any).google.maps.Map(mapRef.current, {
-      zoom: 13,
-      center: { lat: userLocation.lat, lng: userLocation.lng },
-      mapTypeId: 'roadmap',
-      disableDefaultUI: true,
-      zoomControl: true,
-      fullscreenControl: true,
-      styles: [
-        {
-          "featureType": "poi",
-          "elementType": "labels",
-          "stylers": [{"visibility": "off"}]
-        }
-      ]
-    });
+    // Ensure Google Maps is fully loaded
+    if (!(window as any).google?.maps?.Map) {
+      console.error('Google Maps not loaded');
+      setIsLoadingMap(false);
+      return;
+    }
 
-    // Add user location marker (blue dot)
-    const userMarker = new (window as any).google.maps.Marker({
-      position: { lat: userLocation.lat, lng: userLocation.lng },
-      map: map,
-      title: "Your Location",
-      icon: {
-        path: (window as any).google.maps.SymbolPath.CIRCLE,
-        fillColor: "#4285F4",
-        fillOpacity: 1,
-        scale: 10,
-        strokeColor: "#ffffff",
-        strokeWeight: 3,
-        strokeOpacity: 1.0
-      },
-      zIndex: 1000
-    });
-
-    // Create heat map data points
-    const heatmapData = [];
-    
-    demandData.forEach((area) => {
-      // Add multiple points around each area to create heat zones
-      const baseIntensity = area.metrics.activeRides / Math.max(area.metrics.activeDrivers, 1);
-      const weight = Math.min(Math.max(baseIntensity * 0.5, 0.1), 1.0);
-      
-      // Main heat point
-      heatmapData.push({
-        location: new (window as any).google.maps.LatLng(area.location.lat, area.location.lng),
-        weight: weight
+    try {
+      const map = new (window as any).google.maps.Map(mapRef.current, {
+        zoom: 13,
+        center: { lat: userLocation.lat, lng: userLocation.lng },
+        mapTypeId: 'roadmap',
+        disableDefaultUI: false,
+        zoomControl: true,
+        mapTypeControl: true,
+        scaleControl: true,
+        streetViewControl: false,
+        rotateControl: false,
+        fullscreenControl: true
       });
-      
-      // Add surrounding points to create broader heat zones
-      const radius = 0.005; // ~500m radius
-      for (let i = 0; i < 6; i++) {
-        const angle = (i * Math.PI * 2) / 6;
-        const offsetLat = area.location.lat + radius * Math.cos(angle);
-        const offsetLng = area.location.lng + radius * Math.sin(angle);
-        
-        heatmapData.push({
-          location: new (window as any).google.maps.LatLng(offsetLat, offsetLng),
-          weight: weight * 0.6
-        });
-      }
-    });
 
-    // Create and configure heat map layer
-    const heatmap = new (window as any).google.maps.visualization.HeatmapLayer({
-      data: heatmapData,
-      map: map,
-      radius: 50,
-      opacity: 0.8,
-      gradient: [
-        'rgba(0, 255, 255, 0)',
-        'rgba(0, 255, 255, 1)',
-        'rgba(0, 191, 255, 1)',
-        'rgba(0, 127, 255, 1)',
-        'rgba(0, 63, 255, 1)',
-        'rgba(0, 0, 255, 1)',
-        'rgba(0, 0, 223, 1)',
-        'rgba(0, 0, 191, 1)',
-        'rgba(0, 0, 159, 1)',
-        'rgba(0, 0, 127, 1)',
-        'rgba(63, 0, 91, 1)',
-        'rgba(127, 0, 63, 1)',
-        'rgba(191, 0, 31, 1)',
-        'rgba(255, 0, 0, 1)'
-      ]
-    });
-
-    // Add individual demand markers with custom icons
-    demandData.forEach((area, index) => {
-      const color = getDemandColorHex(area.metrics.demandLevel);
-      const intensity = area.metrics.activeRides / Math.max(area.metrics.activeDrivers, 1);
-      const markerSize = Math.max(8, Math.min(20, intensity * 12));
-      
-      const marker = new (window as any).google.maps.Marker({
-        position: { lat: area.location.lat, lng: area.location.lng },
+      // Add user location marker (blue dot)
+      const userMarker = new (window as any).google.maps.Marker({
+        position: { lat: userLocation.lat, lng: userLocation.lng },
         map: map,
-        title: area.location.name,
+        title: "Your Location",
         icon: {
           path: (window as any).google.maps.SymbolPath.CIRCLE,
-          fillColor: color,
-          fillOpacity: 0.9,
-          scale: markerSize,
-          strokeColor: '#ffffff',
-          strokeWeight: 2,
+          fillColor: "#4285F4",
+          fillOpacity: 1,
+          scale: 10,
+          strokeColor: "#ffffff",
+          strokeWeight: 3,
           strokeOpacity: 1.0
         },
-        zIndex: 500 + intensity * 100
+        zIndex: 1000
       });
 
-      // Create info window
-      const infoWindow = new (window as any).google.maps.InfoWindow({
-        content: `
-          <div style="padding: 12px; min-width: 200px;">
-            <h3 style="margin: 0 0 8px 0; font-weight: bold; color: #333;">${area.location.name}</h3>
-            <div style="font-size: 14px; color: #666; line-height: 1.4;">
-              <div style="margin: 4px 0;"><strong>Active Drivers:</strong> ${area.metrics.activeDrivers}</div>
-              <div style="margin: 4px 0;"><strong>Active Rides:</strong> ${area.metrics.activeRides}</div>
-              <div style="margin: 4px 0;"><strong>Avg Wait:</strong> ${area.metrics.avgWaitTime} min</div>
-              <div style="margin: 4px 0;"><strong>Surge Rate:</strong> ${area.metrics.surgeMultiplier}x</div>
-              <div style="margin: 4px 0;"><strong>Demand:</strong> <span style="color: ${color}; font-weight: bold; text-transform: uppercase;">${area.metrics.demandLevel}</span></div>
+      // Create heat map data points
+      const heatmapData = [];
+      
+      demandData.forEach((area) => {
+        // Add multiple points around each area to create heat zones
+        const baseIntensity = area.metrics.activeRides / Math.max(area.metrics.activeDrivers, 1);
+        const weight = Math.min(Math.max(baseIntensity * 0.5, 0.1), 1.0);
+        
+        // Main heat point
+        heatmapData.push({
+          location: new (window as any).google.maps.LatLng(area.location.lat, area.location.lng),
+          weight: weight
+        });
+        
+        // Add surrounding points to create broader heat zones
+        const radius = 0.005; // ~500m radius
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI * 2) / 6;
+          const offsetLat = area.location.lat + radius * Math.cos(angle);
+          const offsetLng = area.location.lng + radius * Math.sin(angle);
+          
+          heatmapData.push({
+            location: new (window as any).google.maps.LatLng(offsetLat, offsetLng),
+            weight: weight * 0.6
+          });
+        }
+      });
+
+      // Create and configure heat map layer if visualization library is available
+      if ((window as any).google.maps.visualization && heatmapData.length > 0) {
+        const heatmap = new (window as any).google.maps.visualization.HeatmapLayer({
+          data: heatmapData,
+          map: map,
+          radius: 40,
+          opacity: 0.6,
+          gradient: [
+            'rgba(0, 255, 255, 0)',
+            'rgba(0, 255, 255, 1)',
+            'rgba(0, 191, 255, 1)',
+            'rgba(0, 127, 255, 1)',
+            'rgba(0, 63, 255, 1)',
+            'rgba(0, 0, 255, 1)',
+            'rgba(0, 0, 223, 1)',
+            'rgba(0, 0, 191, 1)',
+            'rgba(0, 0, 159, 1)',
+            'rgba(0, 0, 127, 1)',
+            'rgba(63, 0, 91, 1)',
+            'rgba(127, 0, 63, 1)',
+            'rgba(191, 0, 31, 1)',
+            'rgba(255, 0, 0, 1)'
+          ]
+        });
+        console.log('Heat map layer created with', heatmapData.length, 'data points');
+      } else {
+        console.warn('Visualization library not available or no heat map data');
+      }
+
+      // Add individual demand markers with custom icons
+      demandData.forEach((area, index) => {
+        const color = getDemandColorHex(area.metrics.demandLevel);
+        const intensity = area.metrics.activeRides / Math.max(area.metrics.activeDrivers, 1);
+        const markerSize = Math.max(8, Math.min(20, intensity * 12));
+        
+        const marker = new (window as any).google.maps.Marker({
+          position: { lat: area.location.lat, lng: area.location.lng },
+          map: map,
+          title: area.location.name,
+          icon: {
+            path: (window as any).google.maps.SymbolPath.CIRCLE,
+            fillColor: color,
+            fillOpacity: 0.9,
+            scale: markerSize,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+            strokeOpacity: 1.0
+          },
+          zIndex: 500 + intensity * 100
+        });
+
+        // Create info window
+        const infoWindow = new (window as any).google.maps.InfoWindow({
+          content: `
+            <div style="padding: 12px; min-width: 200px;">
+              <h3 style="margin: 0 0 8px 0; font-weight: bold; color: #333;">${area.location.name}</h3>
+              <div style="font-size: 14px; color: #666; line-height: 1.4;">
+                <div style="margin: 4px 0;"><strong>Active Drivers:</strong> ${area.metrics.activeDrivers}</div>
+                <div style="margin: 4px 0;"><strong>Active Rides:</strong> ${area.metrics.activeRides}</div>
+                <div style="margin: 4px 0;"><strong>Avg Wait:</strong> ${area.metrics.avgWaitTime} min</div>
+                <div style="margin: 4px 0;"><strong>Surge Rate:</strong> ${area.metrics.surgeMultiplier}x</div>
+                <div style="margin: 4px 0;"><strong>Demand:</strong> <span style="color: ${color}; font-weight: bold; text-transform: uppercase;">${area.metrics.demandLevel}</span></div>
+              </div>
             </div>
-          </div>
-        `
+          `
+        });
+
+        marker.addListener('click', () => {
+          setSelectedArea(area);
+          infoWindow.open(map, marker);
+        });
       });
 
-      marker.addListener('click', () => {
-        setSelectedArea(area);
-        infoWindow.open(map, marker);
+      // Wait for map to be fully loaded
+      (window as any).google.maps.event.addListenerOnce(map, 'idle', () => {
+        console.log('Map loaded and idle');
+        setIsLoadingMap(false);
       });
-    });
 
-    setMapInstance(map);
-    setIsLoadingMap(false);
+      setMapInstance(map);
+    } catch (error) {
+      console.error('Error initializing map:', error);
+      setIsLoadingMap(false);
+    }
   }, [userLocation, demandData]);
 
   // Real-time updates

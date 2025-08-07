@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Google Maps Test</title>
+    <style>
+        #map { height: 400px; width: 100%; }
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .error { color: red; margin: 10px 0; }
+        .success { color: green; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h2>Google Maps API Test</h2>
+    <div id="status"></div>
+    <div id="map"></div>
+    
+    <script>
+        let map;
+        let heatmap;
+        
+        function initMap() {
+            document.getElementById('status').innerHTML = '<div class="success">✅ Google Maps API loaded successfully</div>';
+            
+            // Test basic map
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 13,
+                center: { lat: -26.2041, lng: 28.0473 }, // Johannesburg
+                mapTypeId: "roadmap"
+            });
+            
+            // Test if visualization library is available
+            if (google.maps.visualization) {
+                document.getElementById('status').innerHTML += '<div class="success">✅ Visualization library loaded</div>';
+                
+                // Add some test heat map data
+                const heatMapData = [
+                    new google.maps.LatLng(-26.2041, 28.0473),
+                    new google.maps.LatLng(-26.2141, 28.0573),
+                    new google.maps.LatLng(-26.1941, 28.0373)
+                ];
+                
+                heatmap = new google.maps.visualization.HeatmapLayer({
+                    data: heatMapData,
+                    map: map
+                });
+                
+                document.getElementById('status').innerHTML += '<div class="success">✅ Heat map layer created</div>';
+            } else {
+                document.getElementById('status').innerHTML += '<div class="error">❌ Visualization library not available</div>';
+            }
+        }
+        
+        function handleError(error) {
+            document.getElementById('status').innerHTML = '<div class="error">❌ Error loading Google Maps: ' + error + '</div>';
+        }
+        
+        window.initMap = initMap;
+        window.gm_authFailure = function() {
+            document.getElementById('status').innerHTML = '<div class="error">❌ Google Maps authentication failed</div>';
+        };
+    </script>
+    
+    <script async defer 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBdVr4ErDIGZNhCT3vU-UDOJMIeWiVX4ew&libraries=visualization&callback=initMap&onerror=handleError">
+    </script>
+</body>
+</html>
