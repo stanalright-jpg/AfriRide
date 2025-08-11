@@ -5,6 +5,7 @@ export default function WorkingServiceSelector() {
   const [, navigate] = useLocation();
   
   const handleNavigation = (path: string) => {
+    console.log('Navigating to:', path);
     navigate(path);
   };
 
@@ -105,7 +106,12 @@ export default function WorkingServiceSelector() {
           ].map((service, index) => (
             <div
               key={index}
-              onClick={() => handleNavigation(service.path)}
+              onClick={(e) => {
+                e.preventDefault();
+                console.log('Service card clicked:', service.title, service.path);
+                handleNavigation(service.path);
+              }}
+              onMouseDown={(e) => e.preventDefault()}
               style={{
                 background: 'rgba(255,255,255,0.15)',
                 backdropFilter: 'blur(20px)',
