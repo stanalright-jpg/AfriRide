@@ -1,6 +1,7 @@
-// No React import needed with current Vite setup
+import { useLocation } from "wouter";
 
 export default function BrandedServiceSelector() {
+  const [, navigate] = useLocation();
   return (
     <div style={{
       minHeight: '100vh',
@@ -121,7 +122,7 @@ export default function BrandedServiceSelector() {
           ].map((service) => (
             <div
               key={service.id}
-              onClick={() => window.location.href = `/${service.id}`}
+              onClick={() => navigate(`/${service.id}`)}
               style={{
                 background: 'rgba(255,255,255,0.12)',
                 backdropFilter: 'blur(16px)',

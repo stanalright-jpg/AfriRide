@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from "wouter";
 
 interface LocationData {
   latitude: number;
@@ -22,6 +23,7 @@ interface ServiceRecommendation {
 }
 
 export default function LocationServiceRecommender() {
+  const [, navigate] = useLocation();
   const [location, setLocation] = useState<LocationData | null>(null);
   const [recommendations, setRecommendations] = useState<ServiceRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -430,7 +432,7 @@ export default function LocationServiceRecommender() {
           {recommendations.map((service: ServiceRecommendation, index: number) => (
             <div
               key={service.id}
-              onClick={() => window.location.href = service.path}
+              onClick={() => navigate(service.path)}
               style={{
                 position: 'relative',
                 background: 'rgba(255,255,255,0.15)',

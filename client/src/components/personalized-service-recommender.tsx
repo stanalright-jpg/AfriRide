@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, TrendingUp, Clock, Star } from 'lucide-react';
+import { useLocation } from "wouter";
 // Use the logo from public directory for reliable loading
 
 interface ServiceRecommendation {
@@ -26,6 +27,7 @@ interface LocationData {
 }
 
 export default function PersonalizedServiceRecommender() {
+  const [, navigate] = useLocation();
   const [location, setLocation] = useState<LocationData | null>(null);
   const [recommendations, setRecommendations] = useState<ServiceRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -399,7 +401,7 @@ export default function PersonalizedServiceRecommender() {
           {recommendations.map((service, index) => (
             <div
               key={service.id}
-              onClick={() => window.location.href = service.route}
+              onClick={() => navigate(service.route)}
               style={{
                 background: 'rgba(255,255,255,0.1)',
                 backdropFilter: 'blur(10px)',

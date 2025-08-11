@@ -1,7 +1,11 @@
+import { useLocation } from "wouter";
+
 // Minimal working service selector - no imports that could cause conflicts
 export default function WorkingServiceSelector() {
+  const [, navigate] = useLocation();
+  
   const handleNavigation = (path: string) => {
-    window.location.href = path;
+    navigate(path);
   };
 
   return (

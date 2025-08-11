@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -39,6 +39,8 @@ import { ContextualHelp, HELP_STEPS, useContextualHelp } from "@/components/cont
 
 // Working AfriRide main page component
 function TestApp() {
+  const [, navigate] = useLocation();
+  
   const services = [
     { id: 'city-heat-map', title: 'City Heat Map', emoji: '📊', desc: 'View real-time demand', color: '#3b82f6' },
     { id: 'passenger', title: 'Book a Ride', emoji: '🚗', desc: 'Request rides from drivers', color: '#10b981' },
@@ -128,7 +130,7 @@ function TestApp() {
           {services.map((service) => (
             <div
               key={service.id}
-              onClick={() => window.location.href = `/${service.id}`}
+              onClick={() => navigate(`/${service.id}`)}
               style={{
                 background: 'rgba(255,255,255,0.1)',
                 backdropFilter: 'blur(10px)',

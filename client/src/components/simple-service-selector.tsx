@@ -1,8 +1,10 @@
 import React from 'react';
+import { useLocation } from "wouter";
 // Use the logo from public directory for reliable loading
 
 // Simple, reliable service selector without complex dependencies
 export default function SimpleServiceSelector() {
+  const [, navigate] = useLocation();
   const services = [
     { id: 'city-heat-map', title: 'City Heat Map', emoji: '📊', desc: 'View real-time demand' },
     { id: 'passenger', title: 'Book a Ride', emoji: '🚗', desc: 'Request rides from drivers' },
@@ -59,7 +61,7 @@ export default function SimpleServiceSelector() {
           {services.map((service) => (
             <div
               key={service.id}
-              onClick={() => window.location.href = `/${service.id}`}
+              onClick={() => navigate(`/${service.id}`)}
               style={{
                 background: 'rgba(255,255,255,0.1)',
                 backdropFilter: 'blur(10px)',

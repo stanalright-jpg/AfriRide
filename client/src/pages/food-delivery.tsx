@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ interface CartItem {
 }
 
 export default function FoodDeliveryPage() {
+  const [, navigate] = useLocation();
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -148,7 +150,7 @@ export default function FoodDeliveryPage() {
             <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: '0 0 0.5rem' }}>Login Required</h2>
             <p style={{ color: '#6b7280', margin: 0 }}>Please log in to start ordering delicious food</p>
           </div>
-          <ServiceButton onClick={() => window.location.href = '/auth'}>
+          <ServiceButton onClick={() => navigate('/auth')}>
             Log In to Order
           </ServiceButton>
         </ServiceCard>
