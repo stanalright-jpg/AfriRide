@@ -9,16 +9,17 @@ if (rootElement) {
   try {
     console.log('Creating simple working AfriRide component...');
     
-    // Import App dynamically to catch any import errors
-    import('./App').then(({ default: App }) => {
+    // Import SimpleApp directly to avoid complex routing issues
+    import('./SimpleApp').then(({ default: SimpleApp }) => {
+      console.log('Loading SimpleApp...');
       const root = createRoot(rootElement);
-      root.render(<App />);
-      console.log('AfriRide app rendered successfully');
+      root.render(<SimpleApp />);
+      console.log('AfriRide SimpleApp rendered successfully');
     }).catch((error) => {
-      console.error('Failed to load App component:', error);
+      console.error('Failed to load SimpleApp:', error);
       
-      // Create a minimal working component as fallback
-      const SimpleApp = () => (
+      // Ultimate fallback
+      const FallbackApp = () => (
         <div style={{
           minHeight: '100vh',
           background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
@@ -108,8 +109,8 @@ if (rootElement) {
       );
       
       const root = createRoot(rootElement);
-      root.render(<SimpleApp />);
-      console.log('Fallback AfriRide component rendered');
+      root.render(<FallbackApp />);
+      console.log('Ultimate fallback component rendered');
     });
     
   } catch (error) {

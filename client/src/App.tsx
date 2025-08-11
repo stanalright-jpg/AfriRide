@@ -31,6 +31,7 @@ import Profile from "./pages/profile";
 import ScholarRides from "./pages/scholar-rides";
 import SubscriptionPackages from "./pages/subscription-packages";
 import FoodDelivery from "./pages/food-delivery";
+import FoodDeliveryPage from "./pages/FoodDeliveryPage";
 import ParcelDelivery from "./pages/parcel-delivery";
 import GroceryDeliveryPage from "./pages/GroceryDeliveryPage";
 import AIFeaturesPage from "./pages/AIFeaturesPage";
@@ -223,7 +224,8 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/scholar-rides" component={ScholarRides} />
       <Route path="/subscription-packages" component={SubscriptionPackages} />
-      <Route path="/food-delivery" component={FoodDelivery} />
+      <Route path="/food-delivery" component={FoodDeliveryPage} />
+      <Route path="/food-delivery-legacy" component={FoodDelivery} />
       <Route path="/parcel-delivery" component={ParcelDelivery} />
       <Route path="/grocery-delivery" component={GroceryDeliveryPage} />
       <Route path="/ai-features" component={AIFeaturesPage} />
