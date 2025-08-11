@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Console</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1e1e1e; color: #fff; }
+        #logs { background: #000; padding: 15px; border-radius: 8px; white-space: pre-wrap; height: 500px; overflow-y: auto; }
+        button { margin: 5px; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h2>AfriRide Debug Console</h2>
+    <button onclick="testApp()">Test App Loading</button>
+    <button onclick="clearLogs()">Clear</button>
+    <button onclick="checkComponents()">Check Components</button>
+    
+    <div id="logs"></div>
+
+    <script>
+        const log = (msg) => {
+            const logs = document.getElementById('logs');
+            logs.textContent += new Date().toLocaleTimeString() + ': ' + msg + '\n';
+            logs.scrollTop = logs.scrollHeight;
+        };
+
+        const clearLogs = () => {
+            document.getElementById('logs').textContent = '';
+        };
+
+        const testApp = async () => {
+            log('Testing AfriRide app...');
+            
+            try {
+                // Test main page
+                log('Checking main page...');
+                const response = await fetch('/');
+                if (response.ok) {
+                    log('✓ Server responding');
+                    const html = await response.text();
+                    if (html.includes('root')) {
+                        log('✓ Root element found in HTML');
+                    } else {
+                        log('✗ No root element in HTML');
+                    }
+                } else {
+                    log('✗ Server error: ' + response.status);
+                }
+
+                // Check if components can be loaded
+                log('Testing component imports...');
+                
+            } catch (error) {
+                log('✗ Error: ' + error.message);
+            }
+        };
+
+        const checkComponents = async () => {
+            log('Checking component availability...');
+            
+            // Test different routes
+            const routes = ['/passenger', '/food-delivery', '/grocery-delivery', '/parcel-delivery'];
+            
+            for (const route of routes) {
+                try {
+                    const response = await fetch(route);
+                    if (response.ok) {
+                        log('✓ Route ' + route + ' accessible');
+                    } else {
+                        log('✗ Route ' + route + ' error: ' + response.status);
+                    }
+                } catch (e) {
+                    log('✗ Route ' + route + ' failed: ' + e.message);
+                }
+            }
+        };
+
+        // Capture console logs from main app
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'console-log') {
+                log('APP: ' + event.data.message);
+            }
+        });
+
+        log('Debug console ready. Click "Test App Loading" to start diagnostics.');
+    </script>
+</body>
+</html>

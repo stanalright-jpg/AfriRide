@@ -1,122 +1,149 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import React from "react";
 
 console.log('Starting AfriRide app...');
 
 const rootElement = document.getElementById("root");
 
 if (rootElement) {
-  try {
-    console.log('Creating simple working AfriRide component...');
+  console.log('Root element found, creating React app...');
+  
+  // Simple test component to verify React is working
+  const AfriRideApp = () => {
+    console.log('AfriRideApp rendering...');
     
-    // Import SimpleApp directly to avoid complex routing issues
-    import('./SimpleApp').then(({ default: SimpleApp }) => {
-      console.log('Loading SimpleApp...');
-      const root = createRoot(rootElement);
-      root.render(<SimpleApp />);
-      console.log('AfriRide SimpleApp rendered successfully');
-    }).catch((error) => {
-      console.error('Failed to load SimpleApp:', error);
-      
-      // Ultimate fallback
-      const FallbackApp = () => (
-        <div style={{
-          minHeight: '100vh',
-          background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
-          padding: '2rem 1rem',
-          fontFamily: 'system-ui, -apple-system, sans-serif'
-        }}>
-          <div style={{ maxWidth: '1200px', margin: '0 auto', color: 'white', textAlign: 'center' }}>
-            <h1 style={{
-              fontSize: 'clamp(2.5rem, 7vw, 4.5rem)',
-              fontWeight: '900',
-              margin: '0 0 2rem 0',
-              textShadow: '0 4px 12px rgba(0,0,0,0.4)',
-              letterSpacing: '-0.02em'
-            }}>
-              🚗 AfriRide
-            </h1>
-            
-            <div style={{
-              fontSize: 'clamp(1.1rem, 3vw, 1.4rem)',
-              margin: '0 0 3rem 0',
-              fontWeight: '600'
-            }}>
-              Africa's Super App
-            </div>
-
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '2rem'
-            }}>
-              {[
-                { path: '/passenger', title: 'Book a Ride', icon: '🚗', desc: 'Safe & reliable transport' },
-                { path: '/food-delivery', title: 'Food Delivery', icon: '🍕', desc: 'Local restaurant orders' },
-                { path: '/grocery-delivery', title: 'Grocery Shopping', icon: '🛒', desc: 'Fresh groceries delivered' },
-                { path: '/parcel-delivery', title: 'Parcel Delivery', icon: '📦', desc: 'Fast package shipping' },
-                { path: '/driver', title: 'Drive & Earn', icon: '💰', desc: 'Join our driver network' }
-              ].map((service, index) => (
-                <div
-                  key={index}
-                  onClick={() => {
-                    console.log('Navigating to:', service.path);
-                    window.location.pathname = service.path;
-                  }}
-                  style={{
-                    background: 'rgba(255,255,255,0.15)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255,255,255,0.25)',
-                    borderRadius: '20px',
-                    padding: '2.5rem 2rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.15)'
-                  }}
-                  onMouseEnter={(e) => {
-                    const target = e.currentTarget as HTMLElement;
-                    target.style.transform = 'translateY(-5px) scale(1.02)';
-                    target.style.background = 'rgba(255,255,255,0.25)';
-                  }}
-                  onMouseLeave={(e) => {
-                    const target = e.currentTarget as HTMLElement;
-                    target.style.transform = 'translateY(0) scale(1)';
-                    target.style.background = 'rgba(255,255,255,0.15)';
-                  }}
-                >
-                  <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>
-                    {service.icon}
-                  </div>
-                  <h3 style={{
-                    fontSize: '1.4rem',
-                    fontWeight: '700',
-                    margin: '0 0 1rem 0'
-                  }}>
-                    {service.title}
-                  </h3>
-                  <p style={{
-                    fontSize: '1rem',
-                    opacity: 0.85,
-                    margin: '0'
-                  }}>
-                    {service.desc}
-                  </p>
+    return (
+      <div style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'white',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        textAlign: 'center',
+        padding: '2rem'
+      }}>
+        <div>
+          <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>
+            🚗 AfriRide
+          </div>
+          <div style={{ fontSize: '1.5rem', marginBottom: '2rem', opacity: 0.9 }}>
+            Africa's Ultimate Super App
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', maxWidth: '1000px' }}>
+            {[
+              { title: '🚗 Book a Ride', desc: 'Request rides from drivers', path: '/passenger' },
+              { title: '🍕 Food Delivery', desc: 'Order from restaurants', path: '/food-delivery' },
+              { title: '🛒 Grocery Delivery', desc: 'Shop groceries', path: '/grocery-delivery' },
+              { title: '📦 Parcel Delivery', desc: 'Send packages', path: '/parcel-delivery' },
+              { title: '💰 Drive & Earn', desc: 'Join as a driver', path: '/driver' },
+              { title: '📊 City Heat Map', desc: 'View real-time demand', path: '/city-heat-map' }
+            ].map((service, index) => (
+              <button
+                key={index}
+                onClick={() => {
+                  console.log('Navigating to:', service.path);
+                  window.location.href = service.path;
+                }}
+                style={{
+                  background: 'rgba(255,255,255,0.1)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: '15px',
+                  padding: '1.5rem',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  textAlign: 'left',
+                  transition: 'all 0.3s ease',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
+                }}
+                onMouseEnter={(e) => {
+                  const target = e.currentTarget as HTMLElement;
+                  target.style.background = 'rgba(255,255,255,0.2)';
+                  target.style.transform = 'translateY(-2px) scale(1.02)';
+                }}
+                onMouseLeave={(e) => {
+                  const target = e.currentTarget as HTMLElement;
+                  target.style.background = 'rgba(255,255,255,0.1)';
+                  target.style.transform = 'translateY(0) scale(1)';
+                }}
+              >
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+                  {service.title}
                 </div>
-              ))}
-            </div>
+                <div style={{ opacity: 0.8, fontSize: '0.95rem' }}>
+                  {service.desc}
+                </div>
+              </button>
+            ))}
+          </div>
+          
+          <div style={{ marginTop: '3rem', display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <button 
+              onClick={() => window.location.href = '/auth'}
+              style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: '1px solid rgba(255,255,255,0.3)',
+                color: 'white',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '25px',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: '600',
+                backdropFilter: 'blur(10px)'
+              }}
+            >
+              Sign In / Register
+            </button>
+            <button 
+              onClick={() => window.location.href = '/live-chat'}
+              style={{
+                background: 'transparent',
+                border: '1px solid rgba(255,255,255,0.4)',
+                color: 'white',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '25px',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: '600'
+              }}
+            >
+              Help & Support
+            </button>
           </div>
         </div>
-      );
-      
-      const root = createRoot(rootElement);
-      root.render(<FallbackApp />);
-      console.log('Ultimate fallback component rendered');
-    });
-    
+      </div>
+    );
+  };
+
+  try {
+    const root = createRoot(rootElement);
+    root.render(<AfriRideApp />);
+    console.log('✅ AfriRide app rendered successfully!');
   } catch (error) {
-    console.error('Critical error:', error);
-    rootElement.innerHTML = '<div style="padding: 20px; background: linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%); min-height: 100vh; color: white; text-align: center;"><h1>🚗 AfriRide</h1><p>Critical Loading Error</p></div>';
+    console.error('❌ Failed to render app:', error);
+    rootElement.innerHTML = `
+      <div style="
+        padding: 20px; 
+        background: linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #ef4444 100%); 
+        min-height: 100vh; 
+        color: white; 
+        text-align: center;
+        font-family: system-ui;
+      ">
+        <h1 style="font-size: 3rem; margin-bottom: 1rem;">🚗 AfriRide</h1>
+        <p style="font-size: 1.2rem;">App Loading Error - Please refresh</p>
+        <div style="margin-top: 2rem;">
+          <a href="/passenger" style="color: white; text-decoration: underline; margin: 0 1rem;">📱 Passenger</a>
+          <a href="/driver" style="color: white; text-decoration: underline; margin: 0 1rem;">🚗 Driver</a>
+          <a href="/food-delivery" style="color: white; text-decoration: underline; margin: 0 1rem;">🍕 Food</a>
+        </div>
+      </div>
+    `;
   }
 } else {
-  console.error('Root element not found!');
+  console.error('❌ Root element not found!');
 }
