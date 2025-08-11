@@ -246,6 +246,7 @@ function AppContent() {
 function App() {
   console.log('App rendering...');
   try {
+    console.log('Initializing App components...');
     return (
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
