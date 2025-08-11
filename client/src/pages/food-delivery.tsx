@@ -54,7 +54,7 @@ export default function FoodDeliveryPage() {
     { id: 'continental', name: 'Continental', icon: Coffee },
   ];
 
-  const filteredRestaurants = restaurants.filter((restaurant: Restaurant) => {
+  const filteredRestaurants = (restaurants as Restaurant[]).filter((restaurant: Restaurant) => {
     const matchesSearch = restaurant.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCuisineo = selectedCuisine === 'all' || restaurant.cuisineType === selectedCuisine;
     return matchesSearch && matchesCuisineo && restaurant.isActive;
@@ -181,9 +181,11 @@ export default function FoodDeliveryPage() {
       headerContent={
         <Dialog open={isCartOpen} onOpenChange={setIsCartOpen}>
           <DialogTrigger asChild>
-            <ServiceButton variant="outline" size="sm" style={{ position: 'relative' }}>
-              <ShoppingCart className="h-4 w-4 mr-1" />
-              Cart ({cart.length})
+            <div style={{ position: 'relative' }}>
+              <ServiceButton variant="outline" size="sm">
+                <ShoppingCart className="h-4 w-4 mr-1" />
+                Cart ({cart.length})
+              </ServiceButton>
               {cart.length > 0 && (
                 <Badge style={{ 
                   position: 'absolute', 
@@ -202,7 +204,7 @@ export default function FoodDeliveryPage() {
                   {cart.reduce((total, item) => total + item.quantity, 0)}
                 </Badge>
               )}
-            </ServiceButton>
+            </div>
           </DialogTrigger>
           <DialogContent className="max-w-md">
             <DialogHeader>

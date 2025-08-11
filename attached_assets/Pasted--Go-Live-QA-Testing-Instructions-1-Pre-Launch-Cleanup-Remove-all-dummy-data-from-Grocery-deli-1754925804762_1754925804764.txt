@@ -1,0 +1,94 @@
+🚀 Go-Live QA & Testing Instructions
+1. Pre-Launch Cleanup
+Remove all dummy data from:
+
+Grocery delivery
+
+Food delivery
+
+Book a ride
+
+Any other modules
+
+Replace with real operational data from your partners/vendors.
+
+Ensure location services use the user’s current location (not hardcoded to Joburg).
+
+2. Functional Testing — Feature by Feature
+A. Grocery Delivery
+✅ Check /grocery-delivery loads and displays available vendors.
+
+✅ Ensure geolocation works and filters nearby vendors.
+
+✅ Test ordering flow:
+
+Select vendor → Select items → Checkout → Payment confirmation.
+
+✅ Confirm stock/prices match real vendor database.
+
+✅ No blank screens or infinite loaders.
+
+B. Food Delivery
+✅ Vendor list loads based on location.
+
+✅ Menu items display correctly.
+
+✅ Add to cart, remove from cart, update quantities.
+
+✅ Payment gateway functional.
+
+✅ Order confirmation and tracking works.
+
+C. Book a Ride
+✅ Map loads with user’s location.
+
+✅ Destination input works.
+
+✅ Fare calculation correct.
+
+✅ Booking request sends successfully and driver confirmation works.
+
+3. UI/UX Testing
+✅ Buttons, forms, and menus are clickable and responsive.
+
+✅ Mobile-friendly layout (test on various screen sizes).
+
+✅ Loading indicators shown while data is fetched.
+
+✅ No overflowing text/images.
+
+✅ Colors, fonts, and spacing consistent.
+
+4. Links & Navigation
+✅ No broken links or 404 pages.
+
+✅ All nav menu items route correctly.
+
+✅ Back/forward browser navigation works.
+
+5. Code & Performance
+✅ No console errors or warnings in browser DevTools.
+
+✅ Page load time under 3 seconds.
+
+✅ Optimize images and remove unused assets.
+
+✅ Ensure API calls return valid data (no null/undefined rendering).
+
+6. Security & Privacy
+✅ Secure HTTPS enabled.
+
+✅ No API keys visible in frontend code.
+
+✅ User data encrypted and stored securely.
+
+✅ Privacy policy updated.
+
+7. Final End-to-End Test
+Simulate real orders in each service.
+
+Verify emails/SMS confirmations.
+
+Ensure order tracking and payment flow work from start to finish.
+
+📌 Final step: After passing all checks, deploy to production and re-test the live version before announcing launch.
